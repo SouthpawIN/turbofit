@@ -88,16 +88,25 @@ pointing at the pack's `tokenizer/`.
 
 ## Measured
 
-Single request, `temperature 0`, thinking off, through the serving wrapper:
+`temperature 0`, thinking off, through the serving wrapper, 39-token prompt,
+150-word answer. Warm means the expert set is already resident in RAM:
 
-| prompt | completion | wall | decode |
+| run | completion | wall | decode |
 |---|---|---|---|
-| 25 tok | 166 tok | 22.2 s | 7.5 tok/s |
-| 28 tok | 32 tok | 5.5 s | 5.8 tok/s (cold, includes expert-cache warm) |
+| single, first | 193 tok | 9.7 s | 19.9 tok/s |
+| single, second | 197 tok | 7.7 s | 25.4 tok/s |
+| single, third | 198 tok | 7.2 s | 27.6 tok/s |
+| 4 concurrent (per stream) | 194-216 tok | 8.1-29.1 s | 6.9-26.7 tok/s |
+| 4 concurrent (aggregate) | 806 tok | 29.1 s | **27.7 tok/s** |
 
-That is the UD-Q4_K_XL build on **one** 3090 with the experts coming from SSD
-on demand. For comparison the same box runs `Darwin-180B-RSI` IQ2_XS on the
-same engine with a smaller resident footprint but visibly worse answer quality;
+A cold expert cache costs roughly 2-3x on the first answer (5.8-7.5 tok/s
+measured on a freshly started engine) before settling at the numbers above.
+
+That is the UD-Q4_K_XL build on **one** 3090 with all 71.73 GiB of experts
+resident in the host's 377 GB of RAM — the 0.72 GiB GPU cache is what a decode
+step actually reads, and the SSD is only in the path when RAM is cold or a
+different expert set was loaded. For comparison the same box runs
+`Darwin-180B-RSI` IQ2_XS on the same engine with a smaller resident footprint but visibly worse answer quality;
 POCKET Q4 is the quality-side option and this is its cost.
 
 ## Caveats

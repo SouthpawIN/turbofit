@@ -1,6 +1,8 @@
 # Strata 0.1.43 serving POCKET-Darwin-180B UD-Q4_K_XL on one 24 GB card.
 # Verified 2026-11-28 on Omarchy (2x RTX 3090 24 GB, 377 GB RAM):
-# 7.5 tok/s decode on a 166-token answer, single request, thinking off.
+# 19.9-27.6 tok/s decode on a ~195-token answer, single request, warm expert
+# cache (first answer on a cold engine: 5.8-7.5 tok/s); 27.7 tok/s aggregate
+# at 4-way concurrency.
 # The experts are read straight out of the 111 GB GGUF by the SSD expert
 # cache — the pack itself is 1.5 GB. Recipe and hashes:
 # docs/pocket-darwin-strata.md
