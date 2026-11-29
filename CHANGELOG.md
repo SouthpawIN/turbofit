@@ -2,6 +2,26 @@
 
 ## Unreleased — the index is the four Hermes suites, and nothing else
 
+- **POCKET Darwin 180B runs on Strata — 180B UD-Q4_K_XL on one 24 GB card**
+  (`FINAL-Bench/POCKET-Darwin-180B-GGUF` @ `0a6fbf3`, 4 shards, 110.9 GB).
+  The shards go in untouched: `iq_pack.py --compat-bf16` writes a 1.5 GB
+  index-only pack (48 native expert layers, experts stay in the GGUF) and the
+  SSD expert cache streams them into 24 GB while the engine holds 32768
+  context at int8 KV. Measured 19.9-27.6 tok/s decode warm (5.8-7.5 tok/s on
+  a cold expert cache) and 27.7 tok/s aggregate at 4-way concurrency.
+  Recorded as `runtime-profiles/strata-pocket-darwin-ud-q4-k-xl.yaml`
+  with the full recipe in `docs/pocket-darwin-strata.md`; shard hashes and
+  sizes are in the artifact manifest. Placement-table wiring is deliberately
+  unclaimed — that needs a catalog main entry and a footprint record, and at
+  warm 27 tok/s it would reposition the 24 GB recommendation.
+
+- **The gateway serves catalogue aliases for external runtimes.** A model that
+  only exists in `models.yaml` (Strata, vLLM) was advertised by `/v1/models`
+  and then rejected with 400 by `/v1/chat/completions`. Resolution now falls
+  back to the catalogue after runtime-state, for an exact alias only (`auto`
+  is never rewritten), and probes the port first so a stopped profile still
+  returns a clean unknown-model error instead of a 502.
+
 - **Inkling 2 Mini joins the catalog as a first-class Strata family**
   (`strata-inkling` 0.1.65, app 0.2.19): three packs pinned at
   `strata-engine/Inkling-2-Mini-Strata` — SQ-10 (10.47 GB, hybrid RAM+VRAM on

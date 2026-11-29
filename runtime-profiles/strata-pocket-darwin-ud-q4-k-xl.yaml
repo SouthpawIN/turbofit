@@ -1,0 +1,68 @@
+# Strata 0.1.43 serving POCKET-Darwin-180B UD-Q4_K_XL on one 24 GB card.
+# Verified 2026-11-28 on Omarchy (2x RTX 3090 24 GB, 377 GB RAM):
+# 19.9-27.6 tok/s decode on a ~195-token answer, single request, warm expert
+# cache (first answer on a cold engine: 5.8-7.5 tok/s); 27.7 tok/s aggregate
+# at 4-way concurrency.
+# The experts are read straight out of the 111 GB GGUF by the SSD expert
+# cache — the pack itself is 1.5 GB. Recipe and hashes:
+# docs/pocket-darwin-strata.md
+
+schema: turbofit.runtime-profile/v1
+id: strata-pocket-darwin-ud-q4-k-xl
+class_vram_gb: 24
+topology: 1x24
+status: verified-local
+engine: strata
+engine_version: 0.1.43
+
+model:
+  repo: FINAL-Bench/POCKET-Darwin-180B-GGUF
+  revision: 0a6fbf3e420801c827095c665996850137f9497e
+  quantization: UD-Q4_K_XL
+  served_as: pocket-darwin-180b-ud-q4_k_xl
+  max_context: 32768
+
+hardware_minimum:
+  gpu:
+    name: NVIDIA RTX 3090
+    vram_gb: 24
+    count: 1
+  ram_gb: 32
+  os: linux
+
+# Pack build (index-only, experts stay in the GGUF):
+pack:
+  tool: tools/iq_pack.py
+  args:
+    - --gguf: "<model-dir>/POCKET-Darwin-180B-UD-Q4_K_XL-00001-of-00004.gguf"
+    - --out: "<model-dir>/Strata-data/packs/pocket-darwin-ud-q4_k_xl"
+    - --compat-bf16
+  output_bytes: 1485688320
+  native_experts_layers: 48
+
+args:
+  - --pack: "<model-dir>/Strata-data/packs/pocket-darwin-ud-q4_k_xl"
+  - --native: "<model-dir>/POCKET-Darwin-180B-UD-Q4_K_XL-00001-of-00004.gguf"
+  - --expert-profile: "<model-dir>/Strata/data/expert-profile.bin"
+  - --expert-cache: auto
+  - --prefill: "4096"
+  - --spec: "4"
+  - --spec-min-p: "0.5"
+  - --max-context: "32768"
+  - --kv: int8
+
+# The tokenizer is copied into the pack at build time; the serving wrapper
+# needs the path explicitly.
+tokenizer: "<model-dir>/Strata-data/packs/pocket-darwin-ud-q4_k_xl/tokenizer"
+
+notes:
+  - Shard 1 (10 MB) is the header; shards 2-4 carry experts and the PLE
+    table. Strata resolves them from the -of-00004 numbering next to shard 1,
+    so nothing else has to be passed.
+  - --compat-bf16 rounds the Q8_0/Q6_K router and norm projections to BF16 so
+    the engine's fused kernels apply. Experts are untouched.
+  - VRAM is the wall, not RAM. The verified run ended with 139 MiB free and
+    Strata's "requests may stall" warning; do not co-locate another resident
+    engine on the same card.
+  - STRATA_ROUTE_TAIL_SKIP=7 is on by default in 0.1.43 and applies to this
+    model; answers differ slightly from a =0 run by design.

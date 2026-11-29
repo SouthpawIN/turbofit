@@ -1335,6 +1335,50 @@
    "path": "Inkling-2-Mini-Vision.strata",
    "sha256": "6589eff47f9c20bc3a032faa3d449f10bf4f04a84cc6b2ee8a44d51d2b6fc677",
    "size_bytes": 636526592
+  },
+  {
+   "destination": "POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00001-of-00004.gguf",
+   "families": [
+    "darwin-180b-pocket-q4-xl-strata"
+   ],
+   "repo_id": "FINAL-Bench/POCKET-Darwin-180B-GGUF",
+   "revision": "0a6fbf3e420801c827095c665996850137f9497e",
+   "path": "POCKET-Darwin-180B-UD-Q4_K_XL-00001-of-00004.gguf",
+   "sha256": "8dd7789f02ff62e07f3a4dbd546d21fa6dc45cdbaac367631571d80cac8206a5",
+   "size_bytes": 10946609
+  },
+  {
+   "destination": "POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00002-of-00004.gguf",
+   "families": [
+    "darwin-180b-pocket-q4-xl-strata"
+   ],
+   "repo_id": "FINAL-Bench/POCKET-Darwin-180B-GGUF",
+   "revision": "0a6fbf3e420801c827095c665996850137f9497e",
+   "path": "POCKET-Darwin-180B-UD-Q4_K_XL-00002-of-00004.gguf",
+   "sha256": "8d2a48cace8791b2655173f8b507eb985471834511908006da6b4166b2155794",
+   "size_bytes": 49859583136
+  },
+  {
+   "destination": "POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00003-of-00004.gguf",
+   "families": [
+    "darwin-180b-pocket-q4-xl-strata"
+   ],
+   "repo_id": "FINAL-Bench/POCKET-Darwin-180B-GGUF",
+   "revision": "0a6fbf3e420801c827095c665996850137f9497e",
+   "path": "POCKET-Darwin-180B-UD-Q4_K_XL-00003-of-00004.gguf",
+   "sha256": "0adc56c67b89cbfcaa67780e78fc0a15666ef2a1ebf5cdc51611fc1198ae256f",
+   "size_bytes": 49376141504
+  },
+  {
+   "destination": "POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00004-of-00004.gguf",
+   "families": [
+    "darwin-180b-pocket-q4-xl-strata"
+   ],
+   "repo_id": "FINAL-Bench/POCKET-Darwin-180B-GGUF",
+   "revision": "0a6fbf3e420801c827095c665996850137f9497e",
+   "path": "POCKET-Darwin-180B-UD-Q4_K_XL-00004-of-00004.gguf",
+   "sha256": "0f45b1445b2a4d032d44766936107031d2f503b6bc7eb7fcf80f35232477ab5b",
+   "size_bytes": 12087983520
   }
  ]
 }
