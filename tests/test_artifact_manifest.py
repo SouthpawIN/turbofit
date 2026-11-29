@@ -37,6 +37,9 @@ def test_artifact_manifest_covers_every_executable_matrix_file() -> None:
     known_non_matrix_repos = {
         "unsloth/MiniMax-M3-GGUF",
         "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
+        # POCKET Darwin: llama.cpp-intended UD-Q4_K_XL shards, served by
+        # Strata with an index-only pack (docs/pocket-darwin-strata.md).
+        "FINAL-Bench/POCKET-Darwin-180B-GGUF",
         # vLLM serves the checkpoint directory as a unit; the manifest tracks it
         # with a snapshot digest rather than one row per safetensors shard.
         "thinkingmachines/Inkling-2-Small",

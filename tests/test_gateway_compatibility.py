@@ -291,3 +291,51 @@ def test_missing_runtime_state_names_env_override(tmp_path, monkeypatch, caplog)
     with caplog.at_level("ERROR", logger="gate"):
         assert GATEWAY.active_profile() is None
     assert "TURBOFIT_RUNTIME_STATE" in caplog.text
+
+def test_catalog_alias_routes_to_external_runtime(fake_stack, monkeypatch, tmp_path):
+    """A catalogue alias (Strata, vLLM) proxies to the port it declares.
+
+    The reconciler rewrites runtime-state.json, so external runtimes only exist
+    in the catalogue; the gateway must still serve the alias it advertises.
+    """
+    client, captured = fake_stack
+    captured["mode"] = "error"  # we only inspect the forwarded payload
+    external = ThreadingHTTPServer(("127.0.0.1", 0), FakeUpstream)
+    threading.Thread(target=external.serve_forever, daemon=True).start()
+    try:
+        catalog = tmp_path / "models.yaml"
+        catalog.write_text(
+            "models:\n"
+            "  pocket-test:\n"
+            f"    port: {external.server_port}\n"
+            "    role: alt\n",
+            encoding="utf-8",
+        )
+        monkeypatch.setattr(GATEWAY, "CATALOG", str(catalog))
+        response = post(
+            client,
+            {"model": "pocket-test", "messages": [{"role": "user", "content": "hi"}]},
+        )
+        body = response.read()
+        assert response.status != 400, body
+        assert captured["payload"]["model"] == "pocket-test"
+    finally:
+        external.shutdown()
+        external.server_close()
+
+
+def test_catalog_alias_with_dead_port_is_not_served(fake_stack, monkeypatch, tmp_path):
+    """A catalogue port nobody listens on must not shadow the unknown-model path."""
+    client, _captured = fake_stack
+    monkeypatch.setattr(GATEWAY, "resolve_requested_profile", lambda _model: None)
+    catalog = tmp_path / "models.yaml"
+    catalog.write_text(
+        "models:\n  pocket-dead:\n    port: 1\n    role: alt\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(GATEWAY, "CATALOG", str(catalog))
+    response = post(
+        client,
+        {"model": "pocket-dead", "messages": [{"role": "user", "content": "hi"}]},
+    )
+    assert response.status == 400, response.read()

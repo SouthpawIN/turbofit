@@ -1644,6 +1644,42 @@ class GatewayHandler(BaseHTTPRequestHandler):
             return port, alias
         return None
 
+    @staticmethod
+    def _port_alive(port, timeout=0.3):
+        """True when something is listening on 127.0.0.1:port right now.
+
+        runtime-state.json outlives the process a route points at (a stopped
+        profile, a reclaimed VRAM budget), so probe before proxying into it.
+        """
+        try:
+            with socket.create_connection(("127.0.0.1", int(port)), timeout=timeout):
+                return True
+        except OSError:
+            return False
+
+    @staticmethod
+    def _catalog_models():
+        """alias -> entry map from the local model catalogue (external runtimes)."""
+        try:
+            import yaml
+        except Exception:
+            return {}
+        try:
+            with open(CATALOG, encoding="utf-8-sig") as handle:
+                cfg = yaml.safe_load(handle) or {}
+        except (OSError, ValueError):
+            return {}
+        models = cfg.get("models") if isinstance(cfg, dict) else None
+        return models if isinstance(models, dict) else {}
+
+    def _catalog_alias_port(self, model_id):
+        """Port for a catalogue alias served by an external runtime (Strata, vLLM)."""
+        entry = self._catalog_models().get(str(model_id).strip())
+        if not isinstance(entry, dict):
+            return None
+        port = entry.get("port")
+        return port if isinstance(port, int) and port > 0 else None
+
     def _proxy_local_port(self, port, path, body=None):
         """Proxy a request straight to a local runtime port."""
         upstream = f"http://127.0.0.1:{port}/v1/{path.lstrip('/')}"
@@ -1759,6 +1795,16 @@ class GatewayHandler(BaseHTTPRequestHandler):
             base_url, remote_model, remote_role = bare_remote
             self._proxy_remote(base_url, remote_model, remote_role, path[len("/v1/"):], body=body)
             return
+
+        # Catalogue alias for a model an external runtime serves itself (Strata,
+        # vLLM). Placed after runtime-state resolution so the reconciler's route
+        # always wins, and only for an exact alias match: `auto` is never
+        # rewritten here.
+        catalog_port = self._catalog_alias_port(model)
+        if catalog_port and self._port_alive(catalog_port):
+            self._proxy_local_port(catalog_port, path[len("/v1/"):], body=body)
+            return
+
 
         profile_id, role = parse_provider_model(model)
         selected = resolve_requested_profile(model)
