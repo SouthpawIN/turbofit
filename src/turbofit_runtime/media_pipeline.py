@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import shlex
 import shutil
 import socket
@@ -31,6 +32,26 @@ UNKNOWN_RUNTIME = "unknown-runtime"
 
 TORCH_INSTALL = "uv pip install torch --index-url https://download.pytorch.org/whl/cu124"
 DIFFUSERS_INSTALL = "uv pip install diffusers transformers accelerate safetensors"
+
+#: audio.cpp is a native ggml engine, so its source tree location is a real
+#: dependency. TURBOFIT_AUDIO_CPP_BIN overrides it for non-default checkouts.
+AUDIO_CPP_SRC = Path(
+    os.environ.get("TURBOFIT_AUDIO_CPP_SRC", "~/turbofit-engine-src/audio.cpp")
+).expanduser()
+AUDIO_CPP_CLI = str(
+    Path(
+        os.environ.get(
+            "TURBOFIT_AUDIO_CPP_BIN",
+            str(AUDIO_CPP_SRC / "build" / "bin" / "audiocpp_cli"),
+        )
+    ).expanduser()
+)
+AUDIO_CPP_INSTALL = (
+    "git clone --depth 1 https://github.com/0xShug0/audio.cpp ~/turbofit-engine-src/audio.cpp\n"
+    "  cmake -S ~/turbofit-engine-src/audio.cpp -B ~/turbofit-engine-src/audio.cpp/build "
+    "-DGGML_CUDA=ON -DCMAKE_BUILD_TYPE=Release\n"
+    "  cmake --build ~/turbofit-engine-src/audio.cpp/build -j"
+)
 
 
 class MediaRuntimeError(RuntimeError):
@@ -56,6 +77,9 @@ class MediaRuntime:
     install_command: str
     entrypoint: str = ""
     notes: str = ""
+    #: Executable paths that must exist. A native engine is not a Python module:
+    #: readiness for audio.cpp is "the binary is built", not "torch is importable".
+    binaries: tuple[str, ...] = ()
 
     def missing_modules(self, find_spec: Callable[[str], Any]) -> tuple[str, ...]:
         missing = []
@@ -67,6 +91,11 @@ class MediaRuntime:
             if not found:
                 missing.append(module)
         return tuple(missing)
+
+    def missing_binaries(self) -> tuple[str, ...]:
+        if not self.binaries:
+            return ()
+        return tuple(path for path in self.binaries if not Path(path).is_file())
 
 
 RUNTIMES: dict[str, MediaRuntime] = {
@@ -122,11 +151,25 @@ RUNTIMES: dict[str, MediaRuntime] = {
         modules=("torch", "moshi"),
         install_command="uv pip install moshi",
     ),
+    # A pure-C++ ggml engine: Soprano TTS and Whisper-family ASR in one binary,
+    # no torch. Soprano weights on the Hub are `audiocpp` GGUF, which llama.cpp
+    # cannot load — this runtime is the only thing that can execute them.
+    "audio-cpp": MediaRuntime(
+        name="audio-cpp",
+        modalities=("tts", "stt"),
+        modules=(),
+        binaries=(AUDIO_CPP_CLI,),
+        install_command=AUDIO_CPP_INSTALL,
+        notes="native ggml audio engine: audiocpp GGUF TTS/ASR without torch",
+    ),
+    # Legacy name kept so older configs and catalog entries still resolve.
     "soprano": MediaRuntime(
         name="soprano",
         modalities=("tts",),
-        modules=("torch", "transformers"),
-        install_command=f"{TORCH_INSTALL}\n  uv pip install transformers",
+        modules=(),
+        binaries=(AUDIO_CPP_CLI,),
+        install_command=AUDIO_CPP_INSTALL,
+        notes="Soprano 1.1 via audio.cpp (audiocpp GGUF, not a transformers model)",
     ),
     # Builtin runtimes are configured inside Hermes, not installed by Turbofit.
     "hermes": MediaRuntime(
@@ -216,6 +259,16 @@ def probe_runtime(
             command=spec.install_command,
             missing_modules=missing_modules,
         )
+    missing_binaries = spec.missing_binaries()
+    if missing_binaries:
+        return RuntimeStatus(
+            runtime=runtime,
+            status=WAITING_RUNTIME,
+            ready=False,
+            detail=f"missing engine binary: {', '.join(missing_binaries)}",
+            command=spec.install_command,
+            missing_paths=missing_binaries,
+        )
     missing_paths = tuple(str(path) for path in weights if not Path(path).exists())
     if missing_paths:
         return RuntimeStatus(
@@ -301,6 +354,95 @@ class VideoJob:
 
 
 VIDEO_RUNTIME = "animatediff"
+TTS_RUNTIME = "audio-cpp"
+
+
+@dataclass(frozen=True)
+class SpeechJob:
+    """A single local text-to-speech request against an audiocpp GGUF."""
+
+    text: str
+    output: Path
+    model: Path
+    family: str = "soprano_tts"
+    backend: str = "cuda"
+    device: int = 0
+    mode: str = "offline"
+    seed: int = 0
+    max_tokens: int = 0
+    text_chunk_size: int = 0
+    speed: float = 0.0
+
+    def validate(self) -> None:
+        if not self.text.strip():
+            raise ValueError("speech job needs text")
+        if self.mode not in ("offline", "streaming"):
+            raise ValueError(f"mode must be offline or streaming, got {self.mode}")
+        if self.backend not in ("cpu", "cuda", "vulkan", "metal", "best", "hip", "rocm"):
+            raise ValueError(f"unknown backend {self.backend!r}")
+        if self.device < 0:
+            raise ValueError("device index cannot be negative")
+        if self.max_tokens < 0 or self.text_chunk_size < 0:
+            raise ValueError("token and chunk sizes cannot be negative")
+
+
+def tts_command(
+    job: SpeechJob,
+    *,
+    binary: str | None = None,
+) -> list[str]:
+    """Exact argv that synthesises ``job.output`` with audio.cpp.
+
+    Soprano weights are ``audiocpp`` GGUF: llama.cpp cannot read them, and no
+    transformers pipeline can either. This is the only invocation that runs them.
+    """
+    job.validate()
+    argv = [
+        binary or AUDIO_CPP_CLI,
+        "--task", "tts",
+        "--family", job.family,
+        "--model", str(job.model),
+        "--backend", job.backend,
+        "--device", str(job.device),
+        "--mode", job.mode,
+        "--text", job.text,
+        "--out", str(job.output),
+    ]
+    if job.seed:
+        argv += ["--seed", str(job.seed)]
+    if job.max_tokens:
+        argv += ["--max-tokens", str(job.max_tokens)]
+    if job.text_chunk_size:
+        argv += ["--text-chunk-size", str(job.text_chunk_size)]
+    return argv
+
+
+def synthesize(job: SpeechJob, *, binary: str | None = None) -> Path:
+    """Run audio.cpp for real and return the wav path it wrote.
+
+    Refuses to return a path that does not exist: a runtime that exits 0 without
+    writing audio is still a failure.
+    """
+    require_runtime(TTS_RUNTIME, weights=(job.model,))
+    argv = tts_command(job, binary=binary)
+    job.output.parent.mkdir(parents=True, exist_ok=True)
+    result = subprocess.run(argv, capture_output=True, text=True)
+    if result.returncode:
+        detail = (result.stderr or result.stdout or "").strip().splitlines()
+        raise MediaRuntimeError(
+            TTS_RUNTIME,
+            "failed",
+            f"audio.cpp exited {result.returncode}: {detail[-1] if detail else 'no output'}",
+            " ".join(shlex.quote(part) for part in argv),
+        )
+    if not job.output.is_file() or job.output.stat().st_size == 0:
+        raise MediaRuntimeError(
+            TTS_RUNTIME,
+            WAITING_DOWNLOAD,
+            f"audio.cpp exited 0 but wrote no audio to {job.output}",
+            " ".join(shlex.quote(part) for part in argv),
+        )
+    return job.output
 
 
 def video_command(job: VideoJob, *, python: str = "python") -> list[str]:
@@ -452,12 +594,41 @@ def catalog_component_paths(model: Any, models_root: str | Path) -> tuple[Path, 
     root = Path(models_root)
     components = getattr(model, "components", ())
     if not components:
-        return (root / _repo_dirname(getattr(model, "source", "")),)
-    return tuple(root / _repo_dirname(source) for _, source, _ in components)
+        return (_resolve_repo_dir(root, getattr(model, "source", "")),)
+    return tuple(_resolve_repo_dir(root, source) for _, source, _ in components)
 
 
 def _repo_dirname(source: str) -> str:
     return source.rstrip("/").split("huggingface.co/")[-1].replace("/", "__")
+
+
+def _resolve_repo_dir(root: Path, source: str) -> Path:
+    """Find an already-downloaded repo under any layout people actually use.
+
+    ``hf download --local-dir`` writes ``Org__Repo`` but hand-managed trees use
+    ``Org_Repo``, a bare ``Repo``, an hf-cache ``models--Org--Repo/snapshots/<sha>``
+    or all of those nested one level down (``<root>/gguf/...``). Reporting
+    "weights missing" for weights that are on disk is worse than searching.
+    """
+    repo = source.rstrip("/").split("huggingface.co/")[-1]
+    org, _, name = repo.partition("/")
+    canonical = root / _repo_dirname(source)
+    layouts = [
+        root / f"{org}__{name}",
+        root / f"{org}_{name}",
+        root / name,
+    ]
+    nested = [root / "gguf" / layout.name for layout in layouts]
+    for candidate in layouts + nested:
+        if candidate.is_dir() and any(candidate.iterdir()):
+            return candidate
+    for base in (root, root / "gguf"):
+        snapshots = base / f"models--{org}--{name}" / "snapshots"
+        if snapshots.is_dir():
+            present = [snap for snap in snapshots.iterdir() if snap.is_dir() and any(snap.iterdir())]
+            if present:
+                return max(present, key=lambda snap: snap.stat().st_mtime)
+    return canonical
 
 
 def catalog_download_command(model: Any, models_root: str | Path) -> str:

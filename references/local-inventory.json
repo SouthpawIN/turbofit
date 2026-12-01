@@ -1,0 +1,4525 @@
+{
+  "schema": "turbofit.local-inventory/v1",
+  "roots": [
+    "/home/sovthpaw/Models",
+    "/home/sovthpaw/models",
+    "/home/sovthpaw/Strata-data/models",
+    "/home/sovthpaw/Strata-data-darwin/models",
+    "/home/sovthpaw/.cache/huggingface/hub",
+    "/home/sovthpaw/packs"
+  ],
+  "totals": {
+    "artifacts": 133,
+    "bytes": 2023134951601,
+    "gib": 1884.19,
+    "by_engine_gib": {
+      "llama.cpp": 1379.28,
+      "transformers": 415.88,
+      "ace-step": 47.66,
+      "projector": 17.52,
+      "strata": 13.95,
+      "sidecar": 9.51,
+      "audio.cpp": 0.32,
+      "tooling": 0.02
+    }
+  },
+  "artifacts": [
+    {
+      "family": "Qwen3.8-Flash-Next",
+      "path": "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next",
+      "files": [
+        "model-00001-of-00131.safetensors",
+        "model-00002-of-00131.safetensors",
+        "model-00003-of-00131.safetensors",
+        "model-00004-of-00131.safetensors",
+        "model-00005-of-00131.safetensors",
+        "model-00006-of-00131.safetensors",
+        "model-00007-of-00131.safetensors",
+        "model-00008-of-00131.safetensors",
+        "model-00009-of-00131.safetensors",
+        "model-00010-of-00131.safetensors",
+        "model-00011-of-00131.safetensors",
+        "model-00012-of-00131.safetensors",
+        "model-00013-of-00131.safetensors",
+        "model-00014-of-00131.safetensors",
+        "model-00015-of-00131.safetensors",
+        "model-00016-of-00131.safetensors",
+        "model-00017-of-00131.safetensors",
+        "model-00018-of-00131.safetensors",
+        "model-00019-of-00131.safetensors",
+        "model-00020-of-00131.safetensors",
+        "model-00021-of-00131.safetensors",
+        "model-00022-of-00131.safetensors",
+        "model-00023-of-00131.safetensors",
+        "model-00024-of-00131.safetensors",
+        "model-00025-of-00131.safetensors",
+        "model-00026-of-00131.safetensors",
+        "model-00027-of-00131.safetensors",
+        "model-00028-of-00131.safetensors",
+        "model-00029-of-00131.safetensors",
+        "model-00030-of-00131.safetensors",
+        "model-00031-of-00131.safetensors",
+        "model-00032-of-00131.safetensors",
+        "model-00033-of-00131.safetensors",
+        "model-00034-of-00131.safetensors",
+        "model-00035-of-00131.safetensors",
+        "model-00036-of-00131.safetensors",
+        "model-00037-of-00131.safetensors",
+        "model-00038-of-00131.safetensors",
+        "model-00039-of-00131.safetensors",
+        "model-00040-of-00131.safetensors",
+        "model-00041-of-00131.safetensors",
+        "model-00042-of-00131.safetensors",
+        "model-00043-of-00131.safetensors",
+        "model-00044-of-00131.safetensors",
+        "model-00045-of-00131.safetensors",
+        "model-00046-of-00131.safetensors",
+        "model-00047-of-00131.safetensors",
+        "model-00048-of-00131.safetensors",
+        "model-00049-of-00131.safetensors",
+        "model-00050-of-00131.safetensors",
+        "model-00051-of-00131.safetensors",
+        "model-00052-of-00131.safetensors",
+        "model-00053-of-00131.safetensors",
+        "model-00054-of-00131.safetensors",
+        "model-00055-of-00131.safetensors",
+        "model-00056-of-00131.safetensors",
+        "model-00057-of-00131.safetensors",
+        "model-00058-of-00131.safetensors",
+        "model-00059-of-00131.safetensors",
+        "model-00060-of-00131.safetensors",
+        "model-00061-of-00131.safetensors",
+        "model-00062-of-00131.safetensors",
+        "model-00063-of-00131.safetensors",
+        "model-00064-of-00131.safetensors",
+        "model-00065-of-00131.safetensors",
+        "model-00066-of-00131.safetensors",
+        "model-00067-of-00131.safetensors",
+        "model-00068-of-00131.safetensors",
+        "model-00069-of-00131.safetensors",
+        "model-00070-of-00131.safetensors",
+        "model-00071-of-00131.safetensors",
+        "model-00072-of-00131.safetensors",
+        "model-00073-of-00131.safetensors",
+        "model-00074-of-00131.safetensors",
+        "model-00075-of-00131.safetensors",
+        "model-00076-of-00131.safetensors",
+        "model-00077-of-00131.safetensors",
+        "model-00078-of-00131.safetensors",
+        "model-00079-of-00131.safetensors",
+        "model-00080-of-00131.safetensors",
+        "model-00081-of-00131.safetensors",
+        "model-00082-of-00131.safetensors",
+        "model-00083-of-00131.safetensors",
+        "model-00084-of-00131.safetensors",
+        "model-00085-of-00131.safetensors",
+        "model-00086-of-00131.safetensors",
+        "model-00087-of-00131.safetensors",
+        "model-00088-of-00131.safetensors",
+        "model-00089-of-00131.safetensors",
+        "model-00090-of-00131.safetensors",
+        "model-00091-of-00131.safetensors",
+        "model-00092-of-00131.safetensors",
+        "model-00093-of-00131.safetensors",
+        "model-00094-of-00131.safetensors",
+        "model-00095-of-00131.safetensors",
+        "model-00096-of-00131.safetensors",
+        "model-00097-of-00131.safetensors",
+        "model-00098-of-00131.safetensors",
+        "model-00099-of-00131.safetensors",
+        "model-00100-of-00131.safetensors",
+        "model-00101-of-00131.safetensors",
+        "model-00102-of-00131.safetensors",
+        "model-00103-of-00131.safetensors",
+        "model-00104-of-00131.safetensors",
+        "model-00105-of-00131.safetensors",
+        "model-00106-of-00131.safetensors",
+        "model-00107-of-00131.safetensors",
+        "model-00108-of-00131.safetensors",
+        "model-00109-of-00131.safetensors",
+        "model-00110-of-00131.safetensors",
+        "model-00111-of-00131.safetensors",
+        "model-00112-of-00131.safetensors",
+        "model-00113-of-00131.safetensors",
+        "model-00114-of-00131.safetensors",
+        "model-00115-of-00131.safetensors",
+        "model-00116-of-00131.safetensors",
+        "model-00117-of-00131.safetensors",
+        "model-00118-of-00131.safetensors",
+        "model-00119-of-00131.safetensors",
+        "model-00120-of-00131.safetensors",
+        "model-00121-of-00131.safetensors",
+        "model-00122-of-00131.safetensors",
+        "model-00123-of-00131.safetensors",
+        "model-00124-of-00131.safetensors",
+        "model-00125-of-00131.safetensors",
+        "model-00126-of-00131.safetensors",
+        "model-00127-of-00131.safetensors",
+        "model-00128-of-00131.safetensors",
+        "model-00129-of-00131.safetensors",
+        "model-00130-of-00131.safetensors",
+        "model-00131-of-00131.safetensors"
+      ],
+      "size_bytes": 360000192888,
+      "engine": "transformers",
+      "engine_locality": "torch",
+      "arch": "Qwen4ExpForConditionalGeneration",
+      "name": "",
+      "quant": "safetensors",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 335.28,
+      "primary_file": "model-00001-of-00131.safetensors"
+    },
+    {
+      "family": "unsloth-UD-Q4_K_XL",
+      "path": "/home/sovthpaw/Models/storage/gguf/POCKET-Darwin-180B-GGUF/unsloth-UD-Q4_K_XL",
+      "files": [
+        "Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+        "Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf",
+        "Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf",
+        "Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf"
+      ],
+      "size_bytes": 111334654784,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen4exp",
+      "name": "Qwen3.8 Flash Next",
+      "quant": "UD-Q4_K_XL",
+      "context_length": 262144,
+      "expert_count": 512,
+      "experts_used": 10,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 103.69,
+      "primary_file": "Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf"
+    },
+    {
+      "family": "POCKET-Darwin-180B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/POCKET-Darwin-180B-GGUF",
+      "files": [
+        "POCKET-Darwin-180B-UD-Q4_K_XL-00001-of-00004.gguf",
+        "POCKET-Darwin-180B-UD-Q4_K_XL-00002-of-00004.gguf",
+        "POCKET-Darwin-180B-UD-Q4_K_XL-00003-of-00004.gguf",
+        "POCKET-Darwin-180B-UD-Q4_K_XL-00004-of-00004.gguf"
+      ],
+      "size_bytes": 111334654769,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen4exp",
+      "name": "POCKET-Darwin-180B",
+      "quant": "UD-Q4_K_XL",
+      "context_length": 262144,
+      "expert_count": 512,
+      "experts_used": 10,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 103.69,
+      "primary_file": "POCKET-Darwin-180B-UD-Q4_K_XL-00001-of-00004.gguf"
+    },
+    {
+      "family": "unsloth-UD-IQ4_XS",
+      "path": "/home/sovthpaw/Models/storage/gguf/POCKET-Darwin-180B-GGUF/unsloth-UD-IQ4_XS",
+      "files": [
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00002-of-00003.gguf",
+        "Qwen3.8-Flash-Next-UD-IQ4_XS-00003-of-00003.gguf"
+      ],
+      "size_bytes": 93682584224,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen4exp",
+      "name": "Qwen3.8 Flash Next",
+      "quant": "IQ4_XS",
+      "context_length": 262144,
+      "expert_count": 512,
+      "experts_used": 10,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 87.25,
+      "primary_file": "Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf"
+    },
+    {
+      "family": "de4b8e4d43b917e7706784d8bb445c9af86a3540",
+      "path": "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540",
+      "files": [
+        "model-00001-of-00131.safetensors",
+        "model-00002-of-00131.safetensors",
+        "model-00003-of-00131.safetensors",
+        "model-00004-of-00131.safetensors",
+        "model-00005-of-00131.safetensors",
+        "model-00006-of-00131.safetensors",
+        "model-00007-of-00131.safetensors",
+        "model-00008-of-00131.safetensors",
+        "model-00009-of-00131.safetensors",
+        "model-00010-of-00131.safetensors",
+        "model-00011-of-00131.safetensors",
+        "model-00012-of-00131.safetensors",
+        "model-00013-of-00131.safetensors",
+        "model-00014-of-00131.safetensors",
+        "model-00015-of-00131.safetensors",
+        "model-00016-of-00131.safetensors",
+        "model-00017-of-00131.safetensors",
+        "model-00018-of-00131.safetensors",
+        "model-00019-of-00131.safetensors",
+        "model-00020-of-00131.safetensors",
+        "model-00021-of-00131.safetensors",
+        "model-00022-of-00131.safetensors",
+        "model-00023-of-00131.safetensors",
+        "model-00024-of-00131.safetensors",
+        "model-00025-of-00131.safetensors",
+        "model-00026-of-00131.safetensors",
+        "model-00027-of-00131.safetensors",
+        "model-00028-of-00131.safetensors"
+      ],
+      "size_bytes": 86539818184,
+      "engine": "transformers",
+      "engine_locality": "torch",
+      "arch": "Qwen4ExpForConditionalGeneration",
+      "name": "",
+      "quant": "safetensors",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": false,
+      "issues": [
+        "missing-shard 00029-00131 of 00131"
+      ],
+      "size_gib": 80.6,
+      "primary_file": "model-00001-of-00131.safetensors"
+    },
+    {
+      "family": "flash-next-gsq",
+      "path": "/home/sovthpaw/Models/storage/gguf/flash-next-gsq",
+      "files": [
+        "shard1.gguf",
+        "shard2.gguf"
+      ],
+      "size_bytes": 75839998528,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen4exp",
+      "name": "Qwen3.8-Flash-Next GSQ-RCO",
+      "quant": "2",
+      "context_length": 262144,
+      "expert_count": 512,
+      "experts_used": 10,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 70.63,
+      "primary_file": "shard1.gguf"
+    },
+    {
+      "family": "IQ2_XS",
+      "path": "/home/sovthpaw/Strata-data/models/IQ2_XS",
+      "files": [
+        "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf",
+        "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00002-of-00002.gguf"
+      ],
+      "size_bytes": 68026093024,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen4exp",
+      "name": "Qwen3.8-Flash-Next GSQ-RCO",
+      "quant": "IQ2_XS",
+      "context_length": 262144,
+      "expert_count": 512,
+      "experts_used": 10,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 63.35,
+      "primary_file": "Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf"
+    },
+    {
+      "family": "nvidia_NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/nvidia_NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+      "files": [
+        "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.gguf"
+      ],
+      "size_bytes": 63181504576,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "nemotron_h_moe",
+      "name": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B",
+      "quant": "BF16",
+      "context_length": 1048576,
+      "expert_count": 128,
+      "experts_used": 6,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 58.84,
+      "primary_file": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.gguf"
+    },
+    {
+      "family": "Qwen3.8-27B",
+      "path": "/home/sovthpaw/Models/storage/gguf/Qwen3.8-27B",
+      "files": [
+        "Qwen3.8-27B-BF16.gguf"
+      ],
+      "size_bytes": 53808281952,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Qwen3.8-27B",
+      "quant": "BF16",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 50.11,
+      "primary_file": "Qwen3.8-27B-BF16.gguf"
+    },
+    {
+      "family": "prism-ml_Bonsai-27B-gguf",
+      "path": "/home/sovthpaw/Models/storage/gguf/prism-ml_Bonsai-27B-gguf",
+      "files": [
+        "Bonsai-27B-F16.gguf"
+      ],
+      "size_bytes": 53808280640,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Bonsai-27B",
+      "quant": "F16",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 50.11,
+      "primary_file": "Bonsai-27B-F16.gguf"
+    },
+    {
+      "family": "nvidia_NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/nvidia_NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+      "files": [
+        "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q8_0.gguf"
+      ],
+      "size_bytes": 33585495616,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "nemotron_h_moe",
+      "name": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B",
+      "quant": "Q8_0",
+      "context_length": 1048576,
+      "expert_count": 128,
+      "experts_used": 6,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 31.28,
+      "primary_file": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q8_0.gguf"
+    },
+    {
+      "family": "peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "path": "/home/sovthpaw/Models/storage/gguf/peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "files": [
+        "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q6_K_XL.gguf"
+      ],
+      "size_bytes": 32233201984,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35moe",
+      "name": "Huihui Ornith 1.5 35B A3B Abliterated",
+      "quant": "UD-Q6_K_XL",
+      "context_length": 262144,
+      "expert_count": 256,
+      "experts_used": 8,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 30.02,
+      "primary_file": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q6_K_XL.gguf"
+    },
+    {
+      "family": "vcruz305_DeepSeek-V4.1-Flash-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/vcruz305_DeepSeek-V4.1-Flash-GGUF",
+      "files": [
+        "DeepSeek-V4.1-Flash-Q2_K-00007-of-00007.gguf"
+      ],
+      "size_bytes": 27875485600,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "",
+      "name": "",
+      "quant": "",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": false,
+      "issues": [
+        "missing-shard 00001-00006 of 00007"
+      ],
+      "size_gib": 25.96,
+      "primary_file": "DeepSeek-V4.1-Flash-Q2_K-00007-of-00007.gguf"
+    },
+    {
+      "family": "peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "path": "/home/sovthpaw/Models/storage/gguf/peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "files": [
+        "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q5_K_XL.gguf"
+      ],
+      "size_bytes": 26981933376,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35moe",
+      "name": "Huihui Ornith 1.5 35B A3B Abliterated",
+      "quant": "UD-Q5_K_XL",
+      "context_length": 262144,
+      "expert_count": 256,
+      "experts_used": 8,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 25.13,
+      "primary_file": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q5_K_XL.gguf"
+    },
+    {
+      "family": "DAXZEIT_GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/DAXZEIT_GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "files": [
+        "grm-2.6-plus-0628-Q6_K-reasoning-imat.gguf"
+      ],
+      "size_bytes": 22871716768,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Src",
+      "quant": "Q6_K",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 21.3,
+      "primary_file": "grm-2.6-plus-0628-Q6_K-reasoning-imat.gguf"
+    },
+    {
+      "family": "peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "path": "/home/sovthpaw/Models/storage/gguf/peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "files": [
+        "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q4_K_XL.gguf"
+      ],
+      "size_bytes": 22749880640,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35moe",
+      "name": "Huihui Ornith 1.5 35B A3B Abliterated",
+      "quant": "UD-Q4_K_XL",
+      "context_length": 262144,
+      "expert_count": 256,
+      "experts_used": 8,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 21.19,
+      "primary_file": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q4_K_XL.gguf"
+    },
+    {
+      "family": "peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "path": "/home/sovthpaw/Models/storage/gguf/peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "files": [
+        "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q4_K_M.gguf"
+      ],
+      "size_bytes": 22523953472,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35moe",
+      "name": "Huihui Ornith 1.5 35B A3B Abliterated",
+      "quant": "Q4_K_M",
+      "context_length": 262144,
+      "expert_count": 256,
+      "experts_used": 8,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 20.98,
+      "primary_file": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q4_K_M.gguf"
+    },
+    {
+      "family": "Cyber-Tiel-Coder-35B-A3B",
+      "path": "/home/sovthpaw/Models/storage/gguf/Cyber-Tiel-Coder-35B-A3B",
+      "files": [
+        "Cyber-Tiel-Coder-35B-A3B-UD-Q4_K_XL.gguf"
+      ],
+      "size_bytes": 22360478720,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35moe",
+      "name": "Huihui Ornith 1.5 35B A3B Abliterated",
+      "quant": "UD-Q4_K_XL",
+      "context_length": 262144,
+      "expert_count": 256,
+      "experts_used": 8,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 20.82,
+      "primary_file": "Cyber-Tiel-Coder-35B-A3B-UD-Q4_K_XL.gguf"
+    },
+    {
+      "family": "Ornith-1.5-35B-A3B",
+      "path": "/home/sovthpaw/Models/storage/gguf/Ornith-1.5-35B-A3B",
+      "files": [
+        "Ornith-1.5-35B-Q4_K_M.gguf"
+      ],
+      "size_bytes": 21713462848,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35moe",
+      "name": "Ornith-1.5-35B",
+      "quant": "Q4_K_M",
+      "context_length": 262144,
+      "expert_count": 256,
+      "experts_used": 8,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 20.22,
+      "primary_file": "Ornith-1.5-35B-Q4_K_M.gguf"
+    },
+    {
+      "family": "peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "path": "/home/sovthpaw/Models/storage/gguf/peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "files": [
+        "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q4_K_S.gguf"
+      ],
+      "size_bytes": 21282439488,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35moe",
+      "name": "Huihui Ornith 1.5 35B A3B Abliterated",
+      "quant": "UD-Q4_K_S",
+      "context_length": 262144,
+      "expert_count": 256,
+      "experts_used": 8,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 19.82,
+      "primary_file": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q4_K_S.gguf"
+    },
+    {
+      "family": "DAXZEIT_GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/DAXZEIT_GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "files": [
+        "grm-2.6-plus-0628-Q5_K_M-reasoning-imat.gguf"
+      ],
+      "size_bytes": 20180091808,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Src",
+      "quant": "Q5_K_M",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 18.79,
+      "primary_file": "grm-2.6-plus-0628-Q5_K_M-reasoning-imat.gguf"
+    },
+    {
+      "family": "Qwen3.8-27B",
+      "path": "/home/sovthpaw/Models/storage/gguf/Qwen3.8-27B",
+      "files": [
+        "Qwen3.8-27B-Q4_K_M.gguf"
+      ],
+      "size_bytes": 18973870432,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Qwen3.8-27B",
+      "quant": "Q4_K_M",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 17.67,
+      "primary_file": "Qwen3.8-27B-Q4_K_M.gguf"
+    },
+    {
+      "family": "nvidia_NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/nvidia_NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+      "files": [
+        "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf"
+      ],
+      "size_bytes": 18898091584,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "nemotron_h_moe",
+      "name": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B",
+      "quant": "Q4_0",
+      "context_length": 1048576,
+      "expert_count": 128,
+      "experts_used": 6,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 17.6,
+      "primary_file": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf"
+    },
+    {
+      "family": "peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "path": "/home/sovthpaw/Models/storage/gguf/peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "files": [
+        "Cyber-Tiel-Coder-35B-A3B-MTP-UD-IQ4_XS.gguf"
+      ],
+      "size_bytes": 18119934272,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35moe",
+      "name": "Huihui Ornith 1.5 35B A3B Abliterated",
+      "quant": "IQ4_XS",
+      "context_length": 262144,
+      "expert_count": 256,
+      "experts_used": 8,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 16.88,
+      "primary_file": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-IQ4_XS.gguf"
+    },
+    {
+      "family": "DAXZEIT_GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/DAXZEIT_GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "files": [
+        "grm-2.6-plus-0628-Q4_K_XL-reasoning-imat.gguf"
+      ],
+      "size_bytes": 17881539488,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Src",
+      "quant": "Q4_K_XL",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 16.65,
+      "primary_file": "grm-2.6-plus-0628-Q4_K_XL-reasoning-imat.gguf"
+    },
+    {
+      "family": "DAXZEIT_GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/DAXZEIT_GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "files": [
+        "grm-2.6-plus-0628-Q4_K_M-reasoning-imat.gguf"
+      ],
+      "size_bytes": 17646797728,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Src",
+      "quant": "Q4_K_M",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 16.43,
+      "primary_file": "grm-2.6-plus-0628-Q4_K_M-reasoning-imat.gguf"
+    },
+    {
+      "family": "peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "path": "/home/sovthpaw/Models/storage/gguf/peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "files": [
+        "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL.gguf"
+      ],
+      "size_bytes": 17234936128,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35moe",
+      "name": "Huihui Ornith 1.5 35B A3B Abliterated",
+      "quant": "UD-Q3_K_XL",
+      "context_length": 262144,
+      "expert_count": 256,
+      "experts_used": 8,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 16.05,
+      "primary_file": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q3_K_XL.gguf"
+    },
+    {
+      "family": "mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "files": [
+        "Cosmos-37b-BASE.i1-IQ3_M.gguf"
+      ],
+      "size_bytes": 16882665664,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "llama",
+      "name": "Healed37B",
+      "quant": "IQ3_M",
+      "context_length": 131072,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 15.72,
+      "primary_file": "Cosmos-37b-BASE.i1-IQ3_M.gguf"
+    },
+    {
+      "family": "Jiunsong_SuperQwen3.8-27b-abliterated-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/Jiunsong_SuperQwen3.8-27b-abliterated-GGUF",
+      "files": [
+        "SuperQwen3.8-27b-abliterated-Q4_K_M.gguf"
+      ],
+      "size_bytes": 16547400704,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "SuperQwen3.8-27b-abliterated",
+      "quant": "Q4_K_M",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 15.41,
+      "primary_file": "SuperQwen3.8-27b-abliterated-Q4_K_M.gguf"
+    },
+    {
+      "family": "Qwen3.8-27B-Unleashed",
+      "path": "/home/sovthpaw/Models/storage/gguf/Qwen3.8-27B-Unleashed",
+      "files": [
+        "mtp-Qwen3.8-27B-Unleashed-Q4_K_M.gguf"
+      ],
+      "size_bytes": 16519489376,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Bf16",
+      "quant": "Q4_K_M",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 15.38,
+      "primary_file": "mtp-Qwen3.8-27B-Unleashed-Q4_K_M.gguf"
+    },
+    {
+      "family": "mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "files": [
+        "Cosmos-37b-BASE.i1-IQ3_S.gguf"
+      ],
+      "size_bytes": 16259320000,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "llama",
+      "name": "Healed37B",
+      "quant": "IQ3_S",
+      "context_length": 131072,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 15.14,
+      "primary_file": "Cosmos-37b-BASE.i1-IQ3_S.gguf"
+    },
+    {
+      "family": "DAXZEIT_GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/DAXZEIT_GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "files": [
+        "grm-2.6-plus-0628-IQ4_XS-reasoning-imat.gguf"
+      ],
+      "size_bytes": 16205497248,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Src",
+      "quant": "IQ4_XS",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 15.09,
+      "primary_file": "grm-2.6-plus-0628-IQ4_XS-reasoning-imat.gguf"
+    },
+    {
+      "family": "mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "files": [
+        "Cosmos-37b-BASE.i1-IQ3_XS.gguf"
+      ],
+      "size_bytes": 15383726272,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "llama",
+      "name": "Healed37B",
+      "quant": "IQ3_XS",
+      "context_length": 131072,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 14.33,
+      "primary_file": "Cosmos-37b-BASE.i1-IQ3_XS.gguf"
+    },
+    {
+      "family": "mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "files": [
+        "Cosmos-37b-BASE.i1-IQ3_XXS.gguf"
+      ],
+      "size_bytes": 14430177472,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "llama",
+      "name": "Healed37B",
+      "quant": "IQ3_XXS",
+      "context_length": 131072,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 13.44,
+      "primary_file": "Cosmos-37b-BASE.i1-IQ3_XXS.gguf"
+    },
+    {
+      "family": "inkling-2-mini",
+      "path": "/home/sovthpaw/Models/inkling-2-mini",
+      "files": [
+        "Inkling-2-Mini-SQ-15.strata"
+      ],
+      "size_bytes": 14348316672,
+      "engine": "strata",
+      "engine_locality": "native-cpp",
+      "arch": "",
+      "name": "",
+      "quant": "",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [
+        "unreadable-header"
+      ],
+      "size_gib": 13.36,
+      "primary_file": "Inkling-2-Mini-SQ-15.strata"
+    },
+    {
+      "family": "DAXZEIT_GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/DAXZEIT_GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "files": [
+        "grm-2.6-plus-0628-Q3_K_M-reasoning-imat.gguf"
+      ],
+      "size_bytes": 14174802848,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Src",
+      "quant": "Q3_K_M",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 13.2,
+      "primary_file": "grm-2.6-plus-0628-Q3_K_M-reasoning-imat.gguf"
+    },
+    {
+      "family": "peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "path": "/home/sovthpaw/Models/storage/gguf/peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "files": [
+        "Cyber-Tiel-Coder-35B-A3B-MTP-UD-IQ3_XXS.gguf"
+      ],
+      "size_bytes": 13600579904,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35moe",
+      "name": "Huihui Ornith 1.5 35B A3B Abliterated",
+      "quant": "UD-IQ3_XXS",
+      "context_length": 262144,
+      "expert_count": 256,
+      "experts_used": 8,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 12.67,
+      "primary_file": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-IQ3_XXS.gguf"
+    },
+    {
+      "family": "Qwen3.8-27B-Unleashed",
+      "path": "/home/sovthpaw/Models/storage/gguf/Qwen3.8-27B-Unleashed",
+      "files": [
+        "Qwen3.8-27B-Unleashed-UD-Q3_K_XL.gguf"
+      ],
+      "size_bytes": 13223069536,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Bf16",
+      "quant": "UD-Q3_K_XL",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 12.31,
+      "primary_file": "Qwen3.8-27B-Unleashed-UD-Q3_K_XL.gguf"
+    },
+    {
+      "family": "mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "files": [
+        "Cosmos-37b-BASE.i1-IQ2_M.gguf"
+      ],
+      "size_bytes": 12758223040,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "llama",
+      "name": "Healed37B",
+      "quant": "IQ2_M",
+      "context_length": 131072,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 11.88,
+      "primary_file": "Cosmos-37b-BASE.i1-IQ2_M.gguf"
+    },
+    {
+      "family": "peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "path": "/home/sovthpaw/Models/storage/gguf/peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "files": [
+        "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q2_K_XL.gguf"
+      ],
+      "size_bytes": 12680053056,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35moe",
+      "name": "Huihui Ornith 1.5 35B A3B Abliterated",
+      "quant": "UD-Q2_K_XL",
+      "context_length": 262144,
+      "expert_count": 256,
+      "experts_used": 8,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 11.81,
+      "primary_file": "Cyber-Tiel-Coder-35B-A3B-MTP-UD-Q2_K_XL.gguf"
+    },
+    {
+      "family": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "files": [
+        "Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf"
+      ],
+      "size_bytes": 12120016960,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Qwen3.8-27B GSQ-RCO",
+      "quant": "IQ3_S",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 11.29,
+      "primary_file": "Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf"
+    },
+    {
+      "family": "DAXZEIT_GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/DAXZEIT_GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "files": [
+        "grm-2.6-plus-0628-IQ3_XXS-reasoning-imat.gguf"
+      ],
+      "size_bytes": 11970765728,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Src",
+      "quant": "IQ3_XXS",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 11.15,
+      "primary_file": "grm-2.6-plus-0628-IQ3_XXS-reasoning-imat.gguf"
+    },
+    {
+      "family": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "files": [
+        "Qwen3.8-27B-GSQ-RCO-IQ3_S.gguf"
+      ],
+      "size_bytes": 11771546784,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Qwen3.8-27B GSQ-RCO",
+      "quant": "IQ3_S",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 10.96,
+      "primary_file": "Qwen3.8-27B-GSQ-RCO-IQ3_S.gguf"
+    },
+    {
+      "family": "Qwen3.8-27B-GSQ-RCO",
+      "path": "/home/sovthpaw/Models/storage/gguf/Qwen3.8-27B-GSQ-RCO",
+      "files": [
+        "Qwen3.8-27B-GSQ-RCO-IQ3_S.gguf"
+      ],
+      "size_bytes": 11771546784,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Qwen3.8-27B GSQ-RCO",
+      "quant": "IQ3_S",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 10.96,
+      "primary_file": "Qwen3.8-27B-GSQ-RCO-IQ3_S.gguf"
+    },
+    {
+      "family": "mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "files": [
+        "Cosmos-37b-BASE.i1-IQ2_S.gguf"
+      ],
+      "size_bytes": 11765549248,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "llama",
+      "name": "Healed37B",
+      "quant": "IQ2_S",
+      "context_length": 131072,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 10.96,
+      "primary_file": "Cosmos-37b-BASE.i1-IQ2_S.gguf"
+    },
+    {
+      "family": "mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "files": [
+        "Cosmos-37b-BASE.i1-IQ2_XS.gguf"
+      ],
+      "size_bytes": 11128342720,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "llama",
+      "name": "Healed37B",
+      "quant": "IQ2_XS",
+      "context_length": 131072,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 10.36,
+      "primary_file": "Cosmos-37b-BASE.i1-IQ2_XS.gguf"
+    },
+    {
+      "family": "Qwen3.8-27B-Unleashed",
+      "path": "/home/sovthpaw/Models/storage/gguf/Qwen3.8-27B-Unleashed",
+      "files": [
+        "Qwen3.8-27B-Unleashed-UD-IQ3_XXS.gguf"
+      ],
+      "size_bytes": 10968037216,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Bf16",
+      "quant": "UD-IQ3_XXS",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 10.21,
+      "primary_file": "Qwen3.8-27B-Unleashed-UD-IQ3_XXS.gguf"
+    },
+    {
+      "family": "DAXZEIT_GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/DAXZEIT_GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "files": [
+        "grm-2.6-plus-0628-IQ2_M-reasoning-imat.gguf"
+      ],
+      "size_bytes": 10884834208,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Src",
+      "quant": "IQ2_M",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 10.14,
+      "primary_file": "grm-2.6-plus-0628-IQ2_M-reasoning-imat.gguf"
+    },
+    {
+      "family": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "files": [
+        "Qwen3.8-27B-GSQ-RCO-IQ3_XXS-mtp.gguf"
+      ],
+      "size_bytes": 10442827840,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Qwen3.8-27B GSQ-RCO",
+      "quant": "IQ3_XXS",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 9.73,
+      "primary_file": "Qwen3.8-27B-GSQ-RCO-IQ3_XXS-mtp.gguf"
+    },
+    {
+      "family": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "files": [
+        "Qwen3.8-27B-GSQ-RCO-IQ3_XXS.gguf"
+      ],
+      "size_bytes": 10094357632,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Qwen3.8-27B GSQ-RCO",
+      "quant": "IQ3_XXS",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 9.4,
+      "primary_file": "Qwen3.8-27B-GSQ-RCO-IQ3_XXS.gguf"
+    },
+    {
+      "family": "mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "files": [
+        "Cosmos-37b-BASE.i1-IQ2_XXS.gguf"
+      ],
+      "size_bytes": 10023602368,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "llama",
+      "name": "Healed37B",
+      "quant": "IQ2_XXS",
+      "context_length": 131072,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 9.34,
+      "primary_file": "Cosmos-37b-BASE.i1-IQ2_XXS.gguf"
+    },
+    {
+      "family": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "files": [
+        "Qwen3.8-27B-GSQ-RCO-IQ2_S-mtp.gguf"
+      ],
+      "size_bytes": 9607981120,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Qwen3.8-27B GSQ-RCO",
+      "quant": "IQ2_S",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 8.95,
+      "primary_file": "Qwen3.8-27B-GSQ-RCO-IQ2_S-mtp.gguf"
+    },
+    {
+      "family": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "files": [
+        "Qwen3.8-27B-GSQ-RCO-IQ2_S.gguf"
+      ],
+      "size_bytes": 9259510912,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Qwen3.8-27B GSQ-RCO",
+      "quant": "IQ2_S",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 8.62,
+      "primary_file": "Qwen3.8-27B-GSQ-RCO-IQ2_S.gguf"
+    },
+    {
+      "family": "mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "files": [
+        "Cosmos-37b-BASE.i1-IQ1_M.gguf"
+      ],
+      "size_bytes": 8782760128,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "llama",
+      "name": "Healed37B",
+      "quant": "IQ1_M",
+      "context_length": 131072,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 8.18,
+      "primary_file": "Cosmos-37b-BASE.i1-IQ1_M.gguf"
+    },
+    {
+      "family": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "files": [
+        "Qwen3.8-27B-GSQ-RCO-IQ2_XS-mtp.gguf"
+      ],
+      "size_bytes": 8771311680,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Qwen3.8-27B GSQ-RCO",
+      "quant": "IQ2_XS",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 8.17,
+      "primary_file": "Qwen3.8-27B-GSQ-RCO-IQ2_XS-mtp.gguf"
+    },
+    {
+      "family": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "files": [
+        "Qwen3.8-27B-GSQ-RCO-IQ2_XS.gguf"
+      ],
+      "size_bytes": 8422841472,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Qwen3.8-27B GSQ-RCO",
+      "quant": "IQ2_XS",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 7.84,
+      "primary_file": "Qwen3.8-27B-GSQ-RCO-IQ2_XS.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-5Hz-lm-4B-BF16.gguf"
+      ],
+      "size_bytes": 8384454592,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-lm",
+      "name": "acestep-5Hz-lm-4B",
+      "quant": "BF16",
+      "context_length": 40960,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 7.81,
+      "primary_file": "acestep-5Hz-lm-4B-BF16.gguf"
+    },
+    {
+      "family": "mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/mradermacher_Cosmos-37b-BASE-i1-GGUF",
+      "files": [
+        "Cosmos-37b-BASE.i1-IQ1_S.gguf"
+      ],
+      "size_bytes": 8038254784,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "llama",
+      "name": "Healed37B",
+      "quant": "IQ1_S",
+      "context_length": 131072,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 7.49,
+      "primary_file": "Cosmos-37b-BASE.i1-IQ1_S.gguf"
+    },
+    {
+      "family": "vcruz305_DeepSeek-V4.1-Flash-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/vcruz305_DeepSeek-V4.1-Flash-GGUF",
+      "files": [
+        "DeepSeek-V4.1-Flash-Q3_K_M-00001-of-00009.gguf"
+      ],
+      "size_bytes": 7971784416,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "deepseek41",
+      "name": "DeepSeek V4.1 Flash",
+      "quant": "Q3_K_M",
+      "context_length": 1048576,
+      "expert_count": 384,
+      "experts_used": 6,
+      "roles": [
+        "main"
+      ],
+      "complete": false,
+      "issues": [
+        "missing-shard 00002-00009 of 00009"
+      ],
+      "size_gib": 7.42,
+      "primary_file": "DeepSeek-V4.1-Flash-Q3_K_M-00001-of-00009.gguf"
+    },
+    {
+      "family": "prism-ml_Bonsai-27B-gguf",
+      "path": "/home/sovthpaw/Models/storage/gguf/prism-ml_Bonsai-27B-gguf",
+      "files": [
+        "Bonsai-27B-dspark-bf16.gguf"
+      ],
+      "size_bytes": 7291885792,
+      "engine": "sidecar",
+      "engine_locality": "companion",
+      "arch": "dspark",
+      "name": "Bonsai-27B-dspark",
+      "quant": "BF16",
+      "context_length": 4096,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "speculative-drafter"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 6.79,
+      "primary_file": "Bonsai-27B-dspark-bf16.gguf"
+    },
+    {
+      "family": "Underdog-27B",
+      "path": "/home/sovthpaw/Models/storage/gguf/Underdog-27B",
+      "files": [
+        "Underdog-PQ2_0.gguf"
+      ],
+      "size_bytes": 7206168928,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Hf",
+      "quant": "PQ2_0",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 6.71,
+      "primary_file": "Underdog-PQ2_0.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-BF16.gguf"
+      ],
+      "size_bytes": 6800645920,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "BF16",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 6.33,
+      "primary_file": "Qwen2.5-Omni-3B-BF16.gguf"
+    },
+    {
+      "family": "deepgrove_maple-preview-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/deepgrove_maple-preview-GGUF",
+      "files": [
+        "maple-preview-TQ2_0-head-F16.gguf"
+      ],
+      "size_bytes": 6349082144,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "maple",
+      "name": "Maple Preview",
+      "quant": "TQ2_0",
+      "context_length": 131072,
+      "expert_count": 256,
+      "experts_used": 8,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 5.91,
+      "primary_file": "maple-preview-TQ2_0-head-F16.gguf"
+    },
+    {
+      "family": "Ternary-Bonsai-2-27B",
+      "path": "/home/sovthpaw/Models/storage/gguf/Ternary-Bonsai-2-27B",
+      "files": [
+        "Ternary-Bonsai-2-27B-PTQ1_0.gguf"
+      ],
+      "size_bytes": 5946648928,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Hf",
+      "quant": "PTQ1_0",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 5.54,
+      "primary_file": "Ternary-Bonsai-2-27B-PTQ1_0.gguf"
+    },
+    {
+      "family": "deepgrove_maple-preview-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/deepgrove_maple-preview-GGUF",
+      "files": [
+        "maple-preview-TQ2_0-head-Q4_K.gguf"
+      ],
+      "size_bytes": 5901782560,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "maple",
+      "name": "Maple Preview",
+      "quant": "TQ2_0",
+      "context_length": 131072,
+      "expert_count": 256,
+      "experts_used": 8,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 5.5,
+      "primary_file": "maple-preview-TQ2_0-head-Q4_K.gguf"
+    },
+    {
+      "family": "deepgrove_maple-preview-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/deepgrove_maple-preview-GGUF",
+      "files": [
+        "maple-preview-TQ1_0-head-F16.gguf"
+      ],
+      "size_bytes": 5431316000,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "maple",
+      "name": "Maple Preview",
+      "quant": "TQ1_0",
+      "context_length": 131072,
+      "expert_count": 256,
+      "experts_used": 8,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 5.06,
+      "primary_file": "maple-preview-TQ1_0-head-F16.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "mmproj-F32.gguf"
+      ],
+      "size_bytes": 5222353152,
+      "engine": "projector",
+      "engine_locality": "companion",
+      "arch": "clip",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "F32",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "vision-projector"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 4.86,
+      "primary_file": "mmproj-F32.gguf"
+    },
+    {
+      "family": "deepgrove_maple-preview-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/deepgrove_maple-preview-GGUF",
+      "files": [
+        "maple-preview-TQ1_0-head-Q4_K.gguf"
+      ],
+      "size_bytes": 4984016416,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "maple",
+      "name": "Maple Preview",
+      "quant": "TQ1_0",
+      "context_length": 131072,
+      "expert_count": 256,
+      "experts_used": 8,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 4.64,
+      "primary_file": "maple-preview-TQ1_0-head-Q4_K.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-v15-base-BF16.gguf"
+      ],
+      "size_bytes": 4791642016,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-dit",
+      "name": "acestep-v15-base",
+      "quant": "BF16",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 4.46,
+      "primary_file": "acestep-v15-base-BF16.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-v15-sft-BF16.gguf"
+      ],
+      "size_bytes": 4791642016,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-dit",
+      "name": "acestep-v15-sft",
+      "quant": "BF16",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 4.46,
+      "primary_file": "acestep-v15-sft-BF16.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-UD-Q8_K_XL.gguf"
+      ],
+      "size_bytes": 4556365856,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "Q8_K_XL",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 4.24,
+      "primary_file": "Qwen2.5-Omni-3B-UD-Q8_K_XL.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-5Hz-lm-4B-Q8_0.gguf"
+      ],
+      "size_bytes": 4457323648,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-lm",
+      "name": "acestep-5Hz-lm-4B",
+      "quant": "Q8_0",
+      "context_length": 40960,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 4.15,
+      "primary_file": "acestep-5Hz-lm-4B-Q8_0.gguf"
+    },
+    {
+      "family": "nvidia_NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/nvidia_NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+      "files": [
+        "mtp-NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.gguf"
+      ],
+      "size_bytes": 4087848896,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "nemotron_h_moe",
+      "name": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B",
+      "quant": "BF16",
+      "context_length": 1048576,
+      "expert_count": 128,
+      "experts_used": 6,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 3.81,
+      "primary_file": "mtp-NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16.gguf"
+    },
+    {
+      "family": "prism-ml_Bonsai-27B-gguf",
+      "path": "/home/sovthpaw/Models/storage/gguf/prism-ml_Bonsai-27B-gguf",
+      "files": [
+        "Bonsai-27B-Q1_0.gguf"
+      ],
+      "size_bytes": 3803452480,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "Bonsai-27B",
+      "quant": "2",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 3.54,
+      "primary_file": "Bonsai-27B-Q1_0.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-5Hz-lm-1.7B-BF16.gguf"
+      ],
+      "size_bytes": 3713827104,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-lm",
+      "name": "acestep-5Hz-lm-1.7B",
+      "quant": "BF16",
+      "context_length": 40960,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 3.46,
+      "primary_file": "acestep-5Hz-lm-1.7B-BF16.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-Q8_0.gguf"
+      ],
+      "size_bytes": 3616088096,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "Q8_0",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 3.37,
+      "primary_file": "Qwen2.5-Omni-3B-Q8_0.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-5Hz-lm-4B-Q6_K.gguf"
+      ],
+      "size_bytes": 3442713504,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-lm",
+      "name": "acestep-5Hz-lm-4B",
+      "quant": "Q6_K",
+      "context_length": 40960,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 3.21,
+      "primary_file": "acestep-5Hz-lm-4B-Q6_K.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-UD-Q6_K_XL.gguf"
+      ],
+      "size_bytes": 3099041824,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "UD-Q6_K_XL",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 2.89,
+      "primary_file": "Qwen2.5-Omni-3B-UD-Q6_K_XL.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-5Hz-lm-4B-Q5_K_M.gguf"
+      ],
+      "size_bytes": 3025965984,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-lm",
+      "name": "acestep-5Hz-lm-4B",
+      "quant": "Q5_K_M",
+      "context_length": 40960,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 2.82,
+      "primary_file": "acestep-5Hz-lm-4B-Q5_K_M.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-Q6_K.gguf"
+      ],
+      "size_bytes": 2793410592,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "Q6_K",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 2.6,
+      "primary_file": "Qwen2.5-Omni-3B-Q6_K.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "mmproj-BF16.gguf"
+      ],
+      "size_bytes": 2623983872,
+      "engine": "projector",
+      "engine_locality": "companion",
+      "arch": "clip",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "BF16",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "vision-projector"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 2.44,
+      "primary_file": "mmproj-BF16.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "mmproj-F16.gguf"
+      ],
+      "size_bytes": 2623983872,
+      "engine": "projector",
+      "engine_locality": "companion",
+      "arch": "clip",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "F16",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "vision-projector"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 2.44,
+      "primary_file": "mmproj-F16.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-v15-base-Q8_0.gguf"
+      ],
+      "size_bytes": 2549527936,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-dit",
+      "name": "acestep-v15-base",
+      "quant": "Q8_0",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 2.37,
+      "primary_file": "acestep-v15-base-Q8_0.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-v15-sft-Q8_0.gguf"
+      ],
+      "size_bytes": 2549527936,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-dit",
+      "name": "acestep-v15-sft",
+      "quant": "Q8_0",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 2.37,
+      "primary_file": "acestep-v15-sft-Q8_0.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-UD-Q5_K_XL.gguf"
+      ],
+      "size_bytes": 2441410592,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "UD-Q5_K_XL",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 2.27,
+      "primary_file": "Qwen2.5-Omni-3B-UD-Q5_K_XL.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-Q5_K_M.gguf"
+      ],
+      "size_bytes": 2438740000,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "Q5_K_M",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 2.27,
+      "primary_file": "Qwen2.5-Omni-3B-Q5_K_M.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-Q5_K_S.gguf"
+      ],
+      "size_bytes": 2383591456,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "Q5_K_S",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 2.22,
+      "primary_file": "Qwen2.5-Omni-3B-Q5_K_S.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-Q4_1.gguf"
+      ],
+      "size_bytes": 2190735392,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "Q4_1",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 2.04,
+      "primary_file": "Qwen2.5-Omni-3B-Q4_1.gguf"
+    },
+    {
+      "family": "nvidia_NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/nvidia_NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+      "files": [
+        "mtp-NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q8_0.gguf"
+      ],
+      "size_bytes": 2175713216,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "nemotron_h_moe",
+      "name": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B",
+      "quant": "Q8_0",
+      "context_length": 1048576,
+      "expert_count": 128,
+      "experts_used": 6,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 2.03,
+      "primary_file": "mtp-NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q8_0.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-UD-Q4_K_XL.gguf"
+      ],
+      "size_bytes": 2133178400,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "UD-Q4_K_XL",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.99,
+      "primary_file": "Qwen2.5-Omni-3B-UD-Q4_K_XL.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-Q4_K_M.gguf"
+      ],
+      "size_bytes": 2104932384,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "Q4_K_M",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.96,
+      "primary_file": "Qwen2.5-Omni-3B-Q4_K_M.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-Q4_K_S.gguf"
+      ],
+      "size_bytes": 2009413664,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "Q4_K_S",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.87,
+      "primary_file": "Qwen2.5-Omni-3B-Q4_K_S.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-IQ4_NL.gguf"
+      ],
+      "size_bytes": 2000238624,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "IQ4_NL",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.86,
+      "primary_file": "Qwen2.5-Omni-3B-IQ4_NL.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-5Hz-lm-1.7B-Q8_0.gguf"
+      ],
+      "size_bytes": 1975837568,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-lm",
+      "name": "acestep-5Hz-lm-1.7B",
+      "quant": "Q8_0",
+      "context_length": 40960,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.84,
+      "primary_file": "acestep-5Hz-lm-1.7B-Q8_0.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-v15-base-Q6_K.gguf"
+      ],
+      "size_bytes": 1970472000,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-dit",
+      "name": "acestep-v15-base",
+      "quant": "Q6_K",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.84,
+      "primary_file": "acestep-v15-base-Q6_K.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-IQ4_XS.gguf"
+      ],
+      "size_bytes": 1914124320,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "IQ4_XS",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.78,
+      "primary_file": "Qwen2.5-Omni-3B-IQ4_XS.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-UD-Q3_K_XL.gguf"
+      ],
+      "size_bytes": 1805875232,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "UD-Q3_K_XL",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.68,
+      "primary_file": "Qwen2.5-Omni-3B-UD-Q3_K_XL.gguf"
+    },
+    {
+      "family": "prism-ml_Bonsai-27B-gguf",
+      "path": "/home/sovthpaw/Models/storage/gguf/prism-ml_Bonsai-27B-gguf",
+      "files": [
+        "Bonsai-27B-dspark-Q4_1.gguf"
+      ],
+      "size_bytes": 1787468768,
+      "engine": "sidecar",
+      "engine_locality": "companion",
+      "arch": "dspark",
+      "name": "Bonsai-27B-dspark",
+      "quant": "Q4_1",
+      "context_length": 4096,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "speculative-drafter"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.66,
+      "primary_file": "Bonsai-27B-dspark-Q4_1.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-Q3_K_M.gguf"
+      ],
+      "size_bytes": 1724178464,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "Q3_K_M",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.61,
+      "primary_file": "Qwen2.5-Omni-3B-Q3_K_M.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-v15-base-Q5_K_M.gguf"
+      ],
+      "size_bytes": 1700140160,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-dit",
+      "name": "acestep-v15-base",
+      "quant": "Q5_K_M",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.58,
+      "primary_file": "acestep-v15-base-Q5_K_M.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-v15-sft-Q5_K_M.gguf"
+      ],
+      "size_bytes": 1700140160,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-dit",
+      "name": "acestep-v15-sft",
+      "quant": "Q5_K_M",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.58,
+      "primary_file": "acestep-v15-sft-Q5_K_M.gguf"
+    },
+    {
+      "family": "Jiunsong_SuperQwen3.8-27b-abliterated-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/Jiunsong_SuperQwen3.8-27b-abliterated-GGUF",
+      "files": [
+        "mtp-SuperQwen3.8-27b-abliterated-Q4_0.gguf"
+      ],
+      "size_bytes": 1680272000,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen35",
+      "name": "SuperQwen3.8-27b-abliterated-MTP",
+      "quant": "Q4_0",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.56,
+      "primary_file": "mtp-SuperQwen3.8-27b-abliterated-Q4_0.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-Q3_K_S.gguf"
+      ],
+      "size_bytes": 1588060192,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "Q3_K_S",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.48,
+      "primary_file": "Qwen2.5-Omni-3B-Q3_K_S.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-UD-Q2_K_XL.gguf"
+      ],
+      "size_bytes": 1485096992,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "UD-Q2_K_XL",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.38,
+      "primary_file": "Qwen2.5-Omni-3B-UD-Q2_K_XL.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-Q2_K_L.gguf"
+      ],
+      "size_bytes": 1449785376,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "2",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.35,
+      "primary_file": "Qwen2.5-Omni-3B-Q2_K_L.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-v15-base-Q4_K_M.gguf"
+      ],
+      "size_bytes": 1445710208,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-dit",
+      "name": "acestep-v15-base",
+      "quant": "Q4_K_M",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.35,
+      "primary_file": "acestep-v15-base-Q4_K_M.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-v15-sft-Q4_K_M.gguf"
+      ],
+      "size_bytes": 1445710208,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-dit",
+      "name": "acestep-v15-sft",
+      "quant": "Q4_K_M",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.35,
+      "primary_file": "acestep-v15-sft-Q4_K_M.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-UD-IQ3_XXS.gguf"
+      ],
+      "size_bytes": 1436358688,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "UD-IQ3_XXS",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.34,
+      "primary_file": "Qwen2.5-Omni-3B-UD-IQ3_XXS.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-Q2_K.gguf"
+      ],
+      "size_bytes": 1376856096,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "2",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.28,
+      "primary_file": "Qwen2.5-Omni-3B-Q2_K.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-5Hz-lm-0.6B-BF16.gguf"
+      ],
+      "size_bytes": 1331108128,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-lm",
+      "name": "acestep-5Hz-lm-0.6B",
+      "quant": "BF16",
+      "context_length": 40960,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.24,
+      "primary_file": "acestep-5Hz-lm-0.6B-BF16.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-UD-IQ2_M.gguf"
+      ],
+      "size_bytes": 1296816160,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "UD-IQ2_M",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.21,
+      "primary_file": "Qwen2.5-Omni-3B-UD-IQ2_M.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "Qwen3-Embedding-0.6B-BF16.gguf"
+      ],
+      "size_bytes": 1196890592,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-text-enc",
+      "name": "Qwen3-Embedding-0.6B",
+      "quant": "BF16",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.11,
+      "primary_file": "Qwen3-Embedding-0.6B-BF16.gguf"
+    },
+    {
+      "family": "nvidia_NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/nvidia_NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+      "files": [
+        "mtp-NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf"
+      ],
+      "size_bytes": 1155907520,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "nemotron_h_moe",
+      "name": "NVIDIA-Nemotron-3.5-Lightning-30B-A3B",
+      "quant": "Q4_0",
+      "context_length": 1048576,
+      "expert_count": 128,
+      "experts_used": 6,
+      "roles": [
+        "mtp-head"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.08,
+      "primary_file": "mtp-NVIDIA-Nemotron-3.5-Lightning-30B-A3B-Q4_0.gguf"
+    },
+    {
+      "family": "Qwen3.8-27B",
+      "path": "/home/sovthpaw/Models/storage/gguf/Qwen3.8-27B",
+      "files": [
+        "Qwen3.8-27B-DFlash2-Q4_K_M.gguf"
+      ],
+      "size_bytes": 1143006752,
+      "engine": "sidecar",
+      "engine_locality": "companion",
+      "arch": "dflash",
+      "name": "Qwen3.8-27B-DFlash2",
+      "quant": "Q4_K_M",
+      "context_length": 262144,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "speculative-drafter"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.06,
+      "primary_file": "Qwen3.8-27B-DFlash2-Q4_K_M.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-UD-IQ2_XXS.gguf"
+      ],
+      "size_bytes": 1104390176,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "UD-IQ2_XXS",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 1.03,
+      "primary_file": "Qwen2.5-Omni-3B-UD-IQ2_XXS.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-UD-IQ1_M.gguf"
+      ],
+      "size_bytes": 1015343136,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "UD-IQ1_M",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 0.95,
+      "primary_file": "Qwen2.5-Omni-3B-UD-IQ1_M.gguf"
+    },
+    {
+      "family": "unsloth_Qwen2.5-Omni-3B-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/unsloth_Qwen2.5-Omni-3B-GGUF",
+      "files": [
+        "Qwen2.5-Omni-3B-UD-IQ1_S.gguf"
+      ],
+      "size_bytes": 960038944,
+      "engine": "llama.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "qwen2vl",
+      "name": "Qwen2.5-Omni-3B",
+      "quant": "UD-IQ1_S",
+      "context_length": 32768,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 0.89,
+      "primary_file": "Qwen2.5-Omni-3B-UD-IQ1_S.gguf"
+    },
+    {
+      "family": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "files": [
+        "mmproj-Qwen3.8-27B-BF16.gguf"
+      ],
+      "size_bytes": 931146528,
+      "engine": "projector",
+      "engine_locality": "companion",
+      "arch": "clip",
+      "name": "Qwen3.8-27B mmproj",
+      "quant": "BF16",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "vision-projector"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 0.87,
+      "primary_file": "mmproj-Qwen3.8-27B-BF16.gguf"
+    },
+    {
+      "family": "Qwen3.8-27B",
+      "path": "/home/sovthpaw/Models/storage/gguf/Qwen3.8-27B",
+      "files": [
+        "mmproj-Qwen3.8-27B-BF16.gguf"
+      ],
+      "size_bytes": 931145888,
+      "engine": "projector",
+      "engine_locality": "companion",
+      "arch": "clip",
+      "name": "Qwen3.8-27B",
+      "quant": "BF16",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "vision-projector"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 0.87,
+      "primary_file": "mmproj-Qwen3.8-27B-BF16.gguf"
+    },
+    {
+      "family": "Qwen3.8-27B-Unleashed",
+      "path": "/home/sovthpaw/Models/storage/gguf/Qwen3.8-27B-Unleashed",
+      "files": [
+        "mmproj-Unleashed-f16.gguf"
+      ],
+      "size_bytes": 931145760,
+      "engine": "projector",
+      "engine_locality": "companion",
+      "arch": "clip",
+      "name": "Src",
+      "quant": "F16",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "vision-projector"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 0.87,
+      "primary_file": "mmproj-Unleashed-f16.gguf"
+    },
+    {
+      "family": "prism-ml_Bonsai-27B-gguf",
+      "path": "/home/sovthpaw/Models/storage/gguf/prism-ml_Bonsai-27B-gguf",
+      "files": [
+        "Bonsai-27B-mmproj-BF16.gguf"
+      ],
+      "size_bytes": 931145760,
+      "engine": "projector",
+      "engine_locality": "companion",
+      "arch": "clip",
+      "name": "Bonsai-27B",
+      "quant": "BF16",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "vision-projector"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 0.87,
+      "primary_file": "Bonsai-27B-mmproj-BF16.gguf"
+    },
+    {
+      "family": "models",
+      "path": "/home/sovthpaw/Strata-data/models",
+      "files": [
+        "mmproj-Qwen3.8-Flash-Next-BF16.gguf"
+      ],
+      "size_bytes": 907543008,
+      "engine": "projector",
+      "engine_locality": "companion",
+      "arch": "clip",
+      "name": "Qwen3.8-Flash-Next GSQ-RCO (mmproj)",
+      "quant": "BF16",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "vision-projector"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 0.85,
+      "primary_file": "mmproj-Qwen3.8-Flash-Next-BF16.gguf"
+    },
+    {
+      "family": "peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "path": "/home/sovthpaw/Models/storage/gguf/peculiar-ragdoll_Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "files": [
+        "mmproj-BF16.gguf"
+      ],
+      "size_bytes": 902822016,
+      "engine": "projector",
+      "engine_locality": "companion",
+      "arch": "clip",
+      "name": "35b 4000",
+      "quant": "BF16",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "vision-projector"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 0.84,
+      "primary_file": "mmproj-BF16.gguf"
+    },
+    {
+      "family": "Ornith-1.5-35B-A3B",
+      "path": "/home/sovthpaw/Models/storage/gguf/Ornith-1.5-35B-A3B",
+      "files": [
+        "mmproj-Ornith-1.5-35B-BF16.gguf"
+      ],
+      "size_bytes": 902822016,
+      "engine": "projector",
+      "engine_locality": "companion",
+      "arch": "clip",
+      "name": "35b 4000",
+      "quant": "BF16",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "vision-projector"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 0.84,
+      "primary_file": "mmproj-Ornith-1.5-35B-BF16.gguf"
+    },
+    {
+      "family": "ACE-Step-1.5-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ACE-Step-1.5-GGUF",
+      "files": [
+        "acestep-5Hz-lm-0.6B-Q8_0.gguf"
+      ],
+      "size_bytes": 709846656,
+      "engine": "ace-step",
+      "engine_locality": "torch",
+      "arch": "acestep-lm",
+      "name": "acestep-5Hz-lm-0.6B",
+      "quant": "Q8_0",
+      "context_length": 40960,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 0.66,
+      "primary_file": "acestep-5Hz-lm-0.6B-Q8_0.gguf"
+    },
+    {
+      "family": "inkling-2-mini",
+      "path": "/home/sovthpaw/Models/inkling-2-mini",
+      "files": [
+        "Inkling-2-Mini-Vision.strata"
+      ],
+      "size_bytes": 636526592,
+      "engine": "strata",
+      "engine_locality": "native-cpp",
+      "arch": "",
+      "name": "",
+      "quant": "",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [
+        "unreadable-header"
+      ],
+      "size_gib": 0.59,
+      "primary_file": "Inkling-2-Mini-Vision.strata"
+    },
+    {
+      "family": "Jiunsong_SuperQwen3.8-27b-abliterated-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/Jiunsong_SuperQwen3.8-27b-abliterated-GGUF",
+      "files": [
+        "mmproj-SuperQwen3.8-27b-abliterated-Q8_0.gguf"
+      ],
+      "size_bytes": 629247136,
+      "engine": "projector",
+      "engine_locality": "companion",
+      "arch": "clip",
+      "name": "SuperQwen3.8-27b-abliterated-mmproj",
+      "quant": "Q8_0",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "vision-projector"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 0.59,
+      "primary_file": "mmproj-SuperQwen3.8-27b-abliterated-Q8_0.gguf"
+    },
+    {
+      "family": "Qwen3.8-27B",
+      "path": "/home/sovthpaw/Models/storage/gguf/Qwen3.8-27B",
+      "files": [
+        "mmproj-Qwen3.8-27B-Q8_0.gguf"
+      ],
+      "size_bytes": 629247008,
+      "engine": "projector",
+      "engine_locality": "companion",
+      "arch": "clip",
+      "name": "Qwen3.8-27B",
+      "quant": "Q8_0",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "vision-projector"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 0.59,
+      "primary_file": "mmproj-Qwen3.8-27B-Q8_0.gguf"
+    },
+    {
+      "family": "prism-ml_Bonsai-27B-gguf",
+      "path": "/home/sovthpaw/Models/storage/gguf/prism-ml_Bonsai-27B-gguf",
+      "files": [
+        "Bonsai-27B-mmproj-Q8_0.gguf"
+      ],
+      "size_bytes": 629246880,
+      "engine": "projector",
+      "engine_locality": "companion",
+      "arch": "clip",
+      "name": "Bonsai-27B",
+      "quant": "Q8_0",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "vision-projector"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 0.59,
+      "primary_file": "Bonsai-27B-mmproj-Q8_0.gguf"
+    },
+    {
+      "family": "Soprano-1.1-80M-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/WalkingCat_Soprano-1.1-80M-GGUF/Soprano-1.1-80M-GGUF",
+      "files": [
+        "soprano-1.1-80m-bf16.gguf"
+      ],
+      "size_bytes": 221809792,
+      "engine": "audio.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "audiocpp",
+      "name": "soprano_pkg",
+      "quant": "BF16",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 0.21,
+      "primary_file": "soprano-1.1-80m-bf16.gguf"
+    },
+    {
+      "family": "Soprano-1.1-80M-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/WalkingCat_Soprano-1.1-80M-GGUF/Soprano-1.1-80M-GGUF",
+      "files": [
+        "soprano-1.1-80m-q8_0.gguf"
+      ],
+      "size_bytes": 123162336,
+      "engine": "audio.cpp",
+      "engine_locality": "native-cpp",
+      "arch": "audiocpp",
+      "name": "soprano_pkg",
+      "quant": "Q8_0",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [],
+      "size_gib": 0.11,
+      "primary_file": "soprano-1.1-80m-q8_0.gguf"
+    },
+    {
+      "family": "imatrix-source",
+      "path": "/home/sovthpaw/Models/storage/gguf/Jiunsong_SuperQwen3.8-27b-abliterated-GGUF/evidence/imatrix-source",
+      "files": [
+        "imatrix_unsloth.gguf"
+      ],
+      "size_bytes": 13642656,
+      "engine": "tooling",
+      "engine_locality": "aux-data",
+      "arch": "",
+      "name": "",
+      "quant": "",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [
+        "unreadable-header"
+      ],
+      "size_gib": 0.01,
+      "primary_file": "imatrix_unsloth.gguf"
+    },
+    {
+      "family": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "path": "/home/sovthpaw/Models/storage/gguf/ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF",
+      "files": [
+        "imatrix-qwen3.8-27b.gguf"
+      ],
+      "size_bytes": 13642624,
+      "engine": "tooling",
+      "engine_locality": "aux-data",
+      "arch": "",
+      "name": "",
+      "quant": "",
+      "context_length": 0,
+      "expert_count": 0,
+      "experts_used": 0,
+      "roles": [
+        "main"
+      ],
+      "complete": true,
+      "issues": [
+        "unreadable-header"
+      ],
+      "size_gib": 0.01,
+      "primary_file": "imatrix-qwen3.8-27b.gguf"
+    }
+  ],
+  "findings": [
+    {
+      "severity": "critical",
+      "kind": "incomplete-download",
+      "detail": "de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00001-of-00131.safetensors is incomplete (missing-shard 00029-00131 of 00131) \u2014 cannot be loaded",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00001-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00002-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00003-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00004-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00005-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00006-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00007-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00008-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00009-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00010-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00011-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00012-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00013-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00014-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00015-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00016-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00017-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00018-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00019-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00020-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00021-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00022-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00023-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00024-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00025-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00026-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00027-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00028-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 0,
+      "reclaimable_gib": 0.0
+    },
+    {
+      "severity": "critical",
+      "kind": "incomplete-download",
+      "detail": "vcruz305_DeepSeek-V4.1-Flash-GGUF/DeepSeek-V4.1-Flash-Q2_K-00007-of-00007.gguf is incomplete (missing-shard 00001-00006 of 00007) \u2014 cannot be loaded",
+      "paths": [
+        "/home/sovthpaw/Models/storage/gguf/vcruz305_DeepSeek-V4.1-Flash-GGUF/DeepSeek-V4.1-Flash-Q2_K-00007-of-00007.gguf"
+      ],
+      "reclaimable_bytes": 0,
+      "reclaimable_gib": 0.0
+    },
+    {
+      "severity": "critical",
+      "kind": "incomplete-download",
+      "detail": "vcruz305_DeepSeek-V4.1-Flash-GGUF/DeepSeek-V4.1-Flash-Q3_K_M-00001-of-00009.gguf is incomplete (missing-shard 00002-00009 of 00009) \u2014 cannot be loaded",
+      "paths": [
+        "/home/sovthpaw/Models/storage/gguf/vcruz305_DeepSeek-V4.1-Flash-GGUF/DeepSeek-V4.1-Flash-Q3_K_M-00001-of-00009.gguf"
+      ],
+      "reclaimable_bytes": 0,
+      "reclaimable_gib": 0.0
+    },
+    {
+      "severity": "critical",
+      "kind": "empty-model-dir",
+      "detail": "/home/sovthpaw/Models/storage/gguf/Qwen_Qwen3.8-27B has Hugging Face download metadata but no weight files",
+      "paths": [
+        "/home/sovthpaw/Models/storage/gguf/Qwen_Qwen3.8-27B"
+      ],
+      "reclaimable_bytes": 0,
+      "reclaimable_gib": 0.0
+    },
+    {
+      "severity": "critical",
+      "kind": "empty-model-dir",
+      "detail": "/home/sovthpaw/Models/storage/gguf/nvidia_omni-embed-nemotron-3b has Hugging Face download metadata but no weight files",
+      "paths": [
+        "/home/sovthpaw/Models/storage/gguf/nvidia_omni-embed-nemotron-3b"
+      ],
+      "reclaimable_bytes": 0,
+      "reclaimable_gib": 0.0
+    },
+    {
+      "severity": "critical",
+      "kind": "empty-model-dir",
+      "detail": "/home/sovthpaw/Models/storage/gguf/nvidia_NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4 has Hugging Face download metadata but no weight files",
+      "paths": [
+        "/home/sovthpaw/Models/storage/gguf/nvidia_NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4"
+      ],
+      "reclaimable_bytes": 0,
+      "reclaimable_gib": 0.0
+    },
+    {
+      "severity": "critical",
+      "kind": "empty-model-dir",
+      "detail": "/home/sovthpaw/Models/storage/gguf/whisper-large-v3-GGUF has Hugging Face download metadata but no weight files",
+      "paths": [
+        "/home/sovthpaw/Models/storage/gguf/whisper-large-v3-GGUF"
+      ],
+      "reclaimable_bytes": 0,
+      "reclaimable_gib": 0.0
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-model",
+      "detail": "unsloth-UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf and POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00001-of-00004.gguf hold the same 4-shard weights (103.7 GiB) under different names",
+      "paths": [
+        "/home/sovthpaw/Models/storage/gguf/POCKET-Darwin-180B-GGUF/unsloth-UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+        "/home/sovthpaw/Models/storage/gguf/POCKET-Darwin-180B-GGUF/unsloth-UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf",
+        "/home/sovthpaw/Models/storage/gguf/POCKET-Darwin-180B-GGUF/unsloth-UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf",
+        "/home/sovthpaw/Models/storage/gguf/POCKET-Darwin-180B-GGUF/unsloth-UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf",
+        "/home/sovthpaw/Models/storage/gguf/POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00001-of-00004.gguf",
+        "/home/sovthpaw/Models/storage/gguf/POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00002-of-00004.gguf",
+        "/home/sovthpaw/Models/storage/gguf/POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00003-of-00004.gguf",
+        "/home/sovthpaw/Models/storage/gguf/POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00004-of-00004.gguf"
+      ],
+      "reclaimable_bytes": 111331508224,
+      "reclaimable_gib": 103.69
+    },
+    {
+      "severity": "warning",
+      "kind": "aborted-download",
+      "detail": "/home/sovthpaw/Models/storage/gguf/DeepSeek-V4.1-Flash-GGUF.tmp is an abandoned .tmp staging directory",
+      "paths": [
+        "/home/sovthpaw/Models/storage/gguf/DeepSeek-V4.1-Flash-GGUF.tmp"
+      ],
+      "reclaimable_bytes": 15005880142,
+      "reclaimable_gib": 13.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "Qwen3.8-27B-GSQ-RCO-IQ3_S.gguf exists 2 times (11.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/storage/gguf/ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF/Qwen3.8-27B-GSQ-RCO-IQ3_S.gguf",
+        "/home/sovthpaw/Models/storage/gguf/Qwen3.8-27B-GSQ-RCO/Qwen3.8-27B-GSQ-RCO-IQ3_S.gguf"
+      ],
+      "reclaimable_bytes": 11771546784,
+      "reclaimable_gib": 10.96
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00005-of-00131.safetensors exists 2 times (3.1 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00005-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00005-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3355888504,
+      "reclaimable_gib": 3.13
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00002-of-00131.safetensors exists 2 times (3.1 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00002-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00002-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3355443368,
+      "reclaimable_gib": 3.13
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00004-of-00131.safetensors exists 2 times (3.1 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00004-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00004-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3355443368,
+      "reclaimable_gib": 3.13
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00006-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00006-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00006-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00007-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00007-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00007-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00008-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00008-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00008-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00009-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00009-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00009-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00010-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00010-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00010-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00011-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00011-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00011-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00012-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00012-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00012-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00013-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00013-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00013-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00014-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00014-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00014-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00015-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00015-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00015-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00016-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00016-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00016-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00017-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00017-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00017-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00018-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00018-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00018-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00019-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00019-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00019-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00020-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00020-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00020-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00021-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00021-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00021-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00022-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00022-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00022-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00023-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00023-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00023-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00024-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00024-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00024-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00025-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00025-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00025-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00026-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00026-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00026-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00027-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00027-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00027-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00028-of-00131.safetensors exists 2 times (3.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00028-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00028-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 3200016032,
+      "reclaimable_gib": 2.98
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00003-of-00131.safetensors exists 2 times (1.7 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00003-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00003-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 1832518264,
+      "reclaimable_gib": 1.71
+    },
+    {
+      "severity": "warning",
+      "kind": "duplicate-download",
+      "detail": "model-00001-of-00131.safetensors exists 2 times (1.0 GiB each)",
+      "paths": [
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/model-00001-of-00131.safetensors",
+        "/home/sovthpaw/Models/hf/Qwen3.8-Flash-Next/models--Qwen--Qwen3.8-Flash-Next/snapshots/de4b8e4d43b917e7706784d8bb445c9af86a3540/model-00001-of-00131.safetensors"
+      ],
+      "reclaimable_bytes": 1040155944,
+      "reclaimable_gib": 0.97
+    },
+    {
+      "severity": "warning",
+      "kind": "aborted-download",
+      "detail": "/home/sovthpaw/Models/storage/gguf/nvidia_omni-embed-nemotron-3b/nvidia_omni-embed-nemotron-3b.tmp is an abandoned .tmp staging directory",
+      "paths": [
+        "/home/sovthpaw/Models/storage/gguf/nvidia_omni-embed-nemotron-3b/nvidia_omni-embed-nemotron-3b.tmp"
+      ],
+      "reclaimable_bytes": 3012,
+      "reclaimable_gib": 0.0
+    }
+  ],
+  "hf_cache_repos": [
+    {
+      "repo": "ggml-org/Qwen3.8-27B-GGUF",
+      "bytes": 54739427840,
+      "files": 2,
+      "gib": 50.98
+    },
+    {
+      "repo": "ornith-ai/Ornith-1.5-35B-A3B-GGUF",
+      "bytes": 22616284864,
+      "files": 2,
+      "gib": 21.06
+    },
+    {
+      "repo": "Systran/faster-whisper-base",
+      "bytes": 147882941,
+      "files": 4,
+      "gib": 0.14
+    },
+    {
+      "repo": "ACE-Step/acestep-v15-xl-turbo",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "Baekpica/Qwen3.8-Flash-Next-Mixed-Quant-SSD-PLE-GGUF",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "DAXZEIT/GRM-2.6-Plus-0628-MTP-reasoning-i1-GGUF",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "FINAL-Bench/POCKET-Darwin-180B-GGUF",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "Jiunsong/SuperQwen3.8-27b-abliterated-GGUF",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "Qwen/Qwen3.8-27B",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "Qwen/Qwen3.8-Flash-Next",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "Serveurperso/ACE-Step-1.5-GGUF",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "WalkingCat/Soprano-1.1-80M-GGUF",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "WarmBloodAban/Minimax-h3_Singularity",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "deepgrove/maple-preview-GGUF",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "ggml-org/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-GGUF",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "mradermacher/Cosmos-37b-BASE-i1-GGUF",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "nvidia/omni-embed-nemotron-3b",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF-MTP",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "prism-ml/Bonsai-27B-gguf",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "systran/faster-whisper-large-v3",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "unsloth/Qwen2.5-Omni-3B-GGUF",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    },
+    {
+      "repo": "vcruz305/DeepSeek-V4.1-Flash-GGUF",
+      "bytes": 40,
+      "files": 1,
+      "gib": 0.0
+    }
+  ],
+  "unreadable": [
+    {
+      "path": "/home/sovthpaw/Models/storage/gguf/vcruz305_DeepSeek-V4.1-Flash-GGUF/DeepSeek-V4.1-Flash-Q2_K-00007-of-00007.gguf",
+      "issues": [
+        "missing-shard 00001-00006 of 00007"
+      ]
+    },
+    {
+      "path": "/home/sovthpaw/Models/storage/gguf/Jiunsong_SuperQwen3.8-27b-abliterated-GGUF/evidence/imatrix-source/imatrix_unsloth.gguf",
+      "issues": [
+        "unreadable-header"
+      ]
+    },
+    {
+      "path": "/home/sovthpaw/Models/storage/gguf/ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF/imatrix-qwen3.8-27b.gguf",
+      "issues": [
+        "unreadable-header"
+      ]
+    },
+    {
+      "path": "/home/sovthpaw/Models/inkling-2-mini/Inkling-2-Mini-SQ-15.strata",
+      "issues": [
+        "unreadable-header"
+      ]
+    },
+    {
+      "path": "/home/sovthpaw/Models/inkling-2-mini/Inkling-2-Mini-Vision.strata",
+      "issues": [
+        "unreadable-header"
+      ]
+    }
+  ],
+  "reconciliation": {
+    "catalog": "/home/sovthpaw/turbofit/references/model-catalog.json",
+    "available": true,
+    "catalog_entries": 87,
+    "present": [
+      {
+        "id": "qwen3-8-27b-q4-mtp",
+        "name": "Qwen 3.8 27B Q4_K_M + MTP",
+        "family": "Qwen 3.8 27B",
+        "artifact": "Qwen3.8-27B-Q4_K_M.gguf",
+        "source": "https://huggingface.co/ggml-org/Qwen3.8-27B-GGUF"
+      },
+      {
+        "id": "qwen3-8-27b-q4",
+        "name": "Qwen 3.8 27B Q4_K_M",
+        "family": "Qwen 3.8 27B",
+        "artifact": "Qwen3.8-27B-Q4_K_M.gguf",
+        "source": "https://huggingface.co/ggml-org/Qwen3.8-27B-GGUF"
+      },
+      {
+        "id": "qwen3-8-27b-q4-dflash2",
+        "name": "Qwen 3.8 27B Q4_K_M + DFlash2",
+        "family": "Qwen 3.8 27B",
+        "artifact": "Qwen3.8-27B-Q4_K_M.gguf",
+        "source": "https://huggingface.co/ggml-org/Qwen3.8-27B-GGUF"
+      },
+      {
+        "id": "qwen3-8-27b-q8-mtp",
+        "name": "Qwen 3.8 27B Q8_0 + MTP",
+        "family": "Qwen 3.8 27B",
+        "artifact": "Qwen3.8-27B-Q8_0.gguf",
+        "source": "https://huggingface.co/ggml-org/Qwen3.8-27B-GGUF"
+      },
+      {
+        "id": "qwen3-8-27b-q8",
+        "name": "Qwen 3.8 27B Q8_0",
+        "family": "Qwen 3.8 27B",
+        "artifact": "Qwen3.8-27B-Q8_0.gguf",
+        "source": "https://huggingface.co/ggml-org/Qwen3.8-27B-GGUF"
+      },
+      {
+        "id": "qwen3-8-27b-bf16-mtp",
+        "name": "Qwen 3.8 27B BF16 + MTP",
+        "family": "Qwen 3.8 27B",
+        "artifact": "Qwen3.8-27B-BF16.gguf",
+        "source": "https://huggingface.co/ggml-org/Qwen3.8-27B-GGUF"
+      },
+      {
+        "id": "qwen3-8-27b-bf16",
+        "name": "Qwen 3.8 27B BF16",
+        "family": "Qwen 3.8 27B",
+        "artifact": "Qwen3.8-27B-BF16.gguf",
+        "source": "https://huggingface.co/ggml-org/Qwen3.8-27B-GGUF"
+      },
+      {
+        "id": "ternary-bonsai-27b",
+        "name": "Ternary Bonsai 27B Q2_0",
+        "family": "Ternary Bonsai 27B",
+        "artifact": "Ternary-Bonsai-27B-Q2_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-27B-gguf"
+      },
+      {
+        "id": "ternary-bonsai-27b-dspark-bf16",
+        "name": "Ternary Bonsai 27B Q2_0 + BF16 DSpark",
+        "family": "Ternary Bonsai 27B",
+        "artifact": "Ternary-Bonsai-27B-Q2_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-27B-gguf"
+      },
+      {
+        "id": "ternary-bonsai-27b-dspark",
+        "name": "Ternary Bonsai 27B Q2_0 + Q4 DSpark",
+        "family": "Ternary Bonsai 27B",
+        "artifact": "Ternary-Bonsai-27B-Q2_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-27B-gguf"
+      },
+      {
+        "id": "ternary-bonsai-27b-compact-vision-bf16",
+        "name": "Ternary Bonsai 27B Q2_0 + BF16 Vision",
+        "family": "Ternary Bonsai 27B",
+        "artifact": "Ternary-Bonsai-27B-Q2_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-27B-gguf"
+      },
+      {
+        "id": "ternary-bonsai-27b-compact-vision-bf16-dspark-bf16",
+        "name": "Ternary Bonsai 27B Q2_0 + BF16 Vision + BF16 DSpark",
+        "family": "Ternary Bonsai 27B",
+        "artifact": "Ternary-Bonsai-27B-Q2_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-27B-gguf"
+      },
+      {
+        "id": "ternary-bonsai-27b-compact-vision-bf16-dspark-q4",
+        "name": "Ternary Bonsai 27B Q2_0 + BF16 Vision + Q4 DSpark",
+        "family": "Ternary Bonsai 27B",
+        "artifact": "Ternary-Bonsai-27B-Q2_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-27B-gguf"
+      },
+      {
+        "id": "ternary-bonsai-27b-fp16",
+        "name": "Ternary Bonsai 27B F16",
+        "family": "Ternary Bonsai 27B",
+        "artifact": "Ternary-Bonsai-27B-F16.gguf",
+        "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-27B-gguf"
+      },
+      {
+        "id": "ternary-bonsai-27b-fp16-dspark-bf16",
+        "name": "Ternary Bonsai 27B F16 + BF16 DSpark",
+        "family": "Ternary Bonsai 27B",
+        "artifact": "Ternary-Bonsai-27B-F16.gguf",
+        "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-27B-gguf"
+      },
+      {
+        "id": "ternary-bonsai-27b-fp16-dspark-q4",
+        "name": "Ternary Bonsai 27B F16 + Q4 DSpark",
+        "family": "Ternary Bonsai 27B",
+        "artifact": "Ternary-Bonsai-27B-F16.gguf",
+        "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-27B-gguf"
+      },
+      {
+        "id": "ternary-bonsai-27b-fp16-vision-bf16",
+        "name": "Ternary Bonsai 27B F16 + BF16 Vision",
+        "family": "Ternary Bonsai 27B",
+        "artifact": "Ternary-Bonsai-27B-F16.gguf",
+        "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-27B-gguf"
+      },
+      {
+        "id": "ternary-bonsai-27b-fp16-vision-dspark",
+        "name": "Ternary Bonsai 27B F16 + BF16 Vision + BF16 DSpark",
+        "family": "Ternary Bonsai 27B",
+        "artifact": "Ternary-Bonsai-27B-F16.gguf",
+        "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-27B-gguf"
+      },
+      {
+        "id": "ternary-bonsai-27b-fp16-vision-bf16-dspark-q4",
+        "name": "Ternary Bonsai 27B F16 + BF16 Vision + Q4 DSpark",
+        "family": "Ternary Bonsai 27B",
+        "artifact": "Ternary-Bonsai-27B-F16.gguf",
+        "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b",
+        "name": "Binary Bonsai 27B Q1_0",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-Q1_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-dspark-bf16",
+        "name": "Binary Bonsai 27B Q1_0 + BF16 DSpark",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-Q1_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-dspark",
+        "name": "Binary Bonsai 27B Q1_0 + Q4 DSpark",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-Q1_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-compact-vision-bf16",
+        "name": "Binary Bonsai 27B Q1_0 + BF16 Vision",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-Q1_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-compact-vision-bf16-dspark-bf16",
+        "name": "Binary Bonsai 27B Q1_0 + BF16 Vision + BF16 DSpark",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-Q1_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-compact-vision-bf16-dspark-q4",
+        "name": "Binary Bonsai 27B Q1_0 + BF16 Vision + Q4 DSpark",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-Q1_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-compact-vision-q8",
+        "name": "Binary Bonsai 27B Q1_0 + Q8 Vision",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-Q1_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-compact-vision-q8-dspark-bf16",
+        "name": "Binary Bonsai 27B Q1_0 + Q8 Vision + BF16 DSpark",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-Q1_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-compact-vision-q8-dspark-q4",
+        "name": "Binary Bonsai 27B Q1_0 + Q8 Vision + Q4 DSpark",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-Q1_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-fp16",
+        "name": "Binary Bonsai 27B F16",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-F16.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-fp16-dspark-bf16",
+        "name": "Binary Bonsai 27B F16 + BF16 DSpark",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-F16.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-fp16-dspark-q4",
+        "name": "Binary Bonsai 27B F16 + Q4 DSpark",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-F16.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-fp16-vision-bf16",
+        "name": "Binary Bonsai 27B F16 + BF16 Vision",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-F16.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-fp16-vision-dspark",
+        "name": "Binary Bonsai 27B F16 + BF16 Vision + BF16 DSpark",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-F16.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-fp16-vision-bf16-dspark-q4",
+        "name": "Binary Bonsai 27B F16 + BF16 Vision + Q4 DSpark",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-F16.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-fp16-vision-q8",
+        "name": "Binary Bonsai 27B F16 + Q8 Vision",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-F16.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-fp16-vision-q8-dspark-bf16",
+        "name": "Binary Bonsai 27B F16 + Q8 Vision + BF16 DSpark",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-F16.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "bonsai-27b-fp16-vision-q8-dspark-q4",
+        "name": "Binary Bonsai 27B F16 + Q8 Vision + Q4 DSpark",
+        "family": "Bonsai 27B",
+        "artifact": "Bonsai-27B-F16.gguf",
+        "source": "https://huggingface.co/prism-ml/Bonsai-27B-gguf"
+      },
+      {
+        "id": "qwen3-8-27b-gsq-rco-iq3s",
+        "name": "Qwen 3.8 27B GSQ-RCO IQ3_S",
+        "family": "Qwen 3.8 27B",
+        "artifact": "Qwen3.8-27B-GSQ-RCO-IQ3_S.gguf",
+        "source": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF"
+      },
+      {
+        "id": "qwen3-8-27b-gsq-rco-iq3xxs",
+        "name": "Qwen 3.8 27B GSQ-RCO IQ3_XXS",
+        "family": "Qwen 3.8 27B",
+        "artifact": "Qwen3.8-27B-GSQ-RCO-IQ3_XXS.gguf",
+        "source": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF"
+      },
+      {
+        "id": "qwen3-8-27b-gsq-rco-iq2s",
+        "name": "Qwen 3.8 27B GSQ-RCO IQ2_S",
+        "family": "Qwen 3.8 27B",
+        "artifact": "Qwen3.8-27B-GSQ-RCO-IQ2_S.gguf",
+        "source": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF"
+      },
+      {
+        "id": "qwen3-8-27b-gsq-rco-iq2xs",
+        "name": "Qwen 3.8 27B GSQ-RCO IQ2_XS",
+        "family": "Qwen 3.8 27B",
+        "artifact": "Qwen3.8-27B-GSQ-RCO-IQ2_XS.gguf",
+        "source": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF"
+      },
+      {
+        "id": "qwen3-8-flash-next-strata",
+        "name": "Qwen 3.8 Flash Next (Strata)",
+        "family": "Qwen 3.8 Flash Next",
+        "artifact": "qwen3.8-flash-next-iq2_xs",
+        "source": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next-GGUF"
+      },
+      {
+        "id": "ternary-bonsai-2-27b-ptq1",
+        "name": "Ternary Bonsai 2 27B PTQ1_0",
+        "family": "Ternary Bonsai 2 27B",
+        "artifact": "Ternary-Bonsai-2-27B-PTQ1_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf"
+      },
+      {
+        "id": "ternary-bonsai-2-27b-pq2",
+        "name": "Ternary Bonsai 2 27B PQ2_0",
+        "family": "Ternary Bonsai 2 27B",
+        "artifact": "Ternary-Bonsai-2-27B-PQ2_0.gguf",
+        "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf"
+      },
+      {
+        "id": "ternary-bonsai-2-27b-f16",
+        "name": "Ternary Bonsai 2 27B F16",
+        "family": "Ternary Bonsai 2 27B",
+        "artifact": "Ternary-Bonsai-2-27B-F16.gguf",
+        "source": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf"
+      },
+      {
+        "id": "underdog-27b-pq2",
+        "name": "Underdog 27B PQ2_0",
+        "family": "Underdog 27B",
+        "artifact": "Underdog-PQ2_0.gguf",
+        "source": "https://huggingface.co/ConwayResearch/Underdog-Ternary-1.1"
+      },
+      {
+        "id": "cyber-tiel-coder-35b-a3b-ud-iq3-xxs",
+        "name": "Cyber-Tiel Coder 35B-A3B UD-IQ3_XXS",
+        "family": "Cyber-Tiel Coder 35B-A3B",
+        "artifact": "Cyber-Tiel-Coder-35B-A3B-UD-IQ3_XXS.gguf",
+        "source": "https://huggingface.co/peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF"
+      },
+      {
+        "id": "cyber-tiel-coder-35b-a3b-ud-q4-k-xl",
+        "name": "Cyber-Tiel Coder 35B-A3B UD-Q4_K_XL",
+        "family": "Cyber-Tiel Coder 35B-A3B",
+        "artifact": "Cyber-Tiel-Coder-35B-A3B-UD-Q4_K_M.gguf",
+        "source": "https://huggingface.co/peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF"
+      },
+      {
+        "id": "cyber-tiel-coder-35b-a3b-ud-q5-k-xl",
+        "name": "Cyber-Tiel Coder 35B-A3B UD-Q5_K_XL",
+        "family": "Cyber-Tiel Coder 35B-A3B",
+        "artifact": "Cyber-Tiel-Coder-35B-A3B-UD-Q4_K_S.gguf",
+        "source": "https://huggingface.co/peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF"
+      },
+      {
+        "id": "cyber-tiel-coder-35b-a3b-ud-q6-k-xl",
+        "name": "Cyber-Tiel Coder 35B-A3B UD-Q6_K_XL",
+        "family": "Cyber-Tiel Coder 35B-A3B",
+        "artifact": "Cyber-Tiel-Coder-35B-A3B-UD-Q3_K_XL.gguf",
+        "source": "https://huggingface.co/peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF"
+      },
+      {
+        "id": "cyber-tiel-coder-35b-a3b-ud-q8-k-xl",
+        "name": "Cyber-Tiel Coder 35B-A3B UD-Q8_K_XL",
+        "family": "Cyber-Tiel Coder 35B-A3B",
+        "artifact": "Cyber-Tiel-Coder-35B-A3B-UD-IQ4_XS.gguf",
+        "source": "https://huggingface.co/peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF"
+      },
+      {
+        "id": "qwen3-8-flash-next-iq3xxs",
+        "name": "Qwen 3.8 Flash Next IQ3_XXS",
+        "family": "Qwen 3.8 Flash Next",
+        "artifact": "IQ3_XXS",
+        "source": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF"
+      },
+      {
+        "id": "deepseek-v4-1-flash-1017-iq1m",
+        "name": "DeepSeek V4.1 Flash 1017 IQ1_M",
+        "family": "DeepSeek V4.1 Flash",
+        "artifact": "DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M",
+        "source": "https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF"
+      },
+      {
+        "id": "qwen3-5-35b-a3b-q4",
+        "name": "Qwen 3.5 35B-A3B UD-Q4_K_M (MTP)",
+        "family": "Qwen 3.5 35B-A3B",
+        "artifact": "Qwen3.5-35B-A3B-UD-Q4_K_M.gguf",
+        "source": "https://huggingface.co/unsloth/Qwen3.5-35B-A3B-MTP-GGUF"
+      },
+      {
+        "id": "qwen3-8-27b-unleashed",
+        "name": "Qwen 3.8 27B Unleashed UD-Q4_K_M",
+        "family": "Qwen 3.8 27B Unleashed",
+        "artifact": "Qwen3.8-27B-Unleashed-UD-Q4_K_M.gguf",
+        "source": "https://huggingface.co/outsourc-e/Qwen3.8-27B-Unleashed-GGUF"
+      },
+      {
+        "id": "qwen3-8-flash-next-abliterated",
+        "name": "Qwen 3.8 Flash Next Abliterated IQ3_S",
+        "family": "Qwen 3.8 Flash Next Abliterated",
+        "artifact": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-IQ3_S-00001-of-00002.gguf",
+        "source": "https://huggingface.co/SC117/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF"
+      },
+      {
+        "id": "inkling-2-mini-sq10",
+        "name": "Inkling 2 Mini SQ-10 (Strata)",
+        "family": "Inkling 2 Mini",
+        "artifact": "Inkling-2-Mini-SQ-10.strata",
+        "source": "https://huggingface.co/strata-engine/Inkling-2-Mini-Strata"
+      },
+      {
+        "id": "inkling-2-mini-sq15",
+        "name": "Inkling 2 Mini SQ-15 (Strata)",
+        "family": "Inkling 2 Mini",
+        "artifact": "Inkling-2-Mini-SQ-15.strata",
+        "source": "https://huggingface.co/strata-engine/Inkling-2-Mini-Strata"
+      },
+      {
+        "id": "inkling-2-mini-sq20",
+        "name": "Inkling 2 Mini SQ-20 (Strata, native lossless)",
+        "family": "Inkling 2 Mini",
+        "artifact": "Inkling-2-Mini-SQ-20.strata",
+        "source": "https://huggingface.co/strata-engine/Inkling-2-Mini-Strata"
+      }
+    ],
+    "missing": [
+      {
+        "id": "glm-5-2-2-788bpw",
+        "name": "GLM 5.2 2.788 bpw",
+        "family": "GLM 5.2",
+        "artifact": "GLM-5.2-GGUF-2.788bpw-muzzy-imatrix.gguf",
+        "source": "https://huggingface.co/sokann/GLM-5.2-GGUF-2.788bpw"
+      },
+      {
+        "id": "minimax-m3-q4",
+        "name": "MiniMax M3 Q4",
+        "family": "MiniMax M3",
+        "artifact": "UD-Q4_K_M/MiniMax-M3-UD-Q4_K_M-00001-of-00007.gguf",
+        "source": "https://huggingface.co/unsloth/MiniMax-M3-GGUF"
+      },
+      {
+        "id": "laguna-s2-1-fp16",
+        "name": "Laguna S2.1 FP16",
+        "family": "Laguna S2.1",
+        "artifact": "laguna-s-2.1-F16.gguf",
+        "source": "https://huggingface.co/poolside/Laguna-S-2.1-GGUF"
+      },
+      {
+        "id": "laguna-s2-1-q4",
+        "name": "Laguna S2.1 Q4",
+        "family": "Laguna S2.1",
+        "artifact": "laguna-s-2.1-Q4_K_M.gguf",
+        "source": "https://huggingface.co/poolside/Laguna-S-2.1-GGUF"
+      },
+      {
+        "id": "maple-preview-tq2",
+        "name": "Maple Preview 20B-A1B TQ2_0",
+        "family": "Maple Preview 20B-A1B",
+        "artifact": "maple-tq2_0.gguf",
+        "source": "https://huggingface.co/stamsam/maple-preview-gguf"
+      },
+      {
+        "id": "darwin-180b-rsi-strata",
+        "name": "Darwin 180B RSI (MQ-Q5 + SSD PLE)",
+        "family": "Darwin 180B RSI",
+        "artifact": "MQ-Q5-SSD-PLE-BF16",
+        "source": "https://huggingface.co/Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF"
+      },
+      {
+        "id": "arete-27b-q3",
+        "name": "Arete 27B Q3_K_S",
+        "family": "Arete 27B",
+        "artifact": "NousResearch_Arete-27B-Q3_K_S.gguf",
+        "source": "https://huggingface.co/bartowski/NousResearch_Arete-27B-GGUF"
+      },
+      {
+        "id": "arete-27b-q4",
+        "name": "Arete 27B Q4_K_M",
+        "family": "Arete 27B",
+        "artifact": "NousResearch_Arete-27B-Q4_K_M.gguf",
+        "source": "https://huggingface.co/bartowski/NousResearch_Arete-27B-GGUF"
+      },
+      {
+        "id": "arete-27b-q5",
+        "name": "Arete 27B Q5_K_M",
+        "family": "Arete 27B",
+        "artifact": "NousResearch_Arete-27B-Q5_K_M.gguf",
+        "source": "https://huggingface.co/bartowski/NousResearch_Arete-27B-GGUF"
+      },
+      {
+        "id": "arete-27b-q8",
+        "name": "Arete 27B Q8_0",
+        "family": "Arete 27B",
+        "artifact": "NousResearch_Arete-27B-Q8_0.gguf",
+        "source": "https://huggingface.co/bartowski/NousResearch_Arete-27B-GGUF"
+      },
+      {
+        "id": "nanbeige-33b-iq3xs",
+        "name": "Nanbeige 4.3 33B IQ3_XS",
+        "family": "Nanbeige 4.3 33B",
+        "artifact": "Nanbeige4.3-33B-GSQ-RCO-IQ3_XS.gguf",
+        "source": "https://huggingface.co/abenzerps/Nanbeige4.3-33B-GSQ-RCO-GGUF"
+      },
+      {
+        "id": "nanbeige-33b-iq4xs",
+        "name": "Nanbeige 4.3 33B IQ4_XS",
+        "family": "Nanbeige 4.3 33B",
+        "artifact": "Nanbeige4.3-33B-GSQ-RCO-IQ4_XS.gguf",
+        "source": "https://huggingface.co/abenzerps/Nanbeige4.3-33B-GSQ-RCO-GGUF"
+      },
+      {
+        "id": "flint-40a2-5b-mix12g",
+        "name": "Flint 40A2.5B Mix-12G",
+        "family": "Flint 40A2.5B",
+        "artifact": "Flint-40B-A2.5B-abliterated-Q4_K_M.gguf",
+        "source": "https://huggingface.co/dima6312/Flint-40B-A2.5B-abliterated-GGUF"
+      },
+      {
+        "id": "flint-40a2-5b-mix24g",
+        "name": "Flint 40A2.5B Mix-24G",
+        "family": "Flint 40A2.5B",
+        "artifact": "Flint-40B-A2.5B-abliterated-Q5_K_M.gguf",
+        "source": "https://huggingface.co/dima6312/Flint-40B-A2.5B-abliterated-GGUF"
+      },
+      {
+        "id": "glm-5-3-flash-maya-xs",
+        "name": "GLM 5.3 Flash Maya-XS",
+        "family": "GLM 5.3 Flash",
+        "artifact": "Maya-XS/GLM-5.3-Flash-Maya-XS-IQ1_S-00001-of-00002.gguf",
+        "source": "https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF"
+      },
+      {
+        "id": "glm-5-3-flash-maya-s24",
+        "name": "GLM 5.3 Flash Maya-S24",
+        "family": "GLM 5.3 Flash",
+        "artifact": "Maya-S24/GLM-5.3-Flash-Maya-S24-IQ2_XXS_S-00001-of-00003.gguf",
+        "source": "https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF"
+      },
+      {
+        "id": "glm-5-3-flash-maya-m",
+        "name": "GLM 5.3 Flash Maya-M",
+        "family": "GLM 5.3 Flash",
+        "artifact": "Maya-M/GLM-5.3-Flash-Maya-M-IQ2_S-00001-of-00003.gguf",
+        "source": "https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF"
+      },
+      {
+        "id": "glm-5-3-flash-maya-l",
+        "name": "GLM 5.3 Flash Maya-L",
+        "family": "GLM 5.3 Flash",
+        "artifact": "Maya-L/GLM-5.3-Flash-Maya-L-IQ3_S-00001-of-00004.gguf",
+        "source": "https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF"
+      },
+      {
+        "id": "qwen3-6-35b-a3b-q4",
+        "name": "Qwen 3.6 35B-A3B UD-Q4_K_M (MTP)",
+        "family": "Qwen 3.6 35B-A3B",
+        "artifact": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+        "source": "https://huggingface.co/unsloth/Qwen3.6-35B-A3B-MTP-GGUF"
+      },
+      {
+        "id": "lfm2-5-24b-a2b-q4",
+        "name": "LFM2.5 24B-A2B Q4_K_M",
+        "family": "LFM2.5 24B-A2B",
+        "artifact": "LFM2.5-24B-A2B-Q4_K_M.gguf",
+        "source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF"
+      },
+      {
+        "id": "lfm3-omni-2b-q4",
+        "name": "LFM3 Omni 2B Q4_K_M",
+        "family": "LFM3 Omni 2B",
+        "artifact": "LFM3-Omni-2B-Q4_K_M.gguf",
+        "source": "https://huggingface.co/LiquidAI/LFM3-Omni-2B-GGUF"
+      },
+      {
+        "id": "nemotron-bolt-74b-24gb",
+        "name": "Nemotron 3.5 Bolt 74B-A9B (24GB)",
+        "family": "Nemotron Bolt 74B-A9B",
+        "artifact": "NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB.gguf",
+        "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF"
+      },
+      {
+        "id": "arete-27b-uncensored-v2",
+        "name": "Arete 27B Uncensored V2 Q4_K_M",
+        "family": "Arete 27B Uncensored V2",
+        "artifact": "arete-v2-Q4_K_M.gguf",
+        "source": "https://huggingface.co/SargeDev/Arete-27B-Uncensored-V2-GGUF"
+      },
+      {
+        "id": "qwen3-6-35b-a3b-abliterated",
+        "name": "Qwen 3.6 35B-A3B Abliterated Q4_K (MTP)",
+        "family": "Qwen 3.6 35B-A3B Abliterated",
+        "artifact": "Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf",
+        "source": "https://huggingface.co/huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF"
+      },
+      {
+        "id": "lfm2-5-24b-a2b-uncensored",
+        "name": "LFM2.5 24B-A2B Uncensored AD-Q4_K_M",
+        "family": "LFM2.5 24B-A2B Uncensored",
+        "artifact": "LFM2.5-24B-A2B-Uncensored-AD-Q4_K_M.gguf",
+        "source": "https://huggingface.co/AtomicChat/LFM2.5-24B-A2B-Uncensored-GGUF"
+      },
+      {
+        "id": "flint-40b-abliterated",
+        "name": "Flint 40B-A2.5B Abliterated Q4_K_M",
+        "family": "Flint 40B-A2.5B Abliterated",
+        "artifact": "Flint-40B-A2.5B-abliterated-Q4_K_M.gguf",
+        "source": "https://huggingface.co/dima6312/Flint-40B-A2.5B-abliterated-GGUF"
+      },
+      {
+        "id": "nemotron-bolt-74b-abliterated",
+        "name": "Nemotron Bolt 74B-A9B Abliterated (24GB)",
+        "family": "Nemotron Bolt 74B Abliterated",
+        "artifact": "NVIDIA-Nemotron-3.5-Bolt-74B-A9B-Abliterated-24GB.gguf",
+        "source": "https://huggingface.co/BoldingBuilds/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-Abliterated-24GB-GGUF"
+      },
+      {
+        "id": "inkling-2-small",
+        "name": "Inkling 2 Small (vLLM)",
+        "family": "Inkling 2 Small",
+        "artifact": "Inkling-2-Small",
+        "source": "https://huggingface.co/thinkingmachines/Inkling-2-Small"
+      }
+    ]
+  }
+}

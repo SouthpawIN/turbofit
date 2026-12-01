@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Catalog the model artifacts actually present on this machine.
+
+Reads GGUF headers rather than guessing, so an artifact is reported with its real
+architecture, context window, expert count and shard completeness.  Writes JSON
+for the runtime and Markdown for a human, and reconciles both against the shipped
+recommendation catalog.
+
+    scripts/turbofit-inventory                       # human table on stdout
+    scripts/turbofit-inventory --json out.json       # machine payload
+    scripts/turbofit-inventory --markdown out.md     # human report
+    scripts/turbofit-inventory --root ~/Models --root ~/other
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+if str(SRC) not in sys.path:
+    sys.path.insert(0, str(SRC))
+
+from turbofit_runtime.local_inventory import DEFAULT_ROOTS, reconcile, render_markdown, scan  # noqa: E402
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--root", action="append", default=[], help="model root (repeatable)")
+    parser.add_argument("--json", metavar="PATH", help="write the machine payload here")
+    parser.add_argument("--markdown", metavar="PATH", help="write the human report here")
+    parser.add_argument(
+        "--catalog",
+        default=str(ROOT / "references" / "model-catalog.json"),
+        help="shipped recommendation catalog to reconcile against",
+    )
+    parser.add_argument("--include-fixtures", action="store_true", help="include engine test GGUFs")
+    parser.add_argument("--quiet", action="store_true", help="no stdout summary")
+    args = parser.parse_args(argv)
+
+    roots = args.root or list(DEFAULT_ROOTS)
+    inventory = scan(roots, include_fixtures=args.include_fixtures)
+    comparison = reconcile(inventory, args.catalog) if args.catalog else {}
+
+    payload = inventory.as_dict()
+    payload["reconciliation"] = comparison
+    if args.json:
+        target = Path(args.json).expanduser()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    if args.markdown:
+        target = Path(args.markdown).expanduser()
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(render_markdown(inventory, comparison), encoding="utf-8")
+
+    if not args.quiet:
+        totals = payload["totals"]
+        print(f"{totals['artifacts']} artifacts · {totals['gib'] / 1024:.2f} TiB on disk")
+        for engine, size in totals["by_engine_gib"].items():
+            print(f"  {engine:<14} {size / 1024:8.2f} TiB")
+        blocking = [f for f in inventory.findings if f.severity == "critical"]
+        reclaimable = sum(f.reclaimable_bytes for f in inventory.findings)
+        print(f"findings: {len(inventory.findings)} ({len(blocking)} critical)")
+        if reclaimable:
+            print(f"reclaimable: {reclaimable / 2**30:.1f} GiB")
+        for finding in blocking:
+            print(f"  CRITICAL {finding.kind}: {finding.detail}")
+        if comparison.get("available"):
+            print(
+                f"catalog: {len(comparison['present'])}/{comparison['catalog_entries']} entries on disk, "
+                f"{len(comparison['missing'])} missing"
+            )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
