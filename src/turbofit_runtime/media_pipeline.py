@@ -46,11 +46,18 @@ AUDIO_CPP_CLI = str(
         )
     ).expanduser()
 )
+#: Verified against audio.cpp v0.9.7 (9c105c0). Two flags are load-bearing and
+#: easy to get wrong: the CUDA switch is ENGINE_ENABLE_CUDA (not GGML_CUDA), and
+#: AUDIOCPP_MODEL_SET=custom is mandatory in practice because the default
+#: composite build compiles ~45 model families in parallel and OOMs.
 AUDIO_CPP_INSTALL = (
     "git clone --depth 1 https://github.com/0xShug0/audio.cpp ~/turbofit-engine-src/audio.cpp\n"
     "  cmake -S ~/turbofit-engine-src/audio.cpp -B ~/turbofit-engine-src/audio.cpp/build "
-    "-DGGML_CUDA=ON -DCMAKE_BUILD_TYPE=Release\n"
-    "  cmake --build ~/turbofit-engine-src/audio.cpp/build -j"
+    "-DCMAKE_BUILD_TYPE=RelWithDebInfo -DENGINE_ENABLE_CUDA=ON "
+    "-DCUDAToolkit_ROOT=/opt/cuda -DCMAKE_CUDA_COMPILER=/opt/cuda/bin/nvcc "
+    "-DCMAKE_CUDA_ARCHITECTURES=86 -DAUDIOCPP_MODEL_SET=custom -DAUDIOCPP_MODELS=soprano_tts\n"
+    "  cmake --build ~/turbofit-engine-src/audio.cpp/build -j "
+    "--target audiocpp_cli --target audiocpp_server"
 )
 
 
@@ -395,6 +402,11 @@ def tts_command(
 
     Soprano weights are ``audiocpp`` GGUF: llama.cpp cannot read them, and no
     transformers pipeline can either. This is the only invocation that runs them.
+
+    ``device`` is the index audio.cpp sees *after* ``CUDA_VISIBLE_DEVICES``
+    filtering: with ``CUDA_VISIBLE_DEVICES=1`` the second card is ``--device 0``
+    and ``--device 1`` is rejected outright, so pin the card with the env var and
+    leave ``device`` at 0 rather than doing both.
     """
     job.validate()
     argv = [

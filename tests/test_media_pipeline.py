@@ -547,3 +547,14 @@ def test_component_paths_fall_back_to_the_canonical_location(tmp_path: Path) -> 
     resolved = mp.catalog_component_paths(Entry(), tmp_path)
 
     assert resolved == (tmp_path / "Meina__MeinaMix_V11",)
+
+
+def test_audiocpp_install_command_uses_the_flags_that_actually_build_it() -> None:
+    """engine_enable_cuda is the real switch; ggml_cuda silently builds CPU-only."""
+    install = mp.RUNTIMES["audio-cpp"].install_command
+
+    assert "-DENGINE_ENABLE_CUDA=ON" in install
+    assert "-DGGML_CUDA=ON" not in install
+    # The default composite build compiles ~45 model families and OOMs.
+    assert "-DAUDIOCPP_MODEL_SET=custom" in install
+    assert "audiocpp_server" in install
