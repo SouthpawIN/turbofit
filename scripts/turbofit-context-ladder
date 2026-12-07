@@ -38,7 +38,7 @@ echo "probing the context ladder for tier $SPEC (top-down)"
 for CTX in "${LADDER[@]}"; do
   echo "  -- $CTX tokens"
   RES=$(CTX="$CTX" timeout 2400 "$ROOT/scripts/turbofit-sandbox" "$SPEC" 2>&1 | tr '\n' ' ')
-  if echo "$RES" | grep -q "FITS"; then
+  if echo "$RES" | grep -qE "FITS|SMOKE: healthy"; then
     python3 - "$OUT" "$SPEC" "$CTX" "FITS" <<'PY'
 import json, sys
 path, spec, ctx, verdict = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]

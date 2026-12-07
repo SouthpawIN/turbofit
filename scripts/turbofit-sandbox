@@ -110,10 +110,10 @@ peak_vram=$(cat "$BOX/peak_vram" 2>/dev/null || echo 0)
 peak_rss=$(cat "$BOX/peak_rss" 2>/dev/null || echo 0)
 [ "$SMOKE" = "1" ] && echo "SMOKE: healthy on port $PORT, vram ${VRAM_GB}GB ram ${RAM_GB}GB, vram_peak=${peak_vram}MiB rss=${peak_rss}MiB" && exit 0
 
-python3 - "$PORT" "$VRAM_GB" "$RAM_GB" "$peak_vram" "$peak_rss" "$BOX" "$ROOT" "$CAPPED" <<'PY'
+python3 - "$PORT" "$VRAM_GB" "$RAM_GB" "$peak_vram" "$peak_rss" "$BOX" "$ROOT" "$CAPPED" "$CTX" <<'PY'
 import json, sys, time, urllib.request, os
-port, vram, ram, peak_vram, peak_rss, box, root, capped = sys.argv[1:9]
-vram, ram, peak_vram, peak_rss = int(vram), int(ram), int(peak_vram), int(peak_rss)
+port, vram, ram, peak_vram, peak_rss, box, root, capped, ctx = sys.argv[1:10]
+vram, ram, peak_vram, peak_rss, ctx = int(vram), int(ram), int(peak_vram), int(peak_rss), int(ctx)
 
 def run(n=96):
     body = json.dumps({"messages": [{"role": "user", "content": "Name a use for a local model inside an agent."}],
@@ -131,7 +131,7 @@ fits_ram = (peak_rss <= ram * 1024 + 2048) if ram else True
 rec = {"spec": f"vram:{vram}/ram:{ram}", "tier_gb": vram, "ram_gb": ram, "flags_capped": capped,
        # A throughput number without its context size is not evidence: 4k and 32k runs of the same
        # tier are different products. Record the floor alongside every measurement.
-       "ctx": $CTX, "parallel": 1,
+       "ctx": ctx, "parallel": 1,
        "decode_tps": round(dec, 2), "prefill_tps": round(pre, 2),
        "peak_vram_mib_sample": peak_vram, "peak_rss_mib": peak_rss,
        "fits_tier": bool(fits_vram and fits_ram),
