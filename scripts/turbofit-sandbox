@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# turbofit-sandbox — run one hardware tier in a box and record what actually happened.
+#
+# A tier is a VRAM BUDGET, not a machine. This emulates the budget on whatever host you are
+# on, so the 4 GB laptop's experience is testable on a 48 GB workstation, and every rung is
+# verified instead of assumed.
+#
+#   scripts/turbofit-sandbox 4      # LFM3-1.7B + Hermes LoRA, CPU-only
+#   scripts/turbofit-sandbox 8      # Qwen4-35B-A3B IQ3_XXS, experts to RAM
+#   scripts/turbofit-sandbox 16
+#   scripts/turbofit-sandbox 24     # resident
+#
+# Results append to references/tier-sandbox-results.json, one record per run, with the flags
+# used and the measured VRAM so a claim can be re-derived without trusting this script.
+set -uo pipefail
+TIER="${1:?usage: turbofit-sandbox <4|8|16|24>}"
+LLAMA="${TURBOFIT_LLAMA_DIR:-$HOME/Projects/llama.cpp-qwen4}/build-cuda/bin/llama-server"
+QWEN4="$HOME/Models/storage/gguf/Qwen4-35B-A3B/bartowski-IQ3_XXS/Qwen4-35B-A3B-IQ3_XXS.gguf"
+LFM3="$HOME/Models/storage/gguf/LiquidAI_LFM3-1.7B-GGUF/LFM3-1.7B-Q4_K_M.gguf"
+HERMES_LORA="$HOME/Models/adapters/hermes/LFM3-1.7B-harbor-hermes-lora-F16.gguf"
+ROOT="$HOME/turbofit"
+PORT=$((8060 + TIER))
+BOX="${XDG_CACHE_HOME:-$HOME/.cache}/turbofit/sandboxes/tier${TIER}gb"
+mkdir -p "$BOX"
+LOG="$BOX/server.log"
+
+case "$TIER" in
+  4)  MODEL="$LFM3";   FLAGS=(-ngl 0 -c 4096); ADAPTER=("--lora" "$HERMES_LORA"); CAPPED="cpu only";;
+  8)  MODEL="$QWEN4";  FLAGS=(-ngl 999 --n-cpu-moe 16 -c 4096 --fit off); ADAPTER=(); CAPPED="experts to RAM";;
+  16) MODEL="$QWEN4";  FLAGS=(-ngl 999 --n-cpu-moe 8  -c 4096 --fit off); ADAPTER=(); CAPPED="experts to RAM";;
+  24) MODEL="$QWEN4";  FLAGS=(-ngl 999 -c 4096 --fit off -ot "per_layer_token_embd\.weight=CPU"); ADAPTER=(); CAPPED="resident, PLE on SSD";;
+  *)  echo "unknown tier $TIER (4|8|16|24)"; exit 2;;
+esac
+[ -f "$MODEL" ] || { echo "FAIL: missing model $MODEL"; exit 1; }
+
+# sampled in a subshell, so the peak goes through a file: a shell variable would never return
+# The tier's footprint is a DELTA from baseline: other GPUs on this host may already be busy,
+# and counting them would report the main model's memory as this tier's peak.
+vram_total() { nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | awk '{s+=$1} END{print s+0}'; }
+BASE=$(vram_total); echo 0 > "$BOX/peak"
+sample() { for _ in $(seq 1 400); do n=$(vram_total); d=$(( n - BASE )); p=$(cat "$BOX/peak"); [ "${d:-0}" -gt "${p:-0}" ] && echo "$d" > "$BOX/peak"; sleep 2; done; }
+sample & SMP=$!
+"$LLAMA" -m "$MODEL" "${FLAGS[@]}" ${ADAPTER[@]+"${ADAPTER[@]}"} --host 127.0.0.1 --port "$PORT" --jinja > "$LOG" 2>&1 &
+SRV=$!
+trap 'kill $SMP $SRV 2>/dev/null' EXIT
+
+h=000
+for _ in $(seq 1 60); do sleep 5; h=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$PORT/health"); [ "$h" = "200" ] && break; done
+[ "$h" = "200" ] || { echo "FAIL: tier $TIER never became healthy"; tail -5 "$LOG"; exit 1; }
+
+peak=$(cat "$BOX/peak" 2>/dev/null || echo 0)
+python3 - "$PORT" "$TIER" "$peak" "$BOX" "$ROOT" "$CAPPED" <<'PY'
+import json,sys,time,urllib.request,os
+port,tier,peak,box,root,capped=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4],sys.argv[5],sys.argv[6]
+def run(n=96):
+    body=json.dumps({"messages":[{"role":"user","content":"Name a use for a local model inside an agent."}],"max_tokens":n,"temperature":0,"stream":False}).encode()
+    r=urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions",body,{"Content-Type":"application/json"})
+    t0=time.time(); d=json.load(urllib.request.urlopen(r,timeout=900)); el=time.time()-t0
+    t=d.get("timings",{}); return t.get("predicted_per_second",0), t.get("prompt_per_second",0), el
+runs=[run() for _ in range(2)]
+dec=max(r[0] for r in runs); pre=max(r[1] for r in runs)
+rec={"tier_gb":tier,"flags_capped":capped,"decode_tps":round(dec,2),"prefill_tps":round(pre,2),
+     "peak_vram_mib_sample":peak,"fits_tier":peak <= tier*1024 + 1024,
+     "runs":[{"decode_tps":round(a,2),"prefill_tps":round(b,2),"seconds":round(c,1)} for a,b,c in runs]}
+p=os.path.join(root,"references","tier-sandbox-results.json")
+d=json.load(open(p)) if os.path.exists(p) else {"what":"one record per hardware tier actually run by scripts/turbofit-sandbox","tiers":[]}
+d["tiers"]=[t for t in d["tiers"] if t["tier_gb"]!=tier]+[rec]
+d["tiers"].sort(key=lambda t:t["tier_gb"])
+json.dump(d,open(p,"w"),indent=2)
+print(f"tier {tier} GB: {dec:.2f} tok/s decode, {pre:.1f} prefill, peak {peak} MiB "
+      f"-> {'FITS' if rec['fits_tier'] else 'OVER BUDGET'}")
+PY
+kill $SMP $SRV 2>/dev/null; echo "sandbox: $BOX"

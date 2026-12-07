@@ -1,0 +1,5 @@
+{
+  "what": "one record per hardware tier actually run by scripts/turbofit-sandbox",
+  "tiers": [],
+  "note": "The 4 GB record measuring 15,848 MiB was a sampler bug (it counted other GPUs on the host, including the main model). Removed rather than published. Measurement is a delta from baseline now."
+}

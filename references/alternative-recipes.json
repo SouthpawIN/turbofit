@@ -1,0 +1,95 @@
+{
+  "what": "Every model a TurboFit user can choose, with the recipe for each lane. One recommended per tier; everything else is a selectable alternative.",
+  "rule": "Recommended is a default, not a restriction. A user may pick any entry whose tier floor their hardware meets. A recipe is only marked 'measured' if it was actually run on hardware and the flags in this file are the flags that were used.",
+  "recommended_by_tier": {
+    "4gb": "qwen4-35b-a3b (fit-search pending)",
+    "8gb": "qwen4-35b-a3b",
+    "16gb": "qwen4-35b-a3b",
+    "24gb": "qwen4-35b-a3b",
+    "48gb": "qwen4-35b-a3b",
+    "above": "qwen-flash-next, then deepseek-v4.1-flash"
+  },
+  "why_qwen4_leads": "It is the model users are asking for, it carries the best quality-per-byte measured here (IQ3_XXS at 3.25 bpw = 100.2% of BF16), and it is the only main model with a credible path down to the 4-8 GB tiers. It supersedes the alternatives at every tier it fits; they stay as options, not as defaults.",
+  "models": [
+    {
+      "id": "qwen4-35b-a3b",
+      "repo": "bartowski/Qwen4-35B-A3B-GGUF (IQ3_XXS)",
+      "file": "~/Models/storage/gguf/Qwen4-35B-A3B/bartowski-IQ3_XXS/Qwen4-35B-A3B-IQ3_XXS.gguf",
+      "bytes": 27919951168,
+      "tier_floor_gb": 8,
+      "engine": "llama.cpp (CUDA / Metal / ROCm / CPU)",
+      "recipes": {
+        "24gb": {"flags": "-ngl 999 --fit off -ot \"per_layer_token_embd\\.weight=CPU\"", "measured": {"vram_mib": 15567, "decode_tps": 112.25}},
+        "16gb": {"flags": "-ngl 999 --n-cpu-moe 8 --fit off -ot \"per_layer_token_embd\\.weight=CPU\"", "measured": {"vram_mib": 12651, "decode_tps": 44.71}},
+        "8gb":  {"flags": "-ngl 999 --n-cpu-moe 16 --fit off -ot \"per_layer_token_embd\\.weight=CPU\"", "measured": {"vram_mib": 10221, "decode_tps": 33.55}, "note": "over the 8 GB budget as recorded; the expert-offload sweep raises --n-cpu-moe until peak VRAM is under budget"},
+        "4gb":  {"flags": "fit-search in progress", "measured": null}
+      },
+      "hermes_adapter": "none upstream - see references/hermes-harness-adapters.json"
+    },
+    {
+      "id": "lfm3-1.7b-hermes",
+      "repo": "LiquidAI/LFM3-1.7B-GGUF + harness-hub/LFM3-1.7B-hermes-GGUF",
+      "files": ["~/Models/storage/gguf/LiquidAI_LFM3-1.7B-GGUF/LFM3-1.7B-Q4_K_M.gguf (1,100 MB)", "~/Models/adapters/hermes/LFM3-1.7B-harbor-hermes-lora-F16.gguf (65.9 MB)"],
+      "tier_floor_gb": 2,
+      "engine": "llama.cpp, CPU-only",
+      "recipes": {"4gb": {"flags": "-ngl 0 -c 4096 --lora <hermes adapter>", "measured": {"vram_mib": 0, "decode_tps": 15.69, "prefill_tps": 58.2}, "log_evidence": "llama_adapter_lora_init_impl: loaded 306 tensors from lora file; general.name = LFM3 1.7B Hermes"}},
+      "note": "The only entry with a verified Hermes adapter on the low tiers today. Kept as the fallback when Qwen4 cannot meet a budget."
+    },
+    {
+      "id": "lfm2.5-24b-a2b-hermes",
+      "repo": "harness-hub/LFM2.5-24B-A2B-hermes(-v2)",
+      "tier_floor_gb": 16,
+      "engine": "llama.cpp / vLLM",
+      "recipes": {},
+      "note": "-20% tool calls measured upstream; 37 MB adapter. Not yet run here."
+    },
+    {
+      "id": "qwen3.8-27b-hermes",
+      "repo": "Qwen/Qwen3.8-27B + harness-hub/Qwen3.8-27B-hermes-adapted",
+      "tier_floor_gb": 24,
+      "engine": "vLLM (--enable-lora --max-lora-rank 32), >=64k context, thinking off",
+      "recipes": {},
+      "note": "+14.1 Terminal-Bench 2.1, +21.6 SWE-bench Pro hard-51, -43% tool calls upstream. Needs vLLM, so not a GGUF lane."
+    },
+    {
+      "id": "inkling-2-mini-hermes",
+      "repo": "harness-hub/Inkling-2-Mini-hermes-adapted-GGUF",
+      "tier_floor_gb": 24,
+      "engine": "llama.cpp (Q8_0 merged, or lora-F16 on the base)",
+      "recipes": {},
+      "note": "72->84% pass@3, -37% output tokens upstream. Not yet run here."
+    },
+    {
+      "id": "twil-8b-hermes",
+      "repo": "harness-hub/TwIL-8B-hermes(-GGUF)",
+      "tier_floor_gb": 8,
+      "engine": "llama.cpp (adapter-only F16)",
+      "recipes": {},
+      "note": "8B-class Hermes tuning for 8-12 GB. Not yet run here."
+    },
+    {
+      "id": "qwen-flash-next",
+      "repo": "local: ~/Models/storage/gguf/flash-next-gsq/",
+      "tier_floor_gb": 48,
+      "engine": "llama.cpp",
+      "recipes": {},
+      "note": "higher-tier main once Qwen4 no longer is the ceiling"
+    },
+    {
+      "id": "deepseek-v4.1-flash",
+      "repo": "vcruz305/DeepSeek-V4.1-Flash-GGUF",
+      "tier_floor_gb": 96,
+      "engine": "llama.cpp / vLLM",
+      "recipes": {},
+      "note": "179 GB artifact; the top rung"
+    },
+    {
+      "id": "ternary-bonsai-2-27b",
+      "repo": "local: ~/Models/storage/gguf/Ternary-Bonsai-2-27B/",
+      "tier_floor_gb": 8,
+      "engine": "colibri (ternary)", "recipes": {},
+      "note": "alternative ternary lane; needs the same kernel work as Maple"
+    }
+  ],
+  "auxiliary": "maple-preview 20B-A1B for every tier, all platforms - see references/auxiliary-model.json and scripts/turbofit-aux"
+}
