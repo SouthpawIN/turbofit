@@ -80,7 +80,7 @@
     "risk": "The linear/full interleave means 30 of 40 layers have no KV cache at all; the existing attention-cross-comparison harness assumes a KV cache exists, so measurement tooling needs updating too.",
     "honest_estimate": "Not a weekend. The reusable parts make it weeks rather than months, and the first checkpoint that must pass is bit-exactness against the transformers reference on a short prompt."
   },
-  "status": "TIER 1 DONE (config parsing). Runtime NOT implemented - Qwen4 is parsed, not servable.",
+  "status": "TIERS 1-2 DONE (config parsing + KV/probe accounting). Runtime NOT implemented - Qwen4 is still parsed, not servable: no forward path for the 30 DeltaNet or 10 attention layers, no n-gram branch, no PLE.",
   "tier_1_config": {
     "commit": "c829119 (local in ~/Projects/SpeedyColibri; origin is GriffinPilz/SpeedyColibri, so this is not pushed)",
     "files": [
@@ -135,5 +135,18 @@
     "gated_deltanet_is_rectangular": "in_proj_qkv is [8192, 2048] = 2048 q + 2048 k + 4096 v, so the value side is 32 heads x 128 and the KEY side is 16 x 128. Collapsing them mis-sizes in_proj_qkv (12288 vs the real 8192). Hence kda_k_heads/kda_k_head_dim as separate fields.",
     "output_gate_is_shape_visible": "q_proj is [8192, 2048] = 2 x 16 x 256 - query and gate are concatenated, confirming output_gate_sigmoid is real, not cosmetic",
     "indexer_grounded": "exactly 10 self_attn.indexer.* groups exist in the 33-shard index - one per full-attention layer, none on the linear ones, which is what idx_type encodes"
+  },
+  "tier_2_kv_and_probe": {
+    "commit": "29ad40a (local in ~/Projects/SpeedyColibri)",
+    "done": [
+      "KvCache::allocates_gqa_kv gains an explicit Qwen4 arm - Qwen4 is NOT is_gqa() (30/40 layers are linear attention) yet its 10 attention layers still need k_full/v_full. Omitting it under-counts the largest KV term in the serve reservation.",
+      "KvCache::for_model calls enable_kda for Qwen4, same as Kimi-K3 - the 30 DeltaNet layers carry fixed-size recurrent state, not KV rows.",
+      "The model-level HC-head probe is now gated on Arch::DeepseekV4 instead of 'hc_mult > 0'. Qwen4 declares hc_count 4, so the flag alone fired a DeepSeek-V4 tensor probe for an arch whose HC path is not wired - a wrong-arch load dressed up as a config match."
+    ],
+    "tests": [
+      "only_the_ten_attention_layers_are_charged_for_kv: (30 Kda, 10 Attn) and kv_layers == 10, parsed from the real checkpoint",
+      "qwen4_gets_the_gqa_buffers_despite_not_being_is_gqa: is_gqa() false AND allocates_gqa_kv true"
+    ],
+    "workspace": "440 passed, 0 failed"
   }
 }
