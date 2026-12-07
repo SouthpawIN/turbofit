@@ -145,9 +145,17 @@ So the winner is the *smallest* artifact at the quality ceiling a tier can hold,
 
 One catch, proven rather than assumed: ISTA's files ship as part 1 of 2 and the second part is the
 **PLE table** (`per_layer_token_embd.weight`) the architecture requires — `--ple` is just an alias for
-`--shard`. So that 100.2% build needs `ngram/…-Q8_0.gguf` (21.76 GB) alongside it. Without it, run
-`bartowski/Qwen4-35B-A3B-IQ3_XXS.gguf` — one file, 26.00 GB, measured **105.0 tok/s at 15.4 GB VRAM**
-on a 24 GB card. Full per-tier policy: `references/quant-selection.json`.
+`--shard`. So that 100.2% build needs `ngram/…-Q8_0.gguf` (21.76 GB) alongside it. It runs — weights
+resident at 14,293 MiB, exactly the published 14.03 GB — but the table cannot share a 24 GB card with
+the weights, so it streams from disk per token and costs **20.83 tok/s against 105.03** for the
+uniform single-file build. A 0.2% edge over BF16 does not pay for a 5× latency loss, so:
+
+- **24 GB and below:** `bartowski/Qwen4-35B-A3B-IQ3_XXS.gguf` — one file, 26.00 GB, **105.0 tok/s at
+  15.4 GB VRAM**.
+- **48 GB and up:** ISTA's IQ3_XXS *with the PLE table resident*, where the disk read disappears.
+  Marked a hypothesis until measured — GPU 0 currently holds the live strata.
+
+Full per-tier policy: `references/quant-selection.json`.
 
 **KV cache: 25.3 KiB per token, measured** (context swept 512 → 32k at fixed offload; three
 intervals agree within 1%). That is 0.79 GiB at 32k and 3.16 GiB at 128k, because 30 of these 40
