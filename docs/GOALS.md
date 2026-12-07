@@ -44,7 +44,8 @@ paragraph wins.
 | same 1M rung with KV in system RAM (`-nkvo`) | **0.64 tok/s** | 144× slower — offloading KV is not free |
 | prompt prefill, ubatch sweep | 3,013 / 3,457 / **3,518** / fail at 512/1024/2048/4096 | `scripts/turbofit-kv prefill-sweep` |
 | Maple 20B-A1B on CPU, llama.cpp | **26.98 tok/s** best (t=16); 0.47 at t=32 | thread sweep, 128 tokens |
-| serving lane with harness LoRA, 1M | **91.5–93.2 tok/s** | live `/v1/completions` timings on :8095 |
+| serving lane, harness LoRA + MTP, 1M | **105.09 tok/s** (27.16 prefill) | live `/v1/completions` on :8095 |
+| MTP at 1M, sandbox variants | **99.87** GPU draft / 28.48 CPU draft | `docs/mtp-at-long-context.md` |
 
 Hardware facts that bound the above: **Xeon E5-2620 v4** (8 cores, AVX2 only, no AVX-512, 2.1 GHz),
 **2× RTX 3090** (49,152 MiB), **384 GB RAM**, and — importantly — **the only disk is a 16.4 TB
@@ -59,8 +60,9 @@ reach by streaming.
 - **vLLM, SGLang, MLX and TurboHaul are not installed here**, so engine auditions on this box have
   only ever covered llama.cpp and colibri/coli. `Qwen/Qwen4-35B-A3B` is 114 GB of bf16 safetensors —
   that is what those engines would need, versus the 27 GB IQ3_XXS that runs today.
-- **MTP at 1M** loads only with a small draft batch and quantised draft KV; it is not yet proven to
-  beat the no-MTP number at this context.
+- **MTP at 1M** works and beats no-MTP (105.09 vs 92.29 tok/s), but only with draft ubatch 64, q8 draft
+  KV, and -b/-ub 512 at large contexts. That combination is in the stack; a lane that predates it has no
+  draft head and will not say so.
 - **The MacBook is reachable but closed**: tailnet ping works, every service port refuses.
 - **38 tests fail** on this tree, all pre-existing (candidate IDs left behind by the model rename),
   none caused by the chain/engine work.

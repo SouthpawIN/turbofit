@@ -33,6 +33,22 @@
       "wall_s": 3.99,
       "denominator": "n_predict=96, temperature=0, cache_prompt=false",
       "when": "2026-12-07 15:22"
+    },
+    {
+      "engine": "llama.cpp (cuda) +MTP",
+      "tier": "48",
+      "ok": true,
+      "endpoint": "http://127.0.0.1:8095",
+      "ctx": 1048576,
+      "model": "",
+      "label": "Qwen4 IQ3_XXS, harness LoRA, MTP draft n=1",
+      "decode_tps": 105.09,
+      "prefill_tps": 27.16,
+      "prompt_tokens": 30,
+      "completion_tokens": 96,
+      "wall_s": 2.02,
+      "denominator": "n_predict=96, temperature=0, cache_prompt=false",
+      "when": "2026-12-07 15:23"
     }
   ],
   "detected": {
@@ -73,5 +89,15 @@
       "detail": "not on PATH"
     }
   },
-  "updated": "2026-12-07"
+  "updated": "2026-12-07",
+  "headline": {
+    "48gb_best": {
+      "engine": "llama.cpp (cuda) +MTP",
+      "ctx": 1048576,
+      "decode_tps": 105.09,
+      "prefill_tps": 27.16,
+      "when": "2026-12-07 15:23",
+      "note": "live lane :8095, Qwen4 IQ3_XXS + harness LoRA + MTP draft n=1, -ub 512 at large ctx"
+    }
+  }
 }
