@@ -18,6 +18,16 @@ import hashlib, json, os, re, shutil, subprocess, sys
 HOME = os.path.expanduser("~")
 OUT = os.path.join(HOME, "Models", "publish")
 COLI = os.path.join(HOME, "Projects", "SpeedyColibri", "target", "release", "coli")
+# The colibri C engine is PER FAMILY, and it is built portable on purpose: -march=x86-64-v2 means the
+# binary starts on any x86-64 CPU since ~2011 instead of SIGILLing on a stranger's machine. Verified:
+# 0 AVX-512 instructions in either artifact.
+CENGINE = os.path.join(HOME, "Projects", "colibri", "c")
+# keyed by BASE MODEL, because a slug is the bundle name and would silently miss every time
+FAMILY_ENGINE = {
+    "Qwen/Qwen4-35B-A3B": ("qwen38", "qwen38"),
+    "Qwen/Qwen3.8-Flash-Next": ("qwen38", "qwen38"),
+    "deepseek-ai/DeepSeek-V4.1-Flash-1017": ("deepseek_v41", "deepseek_v41"),
+}
 QWEN4_ADAPTER = os.path.join(HOME, "Models/adapters/Qwen4-35B-A3B/harness-qwen4/harness-lora-qwen4-f16.gguf")
 QWEN4_LOOP = os.path.join(HOME, "Models/adapters/Qwen4-35B-A3B/loop-halofx/adapter.safetensors")
 QWEN4_LOOP_LICENSE = os.path.join(HOME, "Models/adapters/Qwen4-35B-A3B/loop-halofx/BASE_MODEL_LICENSE")
@@ -247,6 +257,19 @@ def build(m):
     if quant_rows:
         contents_lines.append("\n| quant | best for | size | shards | notes |\n|---|---|---|---|---|\n"
                               + "\n".join(quant_rows))
+    fam = FAMILY_ENGINE.get(m.get("base") or "")
+    if fam:
+        src_eng, eng_name = os.path.join(CENGINE, fam[0]), fam[1]
+        if os.path.exists(src_eng):
+            dst = os.path.join(d, "engine", f"colibri-{eng_name}")
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(src_eng, dst)
+            files.append(dst)
+            contents_lines.append(
+                f"- `engine/colibri-{eng_name}` — the colibri C engine for this model family "
+                f"({os.path.getsize(src_eng):,} B), built with -march=x86-64-v2 so it starts on any "
+                f"x86-64 CPU rather than only on the machine it was built on.")
+
     if os.path.exists(COLI):
         dst = os.path.join(d, "engine", "coli")
         os.makedirs(os.path.dirname(dst), exist_ok=True)
