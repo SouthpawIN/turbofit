@@ -119,5 +119,21 @@
     "n-gram embedding + PLE",
     "load real weights and require TOKEN-LEVEL equality against llama.cpp on a fixed prompt before calling it shipped"
   ],
-  "why_it_matters": "the expert bank is 10.1 GB at int2, ~983 KB per expert, ~0.31 GB per cold token - which is exactly what makes disk->RAM streaming put Qwen4 on machines with no GPU at all"
+  "why_it_matters": "the expert bank is 10.1 GB at int2, ~983 KB per expert, ~0.31 GB per cold token - which is exactly what makes disk->RAM streaming put Qwen4 on machines with no GPU at all",
+  "colibri_test_state": {
+    "workspace": "438 passed, 0 failed (cargo test --workspace --no-fail-fast)",
+    "colibri_core": "46 passed, 0 failed - 5 Qwen4-specific, incl. loads_qwen4_shape_from_the_real_config which parses the REAL checkpoint and asserts (30 Kda, 10 Attn)",
+    "colibri_kernels": "14 passed, 0 failed",
+    "fixture_bug_fixed": "two kernel tests were panicking on 'attempt to subtract with overflow' because the fixture cast to i8 BEFORE subtracting 100, so %200 values 128..199 wrapped negative. It was a fixture defect, not a kernel defect - and it means those two tests had never actually run a valid input. Fixed in SpeedyColibri commit b08218a."
+  },
+  "new_runtime_landmines": [
+    "colibri-engine/src/lib.rs:1287 - the HC-head probe keys off hc_mult > 0 with NO arch gate, so it fires for Qwen4 before hyper-connections are wired. Gate it by arch before any Qwen4 weight load.",
+    "KvCache::allocates_gqa_kv has no Qwen4 arm - it must learn that only the 10 full-attention layers hold a growing KV cache while the 30 DeltaNet layers hold fixed-size recurrent state (fixed_bytes, not per-token)."
+  ],
+  "grounded_from_tensor_shapes": {
+    "note": "these came from the safetensors shard headers, not from the config - which is why they can be trusted over a config-only reading",
+    "gated_deltanet_is_rectangular": "in_proj_qkv is [8192, 2048] = 2048 q + 2048 k + 4096 v, so the value side is 32 heads x 128 and the KEY side is 16 x 128. Collapsing them mis-sizes in_proj_qkv (12288 vs the real 8192). Hence kda_k_heads/kda_k_head_dim as separate fields.",
+    "output_gate_is_shape_visible": "q_proj is [8192, 2048] = 2 x 16 x 256 - query and gate are concatenated, confirming output_gate_sigmoid is real, not cosmetic",
+    "indexer_grounded": "exactly 10 self_attn.indexer.* groups exist in the 33-shard index - one per full-attention layer, none on the linear ones, which is what idx_type encodes"
+  }
 }
