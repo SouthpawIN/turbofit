@@ -72,7 +72,10 @@ if [ "$DRY" -eq 1 ]; then
 fi
 
 step "5/5  starting main + auxiliary"
-if ./scripts/turbofit-stack up 2>&1 | tail -12; then :; else
+# No tail here on purpose. Capping this at 12 lines hid the two lines that matter most when something is
+# wrong: "main healthy on :PORT" (or the warm timing) and any "MTP head cannot initialize" fallback
+# warning. A user reading this output should see what their device actually did, in full.
+if ./scripts/turbofit-stack up 2>&1; then :; else
   say "FAIL: the stack did not come up; run 'scripts/turbofit-stack status' for the live picture"
   exit 1
 fi
