@@ -67,6 +67,39 @@
       "ctx": 8192,
       "label": "Qwen4 IQ3_XXS, 16 threads, CUDA build with -ngl 0",
       "when": "2026-12-07 15:33"
+    },
+    {
+      "engine": "llama.cpp (cuda, n-cpu-moe 999, load-mode none)",
+      "tier": "ram-tier",
+      "ok": true,
+      "endpoint": "http://127.0.0.1:8096",
+      "ctx": 65536,
+      "model": "DeepSeek-V4.1-Flash-1017 UD-IQ1_S (217 GB on disk)",
+      "label": "experts in RAM, attention on 2x3090",
+      "decode_tps": 1.82,
+      "prefill_note": "48 tokens in 26.4 s wall including 14-token prefill",
+      "rss_gib": 108.7,
+      "load_s": 690,
+      "accelerator": "2x RTX 3090, -ts 1,1, -ub 256 -b 256",
+      "denominator": "n_predict=48, temperature=0",
+      "when": "2026-12-07 16:11"
+    },
+    {
+      "engine": "llama.cpp (cuda) + MTP, harness LoRA",
+      "tier": "48 GB, post-start warmup",
+      "ok": true,
+      "endpoint": "http://127.0.0.1:8095",
+      "ctx": 1048576,
+      "model": "Qwen4-35B-A3B IQ3_XXS",
+      "label": "cold-to-warm sequence, 128 tokens each",
+      "decode_tps": 99.96,
+      "sequence": {
+        "request_1": 17.44,
+        "request_2": 94.35,
+        "request_3": 99.96
+      },
+      "denominator": "n_predict=128, temperature=0, cache_prompt=false",
+      "when": "2026-12-07 16:14"
     }
   ],
   "detected": {
@@ -119,6 +152,8 @@
     }
   },
   "findings": [
-    "llama.cpp cannot serve Qwen4-35B-A3B on CPU with this build: -ngl 0 crashes during startup. The colibri C engine is therefore the only working CPU path for this model on this box - which is precisely why the pack ships it."
+    "llama.cpp cannot serve Qwen4-35B-A3B on CPU with this build: -ngl 0 crashes during startup. The colibri C engine is therefore the only working CPU path for this model on this box - which is precisely why the pack ships it.",
+    "DeepSeek-V4.1-Flash-1017 at IQ1_S runs at 1.82 tok/s on this box when the model is resident in RAM (-load-mode none) and every routed expert is on CPU. The same configuration with mmap over the 7200 rpm HDD did 0.03 tok/s prefill - 8 tokens in 261 s - so residency, not the model, decides whether the lane is usable. A model this size is a RAM-tier flagship on 384 GB, not a daily driver: Qwen4 IQ3_XXS does 105 tok/s at 1M context on the same cards.",
+    "A healthy lane is not a warm lane. First request after start: 17.44 tok/s; second 94.35; third 99.96. The 27 GB GGUF is still coming off the 7200 rpm HDD, and the user's first prompt pays the difference. turbofit-stack now issues an 8-token warm request after health (TURBOFIT_WARM=0 disables)."
   ]
 }

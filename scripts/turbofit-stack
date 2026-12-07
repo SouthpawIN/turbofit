@@ -195,6 +195,18 @@ up)
   [ "$h" = "200" ] || { echo "FAIL: main never became healthy on :$MAIN_PORT"; tail -8 "$RUN_DIR/main.log"; exit 1; }
   echo "main healthy on :$MAIN_PORT"
 
+  # Healthy is not warm. Measured on a 27 GB GGUF over a 7200 rpm HDD: the first request after a start runs
+  # at 17.4 tok/s and the third at 99.96 - the weights are still arriving from disk, and the user's first
+  # prompt pays for it. One short generation loads the weights and expert pages the model will actually
+  # read, so the first real request is served warm. Cost: a few seconds at startup, once.
+  if [ "${TURBOFIT_WARM:-1}" != "0" ]; then
+    t0=$(date +%s)
+    curl -s -m 900 "http://127.0.0.1:$MAIN_PORT/v1/completions" \
+      -H 'Content-Type: application/json' \
+      -d '{"prompt":"warm","n_predict":8,"temperature":0,"cache_prompt":false}' >/dev/null 2>&1
+    echo "warmed in $(( $(date +%s) - t0 ))s (first request would otherwise run at ~17 tok/s)"
+  fi
+
   # Both budgets after start - and the aux's own assertion. Never report success from one sample.
   echo "--- memory after start ---"
   case "$TV_ENGINE" in
