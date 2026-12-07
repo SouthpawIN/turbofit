@@ -42,5 +42,13 @@
     "verified_by": "ss -ltnp shows our pid on the port; nvidia-smi memory.used identical before and after; aux pid absent from --query-compute-apps",
     "note": "This is the first aux number above 1 tok/s. It supersedes the 0.90 tok/s sample, which was the Rust scalar-kernel fallback, not Maple's ceiling.",
     "port_note": "measured on :8089 after :8091 returned a false 200 - that port is held by an unrelated service, so the first health check was answering for someone else. Always confirm the listening pid before trusting a health code."
+  },
+  "c_engine_status_2026_12_08": {
+    "claim_that_was_wrong": "'the C engine is not present' - it was present at ~/Projects/colibri and had been built; the failure was never a missing checkout",
+    "real_blocker_1": "the Maple container's config.json had no model_type, so resolve_model() could not identify the family and the driver rejected it",
+    "fix_1": "model_type=qwen3_moe written into ~/Models/coli/maple-preview-container/config.json (backup: config.json.bak-no-model-type); Maple is Qwen3-MoE shaped - 24 layers, 256 experts top-8, hidden 2048, vocab 151936",
+    "real_blocker_2": "colibri is a per-family engine: engine_for() resolves family.engine_artifact (qwen36 for this family) and looks for c/qwen36, which had never been built. `coli build` only builds the GLM default 'colibri' and reports 'up to date' - which is why the failure looked like a missing engine",
+    "fix_2": "make -C c qwen36",
+    "lesson": "a build system that says 'up to date' about a binary the model does not use is a false pass; check the artifact the family requires, not the default target"
   }
 }
