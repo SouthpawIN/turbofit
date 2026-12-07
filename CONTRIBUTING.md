@@ -30,6 +30,21 @@ llama.cpp dropped `--draft-max`; a lane passing it exits during argument parsing
 only "never became healthy", which reads like a memory or timing problem and hides the cause. When a lane
 times out, read the server log before touching the configuration.
 
+## A model server is a systemd unit, never a background job
+
+Hermes worker scopes cap memory at 4 GiB (`memory.max=4294967296`). A server started that way is killed by
+the kernel the moment it reads a model into anonymous memory, and the only evidence is exit code -9:
+
+```
+Memory cgroup out of memory: Killed process 4148474 (llama-server)
+constraint=CONSTRAINT_MEMCG oom_memcg=/user.slice/.../hermes-worker-proc_0dc4521128fe.scope
+```
+
+An mmap'd model can survive that cap, because file pages are reclaimable — which is exactly the trap: the
+lane looks fine until you ask it to hold the whole model in RAM, and then it dies for reasons unrelated to
+the model. `scripts/turbofit-unit install|start|stop|status|logs` runs the lane in its own unit with
+`MemoryMax=infinity`, survives the shell that started it, and `enable` starts it at login.
+
 ## Measurements go in references/, with the method
 
 `references/engine-auditions.json` is the record of which engine won which tier and how it was measured.

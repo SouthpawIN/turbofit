@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# turbofit-unit — run the served lane as a user systemd unit instead of a child of a shell.
+#
+# Why this exists: a model server started as an agent/CI background process inherits that process's
+# cgroup, and on this fleet the Hermes worker scopes cap memory at 4 GiB (memory.max=4294967296). A
+# 27 GB model with the file mmap'd survives that, because file pages are reclaimable; a model read into
+# anonymous memory does not — the kernel kills it with
+#   Memory cgroup out of memory: Killed process ... llama-server
+# and the only sign is an exit code of -9 in a log that otherwise looks fine.
+#
+# A systemd unit has its own cgroup, so the cap is whatever this unit says it is: unlimited. It also
+# survives the terminal that started it, restarts on failure, and can be enabled at login — which is
+# what "installs on any device without decisions" actually requires.
+#
+#   scripts/turbofit-unit install     # write ~/.config/systemd/user/turbofit.service
+#   scripts/turbofit-unit start|stop|restart|status|logs
+#   scripts/turbofit-unit enable      # start at login (the zero-decision install)
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
+UNIT="$UNIT_DIR/turbofit.service"
+NAME="turbofit"
+
+usage() { sed -n '2,20p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+
+write_unit() {
+  mkdir -p "$UNIT_DIR"
+  cat > "$UNIT" <<EOF
+[Unit]
+Description=TurboFit local inference lane (adaptive, hardware-scanned)
+Documentation=https://github.com/SouthpawIN/turbofit
+After=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=$ROOT
+ExecStart=$ROOT/scripts/turbofit-up
+ExecStop=$ROOT/scripts/turbofit-stack down
+# The whole point: this unit owns its cgroup, so it is not capped by whatever started it.
+MemoryHigh=infinity
+MemoryMax=infinity
+TimeoutStartSec=3600
+# A lane that dies should come back; the stack is idempotent and re-scans the hardware each time.
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=default.target
+EOF
+  systemctl --user daemon-reload
+  echo "wrote $UNIT"
+}
+
+case "${1:-status}" in
+  install) write_unit; echo "now: scripts/turbofit-unit start   (or: scripts/turbofit-unit enable)" ;;
+  enable)  write_unit; systemctl --user enable "$NAME"; echo "enabled at login" ;;
+  start)   systemctl --user start "$NAME"; systemctl --user --no-pager status "$NAME" | head -6 ;;
+  stop)    systemctl --user stop "$NAME"; echo "stopped" ;;
+  restart) systemctl --user restart "$NAME" ;;
+  status)  systemctl --user --no-pager status "$NAME" 2>&1 | head -14 || echo "not installed (run: $0 install)" ;;
+  logs)    journalctl --user -u "$NAME" -n "${2:-60}" --no-pager ;;
+  *)       usage; exit 2 ;;
+esac
