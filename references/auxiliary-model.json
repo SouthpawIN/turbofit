@@ -5,7 +5,7 @@
   "selection_rationale": [
     "Auxiliary work is high-frequency and low-difficulty. Paying primary-model rates for it is the largest avoidable token cost in the system.",
     "It must never compete with the main model for VRAM. A streaming-expert engine keeps resident weights near 1-2 GiB and pages the rest, so it coexists with a 15 GiB main lane on a single 24 GiB card.",
-    "Ternary int2 experts with a bit-exact container are acceptable here because auxiliary output is short, checked by the caller, and retried cheaply; they would not be acceptable for the main answer.",
+    "The int2 experts are not a lossy approximation: the released BF16 checkpoint is already ternary, so the container re-encodes them bit-exactly (40.4 GB -> 5.3 GB at no quality cost), and SpeedyColibri aborts a conversion rather than silently falling back to a lossy format. Only embeddings and lm_head are dense, and they ship at an exact BF16 IO tier. Nothing about this lane trades quality for size.",
     "It must be the same artifact on every tier. A per-tier auxiliary model means per-tier prompts, evals and surprises."
   ],
   "model": {
@@ -34,9 +34,9 @@
       "experts": "256 per layer, top-8, softmax router, no shared expert",
       "activation": "clamped SwiGLU, limit 7.0",
       "attention_pattern": "3:1 sliding-window 512 / full, NoPE on the 6 global layers",
-      "expert_quant": "int2 ternary, bit-exact container"
+      "expert_quant": "int2 ternary, bit-exact re-encode of an already-ternary BF16 checkpoint"
     },
-    "why_it_streams": "SpeedyColibri is a single-box streaming-expert engine: expert blobs are read from the container on disk into system RAM as needed, so a 20B model serves from a lane far smaller than 20B of VRAM. That is the property the fleet wants - the auxiliary tier should never hold VRAM the main model could use."
+    "why_it_streams": "SpeedyColibri is a single-box streaming-expert engine: expert blobs page from the container on disk into system RAM as needed, so a 20B model serves from a lane far smaller than 20B of VRAM. That is the property the fleet wants - the auxiliary lane never holds VRAM the main model could use."
   },
   "tiers": {
     "4gb": {
@@ -101,7 +101,8 @@
     "downloads_at_registration": 50,
     "likes": 3,
     "card_claims": "saves the upstream 40.4 GB BF16 fetch and the conversion step",
-    "caveat": "the card's quality claims are the author's; no eval of this container exists in this repo yet"
+    "caveat": "the card's quality claims are the author's; no eval of this container exists in this repo yet",
+    "engine_registry_note": "scripts/models.toml in SpeedyColibri already registers maple-preview with hf_repo = Kanposer/maple-preview-speedy-colibri-int2, so fetch and serve are name-based and need no path edits."
   },
   "next_actions": [
     "finish the rustup install, build SpeedyColibri from main, and record `coli --version` plus build duration",
