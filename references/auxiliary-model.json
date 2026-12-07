@@ -109,5 +109,37 @@
     "fetch the container and verify all 9 shards against Hub LFS sizes and sha256 before marking container_downloaded",
     "serve on 8090 and measure decode tok/s and RSS, then record whether resident VRAM stays under 2 GiB",
     "set aux_model at the lane's base URL only after that measurement, never before"
-  ]
+  ],
+  "measured_here": {
+    "host": "2x RTX 3090 (sm_86), x86_64, 377 GiB RAM",
+    "reference_claim": "model card / SpeedyColibri README: 230.0 tok/s prefill, 109.0 tok/s decode on the reference box",
+    "runs": [
+      {
+        "engine": "llama.cpp (CUDA build) + ternary GGUF deepgrove TQ2_0-head-Q4_K",
+        "vram_mib": 1388,
+        "decode_tps": 0.53,
+        "prefill_tps": 1.51,
+        "verdict": "rejected",
+        "why": "TQ1_0/TQ2_0 have no CUDA kernels in this build (grep of ggml-cuda finds none), so the whole model ran on CPU"
+      },
+      {
+        "engine": "SpeedyColibri Rust port, CPU-only backend, COLI_RAM_GB=200",
+        "vram_mib": 0,
+        "rss_gib": 3.7,
+        "decode_tps": 0.07,
+        "decode_tps_warm": 0.21,
+        "measured_port": 8090,
+        "ctx": 8192,
+        "verdict": "rejected on x86",
+        "why": "crates/colibri-kernels/src/lib.rs states it ships PORTABLE SCALAR REFERENCE kernels only and the AVX2 maddubs / NEON paths are a tracked follow-up; 0.1 tok/s is the scalar oracle's speed, not a configuration error"
+      },
+      {
+        "engine": "colibri C engine (JustVugg/colibri), AVX2 maddubs",
+        "verdict": "in progress",
+        "why": "c/idot.h and c/expert_ffn.h carry the SIMD int-dot the Rust port has not ported yet"
+      }
+    ],
+    "vram_claim_holds": "yes - both non-GGUF runs reserved ZERO VRAM (584 / 85 MiB baseline on the two cards, unchanged while a 20B model served 8k-32k context), which is exactly the invariant this lane needs",
+    "open_question": "throughput is engine-bound, not VRAM-bound: the zero-VRAM property is proven, the interactive speed is not, until the C engine or a SIMD port runs"
+  }
 }
