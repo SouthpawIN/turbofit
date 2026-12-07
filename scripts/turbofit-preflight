@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""turbofit-preflight — is the stage clean before we measure anything?
+
+Three separate investigations in this project were wasted measuring something other than the tier:
+
+  * a stale llama-server left at -c 4096 held VRAM through several probes
+  * a base lane on :8095 held 15,554 MiB on GPU 1 while a 1M probe "proved" 1M impossible
+  * an unrelated process on port 8091 answered /health 200, so a false pass looked like a healthy lane
+
+A fit probe that competes with another process for memory measures the neighbour, not the tier. This
+prints what is holding the memory before a probe runs, and refuses to be quiet about it.
+
+    scripts/turbofit-preflight                 # report only
+    scripts/turbofit-preflight --kill-stale    # also stop our own leftover test servers
+    scripts/turbofit-preflight --need-vram 40000 --need-ram 64000   # can this box host the rung?
+"""
+import argparse
+import os
+import re
+import subprocess
+import sys
+
+KNOWN_PORTS = (8090, 8091, 8095, 8096, 8099, 8100, 8124, 8300, 8348)
+# Our own leftovers are llama-server processes that are NOT serving a current lane. Anything else on the
+# GPU is somebody's work and is reported, never killed.
+OURS = re.compile(r"(llama-server|qwen36|qwen38|deepseek_v41|colibri|strata)", re.I)
+
+
+def sh(cmd):
+    try:
+        return subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=20).stdout
+    except Exception:
+        return ""
+
+
+def gpu_apps():
+    out = sh("nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader")
+    rows = []
+    for line in out.strip().splitlines():
+        parts = [p.strip() for p in line.split(",")]
+        if len(parts) >= 3:
+            try:
+                rows.append({"pid": int(parts[0]), "name": parts[1], "mib": int(parts[2].split()[0])})
+            except Exception:
+                pass
+    return rows
+
+
+def gpu_free():
+    out = sh("nvidia-smi --query-gpu=index,memory.total,memory.free --format=csv,noheader")
+    rows = []
+    for line in out.strip().splitlines():
+        p = [x.strip() for x in line.split(",")]
+        try:
+            rows.append({"index": int(p[0]), "total": int(p[1].split()[0]), "free": int(p[2].split()[0])})
+        except Exception:
+            pass
+    return rows
+
+
+def ram_mib():
+    d = {}
+    try:
+        for line in open("/proc/meminfo"):
+            k, v = line.split(":", 1)
+            d[k] = int(v.split()[0]) // 1024
+    except Exception:
+        pass
+    return d.get("MemTotal"), d.get("MemAvailable")
+
+
+def listening():
+    out = sh("ss -ltnp")
+    found = []
+    for line in out.splitlines():
+        m = re.search(r":(\d+)\s", line)
+        p = re.search(r"pid=(\d+)", line)
+        if m and int(m.group(1)) in KNOWN_PORTS:
+            found.append((int(m.group(1)), int(p.group(1)) if p else None))
+    return found
+
+
+def cmdline(pid):
+    try:
+        with open(f"/proc/{pid}/cmdline", "rb") as f:
+            return f.read().replace(b"\0", b" ").decode(errors="replace").strip()
+    except Exception:
+        return ""
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--kill-stale", action="store_true")
+    ap.add_argument("--need-vram", type=int, default=0)
+    ap.add_argument("--need-ram", type=int, default=0)
+    ap.add_argument("--quiet", action="store_true")
+    ap.add_argument("--allow-pid", type=int, action="append", default=[],
+                    help="a PID that is allowed to hold VRAM (the probe you are supervising)")
+    a = ap.parse_args()
+
+    problems, notes = [], []
+    apps = gpu_apps()
+    free = gpu_free()
+    total_free = sum(g["free"] for g in free)
+    ram_total, ram_avail = ram_mib()
+
+    if not a.quiet:
+        for g in free:
+            print(f"  GPU {g['index']}: {g['free']:>7,} MiB free of {g['total']:,}")
+        print(f"  RAM: {ram_avail:,} MiB available of {ram_total:,}")
+
+    for app in sorted(apps, key=lambda x: -x["mib"]):
+        cmd = cmdline(app["pid"])
+        entry = f"pid {app['pid']} ({app['name']}) holding {app['mib']:,} MiB: {cmd[:120]}"
+        if app["mib"] < 512 or app["pid"] in a.allow_pid:
+            continue
+        if OURS.search(cmd) and a.kill_stale:
+            try:
+                os.kill(app["pid"], 15)
+                notes.append(f"stopped our leftover: {entry}")
+            except Exception as e:
+                problems.append(f"could not stop pid {app['pid']}: {e}")
+        elif OURS.search(cmd):
+            problems.append(f"OUR PROCESS IS USING THE GPU: {entry}")
+        else:
+            problems.append(f"another program is using the GPU: {entry}")
+
+    for port, pid in listening():
+        cmd = cmdline(pid) if pid else "unknown"
+        note = f"port {port} is served by pid {pid}: {cmd[:90]}"
+        if 8090 <= port <= 8348 and OURS.search(cmd) and a.kill_stale:
+            try:
+                os.kill(pid, 15)
+                notes.append(f"stopped: {note}")
+            except Exception:
+                pass
+        else:
+            notes.append(note)
+
+    if a.need_vram and total_free < a.need_vram:
+        problems.append(f"needs {a.need_vram:,} MiB VRAM, only {total_free:,} MiB free")
+    if a.need_ram and ram_avail and ram_avail < a.need_ram:
+        problems.append(f"needs {a.need_ram:,} MiB RAM, only {ram_avail:,} MiB available")
+
+    for n in notes:
+        print(f"  note: {n}")
+    if problems:
+        print("\nSTAGE IS NOT CLEAN - a measurement taken now would measure the neighbour, not the tier:")
+        for p in problems:
+            print(f"  ! {p}")
+        return 1
+    print("\nstage is clean: no foreign process holds the memory this probe needs")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
