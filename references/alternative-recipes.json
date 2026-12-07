@@ -6,7 +6,7 @@
     "8gb": "qwen4-35b-a3b (mc=32, 21.56 tok/s at 5,582 MiB)",
     "16gb": "qwen4-35b-a3b (mc=8, 44.71 tok/s at 12,651 MiB)",
     "24gb": "qwen4-35b-a3b (resident, PLE on SSD, 112.25 tok/s at 15,567 MiB)",
-    "48gb": "qwen4-35b-a3b, then qwen-flash-next, then deepseek-v4.1-flash"
+    "48gb": "qwen4-35b-a3b, and qwen-flash-next where it fits"
   },
   "why_qwen4_leads": "It is the model users are asking for, it carries the best quality-per-byte measured here (IQ3_XXS at 3.25 bpw = 100.2% of BF16), and it is the only main model with a credible path down to the 4-8 GB tiers. It supersedes the alternatives at every tier it fits; they stay as options, not as defaults.",
   "models": [
@@ -172,5 +172,23 @@
       "note": "alternative ternary lane; needs the same kernel work as Maple"
     }
   ],
-  "auxiliary": "maple-preview 20B-A1B for every tier, all platforms - see references/auxiliary-model.json and scripts/turbofit-aux"
+  "auxiliary": "maple-preview 20B-A1B for every tier, all platforms - see references/auxiliary-model.json and scripts/turbofit-aux",
+  "tier_policy": {
+    "statement": "Qwen4-35B-A3B is the main model on EVERY tier, from 4 GB upward, on every platform. The only thing that displaces it is hardware that can run Flash Next or DeepSeek: nothing weaker than Qwen4 is ever recommended to make a tier look comfortable.",
+    "ladder": {
+      "4gb": "qwen4-35b-a3b (mc=40)",
+      "8gb": "qwen4-35b-a3b (mc=32)",
+      "16gb": "qwen4-35b-a3b (mc=8)",
+      "24gb": "qwen4-35b-a3b (resident, PLE off the card)",
+      "48gb": "qwen4-35b-a3b+, and qwen-flash-next where it fits",
+      "96gb+": "qwen-flash-next, then deepseek-v4.1-flash"
+    },
+    "stack_every_tier": {
+      "main": "qwen4-35b-a3b (user may select any registered alternative)",
+      "aux": "maple-preview 20B-A1B streaming experts SSD -> system RAM, holding NO GPU context on any tier",
+      "loop_adapter": "optional, togglable per tier (off switch required, not a rebuild)",
+      "hermes_harness": "no upstream Qwen4 adapter exists - built in-house, see docs/harness-adapter.md"
+    },
+    "why": "One model everywhere means one behaviour to support, one quality level to promise, and no tier that quietly gets a worse assistant. Tiers differ in speed and in how many experts stay on the card, not in what the model can do."
+  }
 }
