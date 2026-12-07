@@ -1,0 +1,184 @@
+{
+  "schema": "turbofit.engine-platform-matrix/v1",
+  "updated": "2026-12-07",
+  "objective": "One product, every box. A rung is (platform, memory budget, engine). The same model serves wherever an engine can load it; the engine changes per platform rather than the model or the UX.",
+  "invariants": [
+    "The auxiliary model is identical on every platform: Maple 20B-A1B ternary int2, served CPU-only by colibri, streaming experts from disk into system RAM and reserving ZERO VRAM. Because it is a CPU backend, it is the one component that genuinely is the same everywhere - Mac, AMD, NVIDIA, ARM.",
+    "The main model gets every byte of VRAM the aux lane is not using. On a 24 GB card the aux lane costs 0 MiB, so the main lane keeps all 24 GB.",
+    "A platform capability is gated by what was measured on that platform, never by what the vendor announcement implies.",
+    "Every engine row states its own status: measured here, untested, or blocked with the reason."
+  ],
+  "platforms": {
+    "nvidia": {
+      "probe": [
+        "nvidia-smi --query-gpu=name,memory.total,compute_cap --format=csv,noheader"
+      ],
+      "substrates": {
+        "sm_86 (Ampere, RTX 3090)": {
+          "status": "measured",
+          "note": "this host"
+        },
+        "sm_89 (Ada)": {
+          "status": "untested"
+        },
+        "sm_120 (Blackwell)": {
+          "status": "gated",
+          "note": "nvfp4/resident-nvfp4 lanes need sm_120 plus a modern driver; never assumed"
+        }
+      },
+      "engines": {
+        "llama.cpp-cuda": {
+          "role": "GGUF main lane",
+          "status": "measured",
+          "evidence": "Qwen4 IQ3_XXS 105.03 tok/s at 15,375 MiB on one RTX 3090"
+        },
+        "vllm": {
+          "role": "safetensors/GPTQ main lane, loop-adapter host",
+          "status": "untested",
+          "note": "required for the looping adapter; no Qwen4 GPTQ artifact installed yet"
+        },
+        "sglang": {
+          "role": "high-throughput safetensors lane",
+          "status": "untested"
+        },
+        "strata": {
+          "role": "streaming-MoE main lane for large models",
+          "status": "measured",
+          "evidence": "Flash Next 20,554 + 22,534 MiB across two cards at 262k context"
+        },
+        "colibri-cpu": {
+          "role": "AUXILIARY, all rungs",
+          "status": "measured",
+          "evidence": "maple 20B-A1B: 0 MiB VRAM, 3.74 GB RSS, CPU-only build"
+        },
+        "qwengine": {
+          "role": "Blackwell-native",
+          "status": "blocked",
+          "reason": "needs sm_120a, >=32 GB, driver >=580; Ampere cannot run it"
+        }
+      }
+    },
+    "apple": {
+      "probe": [
+        "system_profiler SPHardwareDataType",
+        "sysctl -n hw.memsize"
+      ],
+      "substrates": {
+        "M-series unified": {
+          "status": "untested",
+          "note": "no Apple silicon in this fleet beyond the MacBook peer"
+        }
+      },
+      "engines": {
+        "llama.cpp-metal": {
+          "role": "GGUF main lane on unified memory",
+          "status": "untested"
+        },
+        "mlx": {
+          "role": "native unified-memory lane (safetensors)",
+          "status": "untested",
+          "note": "matrix order puts MLX above SGLang/vLLM on Apple"
+        },
+        "vllm": {
+          "role": "not viable on Metal",
+          "status": "blocked",
+          "reason": "CUDA-only kernels"
+        },
+        "sglang": {
+          "role": "not viable on Metal",
+          "status": "blocked",
+          "reason": "CUDA-only kernels"
+        },
+        "colibri-cpu": {
+          "role": "AUXILIARY, all rungs",
+          "status": "portable",
+          "note": "CPU-only Rust build; the container is identical to the NVIDIA one, so the aux lane is genuinely the same artifact on a Mac"
+        }
+      }
+    },
+    "amd": {
+      "probe": [
+        "rocm-smi --showproductname",
+        "rocminfo | head -20"
+      ],
+      "substrates": {
+        "gfx90a/gfx1100/gfx1200": {
+          "status": "untested",
+          "note": "no AMD GPU in this fleet yet"
+        }
+      },
+      "engines": {
+        "llama.cpp-rocm": {
+          "role": "GGUF main lane",
+          "status": "untested",
+          "note": "build with -DGGML_HIPBLAS=ON"
+        },
+        "vllm-rocm": {
+          "role": "safetensors/GPTQ main lane",
+          "status": "untested"
+        },
+        "sglang": {
+          "role": "unsupported on ROCm in most releases",
+          "status": "gated"
+        },
+        "colibri-cpu": {
+          "role": "AUXILIARY, all rungs",
+          "status": "portable",
+          "note": "CPU-only, so ROCm support is not required for the aux lane to work"
+        }
+      }
+    },
+    "cpu-only / arm": {
+      "probe": [
+        "lscpu | head -20",
+        "free -g"
+      ],
+      "engines": {
+        "llama.cpp-cpu": {
+          "role": "small GGUF main lane",
+          "status": "measured",
+          "note": "ternary TQ1_0/TQ2_0 GGUF runs here; there are no CUDA kernels for those types, so this is the only place they do run"
+        },
+        "colibri-cpu": {
+          "role": "AUXILIARY, and the reason a genuinely small box still has a good aux model",
+          "status": "measured",
+          "note": "3.74 GB RSS serves a 20B model; the model card claims >200 tok/s on an iPhone for the same container"
+        }
+      }
+    }
+  },
+  "selection_order": {
+    "aux": [
+      "colibri-cpu (zero VRAM, every platform)"
+    ],
+    "main_nvidia": [
+      "strata (when the model exceeds VRAM)",
+      "llama.cpp-cuda (GGUF)",
+      "vllm",
+      "sglang"
+    ],
+    "main_apple": [
+      "mlx",
+      "llama.cpp-metal"
+    ],
+    "main_amd": [
+      "llama.cpp-rocm",
+      "vllm-rocm"
+    ],
+    "main_cpu": [
+      "llama.cpp-cpu",
+      "colibri-cpu"
+    ]
+  },
+  "first_run_flow": [
+    "scan: probe every backend present (nvidia, apple, amd, cpu) and record memory budget per device",
+    "recommend: pick the tallest rung the probe supports, main from the ladder (Qwen4 -> Flash Next -> DeepSeek), aux always Maple",
+    "download: fetch only missing shards, verify each against Hub LFS size and sha256, never trust an exit code",
+    "configure: write the lane, point aux_model at the local colibri endpoint, then start and health-check before reporting success"
+  ],
+  "blockers": [
+    "no Apple silicon, AMD GPU, or Blackwell card has been exercised by this install; every one of those rows is untested, not proven",
+    "the loop adapter needs a vLLM-served Qwen4, and vLLM is CUDA/ROCm only, so on Apple the loop adapter has no host",
+    "colibri's CUDA backend exists upstream but is gated to DGX Spark; on this host the build is CPU-only by design, which is why the aux lane costs no VRAM"
+  ]
+}

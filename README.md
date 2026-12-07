@@ -102,6 +102,15 @@ disk into system RAM, so it never competes with the main model for VRAM. The ter
 measured and rejected: `TQ1_0`/`TQ2_0` have no CUDA kernels in this build, so it ran at 0.53 tok/s
 on CPU. Registered in `references/auxiliary-model.json`.
 
+Maple costs **zero VRAM** — measured at 584 MiB / 85 MiB on the two cards while a 20B model
+served 32k context from 3.74 GB of system RAM. The main model keeps every byte of the card.
+
+**It is not a CUDA product.** `references/engine-platform-matrix.json` maps platform → engine:
+llama.cpp CUDA / vLLM / SGLang / strata on NVIDIA, MLX and llama.cpp-Metal on Apple, llama.cpp-ROCm
+and vLLM-ROCm on AMD, llama.cpp-CPU elsewhere. The auxiliary lane is the one component that is
+byte-identical everywhere, because colibri is a CPU backend. Rows that have not been exercised on
+this install are marked untested, not assumed working.
+
 Two adapters ride the Qwen4 lane, both toggled per request rather than by restarting anything:
 
 - **Looping adapter** — on wherever the engine has recurrent depth (vLLM), off on llama.cpp, which
