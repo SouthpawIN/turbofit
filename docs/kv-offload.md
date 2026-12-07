@@ -67,3 +67,35 @@ and I am not going to pretend otherwise until I have checked the head counts.
 KV MiB on disk, cold prefill seconds, restore seconds, tokens recomputed after restore, and the
 overall speedup. `scripts/turbofit-kv prefill-sweep` sweeps `-ub` to find the fastest prefill the card
 can do. Both append to `references/kv-offload.json`. Numbers land there or they do not count.
+
+### Measured 2026-12-08 — prefill sweep
+
+2x RTX 3090, bartowski IQ3_XXS, `-c 65536`, 6,260-token prompt:
+
+| `-ub` | prefill tok/s | note |
+|---|---|---|
+| 512 | 3,013.27 | llama.cpp default — what every lane was using |
+| 1,024 | 3,457.50 | |
+| **2,048** | **3,518.37** | best; shipped as the default |
+| 4,096 | — | will not load |
+
+That is **1.17× prefill for one flag**. It was not a tuning nicety: it was 17% of prompt processing
+being thrown away on every lane TurboFit has ever shipped.
+
+### The 1M rung: three failures, all environmental
+
+Attempts to prove 1,048,576 tokens on 2x 3090 (16,753 MiB of weights at 64K):
+
+1. `cudaMalloc` for a **4,067 MiB prefill compute buffer** on device 0 at `-b 2048` — the batch, not
+   the KV.
+2. Same, **3,136 MiB** at `-ub 256` — smaller batch, still no room, because 12.64 GiB of q8_0 KV was
+   sitting on the card alongside it.
+3. With `-nkvo` (KV in system RAM): **5,523.97 MiB on device 1** — and the reason was not the model.
+   A base lane on :8095 was holding **15,554 MiB on GPU 1**. The probe was competing with TurboFit's
+   own running server for the memory it needed.
+
+Lesson recorded rather than buried: a fit probe must run against the stage it intends to fit. Measuring
+1M while another lane occupies half a card measures the lane, not the tier. `turbofit-sandbox` cannot
+detect that itself, so any probe of the top rung belongs in a quiet window — stated here so the next
+person does not repeat it.
+
