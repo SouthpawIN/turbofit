@@ -1,0 +1,84 @@
+{
+  "target": "Qwen/Qwen4-35B-A3B, model_type qwen4_moe (architectures: Qwen4MoeForConditionalGeneration)",
+  "verdict": "Portable. Not a rewrite: five of the nine blocks Qwen4 needs already exist in colibri-engine under other names. What is genuinely new is Gated DeltaNet, the n-gram embedding and the PLE layer.",
+  "config": {
+    "layers": 40,
+    "layer_types": {
+      "linear_attention": 30,
+      "full_attention": 10
+    },
+    "hidden_size": 2048,
+    "moe_intermediate": 512,
+    "experts": 256,
+    "top_k": 8,
+    "shared_expert_intermediate": 512,
+    "full_attn": {
+      "q_heads": 16,
+      "kv_heads": 2,
+      "head_dim": 256
+    },
+    "linear_attn": {
+      "conv_kernel": 4,
+      "key_heads": 16,
+      "value_heads": 32,
+      "key_dim": 128,
+      "value_dim": 128
+    },
+    "vocab": 248320,
+    "ctx": 1048576,
+    "hyper_connections": {
+      "count": 4,
+      "lowrank": 256
+    },
+    "indexer": {
+      "budget": 2048,
+      "compress_ratio": 4,
+      "heads": 4,
+      "head_dim": 128
+    },
+    "ngram_heads": 8,
+    "rms_eps": 1e-06,
+    "tie_word_embeddings": false
+  },
+  "reference_impl": "transformers/src/transformers/models/qwen4_moe/modeling_qwen4_moe.py (128,141 B, fetched 2026-12-07). HF repo ships no modeling file - qwen4_moe lands via transformers itself.",
+  "class_to_existing_code": {
+    "Qwen4MoeTextGatedDeltaNet": "NEW mixer. Cousin of KimiK3's KDA (crates/colibri-engine, linear/delta-rule path) but not the same rule - conv k=4, 16 key / 32 value heads, 128 dims. Cheapest route: clone the KDA mixer and swap the delta rule.",
+    "Qwen4MoeTextAttention": "EXISTS - GQA family (MinimaxM2/Maple path) at 16Q/2KV/head_dim 256.",
+    "Qwen4MoeTextQSAIndexer": "EXISTS as GlmMoeDsa's DSA sparse indexer; needs QSA's budget/compress_ratio parameters, which are config-driven.",
+    "Qwen4MoeTextGatedResidual": "EXISTS - this is DeepseekV4's Hyper-Connections (hc_count 4 / hc_lowrank 256 match DSV4's hc_mult 4 exactly), including hc_split_sinkhorn.",
+    "Qwen4MoeTextSparseMoeBlock + TopKRouter": "EXISTS - Maple's softmax router with 256 experts top-8 is the same shape (RouterScore::Softmax).",
+    "Qwen4MoeTextExperts": "EXISTS - routed-expert matmuls, already the int2 disk-streamed path.",
+    "Qwen4MoeTextNGramEmbedding": "NEW but small - heads_per_ngram 8 lookup tables.",
+    "Qwen4MoeTextPLELayer": "NEW - and it is the same PLE we already keep off the GPU on the llama.cpp lane. Passive table, SSD or RAM, never VRAM.",
+    "MTP head": "EXISTS - NemotronH's load_mtp path, already validated with a separate head file."
+  },
+  "why_streaming_pays_here": {
+    "expert_params_total": 32212254720,
+    "expert_bytes_bf16": 64424509440,
+    "expert_bytes_int2": 10066329600,
+    "one_expert_int2_bytes": 983040,
+    "expert_reads_per_token": 320,
+    "cold_bytes_per_token_int2": 314572800,
+    "note": "At 2 bits the whole expert bank is ~9.9 GB, so it fits in system RAM on a 16 GB machine and streams from SSD beneath that. The Intel/AMD/ARM story is the same code with a different backend: experts never need to be on a discrete card at all."
+  },
+  "effort": {
+    "reusable": [
+      "MoE block + softmax router + routed experts",
+      "GQA attention",
+      "hyper-connections",
+      "DSA-style indexer",
+      "MTP head plumbing",
+      "int2 expert kernels + LFRU disk cache"
+    ],
+    "new": [
+      "Gated DeltaNet mixer",
+      "n-gram embedding",
+      "PLE layer",
+      "qwen4_moe config parse + layer_kind interleave",
+      "tensor-name map for the qwen4 checkpoint"
+    ],
+    "risk": "The linear/full interleave means 30 of 40 layers have no KV cache at all; the existing attention-cross-comparison harness assumes a KV cache exists, so measurement tooling needs updating too.",
+    "honest_estimate": "Not a weekend. The reusable parts make it weeks rather than months, and the first checkpoint that must pass is bit-exactness against the transformers reference on a short prompt."
+  },
+  "status": "assessment only - no Qwen4 code has been written in the Rust engine yet"
+}
