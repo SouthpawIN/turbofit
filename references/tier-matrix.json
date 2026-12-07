@@ -141,5 +141,23 @@
       "decode_tps": 107.07,
       "peak_vram_mib": 14911
     }
+  },
+  "measured_context_ladder": {
+    "what": "The window each tier was PROVEN to hold, probed top-down. 64K is the floor; this is what comes after it.",
+    "measured": "2026-12-08, omarchy, one RTX 3090 for the 24 GB tier, --parallel 1, bartowski IQ3_XXS",
+    "24gb_256k": {
+      "ctx": 262144,
+      "decode_tps": 102.33,
+      "prefill_tps": 80.2,
+      "peak_vram_mib": 21972,
+      "flags": "-ngl 999 -c 262144 --parallel 1 --fit off"
+    },
+    "24gb_64k_reference": {
+      "ctx": 65536,
+      "decode_tps": 109.59,
+      "peak_vram_mib": 16753
+    },
+    "cost_of_4x_the_window": "+5,219 MiB VRAM and -6.6% decode speed for 4x the context. Context is cheap on this architecture because 30 of 40 layers hold fixed recurrent state instead of a KV cache.",
+    "verdict": "a 24 GB card must be served 262,144, not 65,536"
   }
 }

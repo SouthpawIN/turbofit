@@ -60,6 +60,9 @@ case "$VRAM_GB" in
   8)  MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 32 -c ${CTX} --parallel 1 -ctk q8_0 -ctv q8_0 --fit off "${PLE[@]}"); CAPPED="experts to RAM (mc=32)";;
   16) MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 8  -c ${CTX} --parallel 1 -ctk q8_0 -ctv q8_0 --fit off "${PLE[@]}"); CAPPED="experts to RAM (mc=8)";;
   24) MODEL="$QWEN4"; FLAGS=(-ngl 999 -c ${CTX} --parallel 1 --fit off "${PLE[@]}"); CAPPED="resident, PLE on SSD";;
+  32|48) # two cards. 1M of context needs a quantised KV to fit at all: 12.64 GiB instead of 25.28.
+      MODEL="$QWEN4"; FLAGS=(-ngl 999 -c ${CTX} --parallel 1 -ctk q8_0 -ctv q8_0 --fit off "${PLE[@]}")
+      CAPPED="multi-GPU, KV q8_0";;
   0)  # RAM-only user: no CUDA device is exposed at all, so nothing can silently land on a card.
       MODEL="$QWEN4"; FLAGS=(-ngl 0 -c ${CTX} --parallel 1 --fit off); CAPPED="RAM only, no GPU exposed";;
   lfm3) MODEL="$LFM3"; FLAGS=(-ngl 0 -c ${CTX} --parallel 1); ADAPTER=(--lora "$HERMES_LORA"); CAPPED="cpu only, Hermes LoRA";;
@@ -69,7 +72,9 @@ esac
 
 # One sandbox per GPU: pin it so a running main model on the other card is not disturbed.
 # RAM-only gets an empty mask - an unset variable would let CUDA default to device 0.
-if [ "$VRAM_GB" = "0" ]; then export CUDA_VISIBLE_DEVICES=""; else export CUDA_VISIBLE_DEVICES="${TURBOFIT_SANDBOX_GPU:-0}"; fi
+if [ "$VRAM_GB" = "0" ]; then export CUDA_VISIBLE_DEVICES=""
+elif [ "$VRAM_GB" = "48" ] || [ "$VRAM_GB" = "32" ]; then export CUDA_VISIBLE_DEVICES="${TURBOFIT_SANDBOX_GPU:-0,1}"
+else export CUDA_VISIBLE_DEVICES="${TURBOFIT_SANDBOX_GPU:-0}"; fi
 
 # Peak VRAM is a DELTA from baseline: other GPUs may already be busy and counting them would
 # report the main model's memory as this tier's peak. Peak RSS comes from the server's own VmHWM.

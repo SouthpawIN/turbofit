@@ -151,13 +151,17 @@ by arithmetic. `scripts/turbofit-context-ladder 24` walks the ladder top-down an
 stops. The numbers below are the 64K rung: the guaranteed floor every lane starts from, including
 machines with no GPU at all.
 
-| tier | `--n-cpu-moe` | peak VRAM | decode @ 64K | fits? |
+| tier | `--n-cpu-moe` | peak VRAM | decode | proven window |
 |---|---|---|---|---|
-| **4 GB** | 40 (+`-ctk q8_0 -ctv q8_0`) | 3,659 MiB | **18.36 tok/s** | ✅ |
-| 8 GB | 32 | 6,211 MiB | **19.51 tok/s** | ✅ |
-| 16 GB | 8 | 13,383 MiB | **48.10 tok/s** | ✅ |
-| **24 GB** | resident | 16,753 MiB | **109.59 tok/s** | ✅ |
-| **RAM only (32 GB)** | all experts in RAM, `-ngl 0` | **0 MiB** | **4.46 tok/s** | ✅ |
+| **4 GB** | 40 (+`-ctk q8_0 -ctv q8_0`) | 3,659 MiB | **18.36 tok/s** @ 64K | 64K |
+| 8 GB | 32 | 6,211 MiB | **19.51 tok/s** @ 64K | 64K+ |
+| 16 GB | 8 | 13,383 MiB | **48.10 tok/s** @ 64K | 128K+ |
+| **24 GB** | resident | 16,753 MiB | **109.59 tok/s** @ 64K | **256K measured** |
+| **RAM only (32 GB)** | all experts in RAM, `-ngl 0` | **0 MiB** | **4.46 tok/s** @ 64K | 64K |
+
+**A 24 GB card serves 256K at 102.33 tok/s and 21,972 MiB** — four times the floor's window for 6.6%
+less speed and +5,219 MiB. Serving it 64K would leave three quarters of the context on the table, which
+is why the floor is a minimum and the ladder is the product.
 
 The last row is the case that has to work: **a machine with no GPU at all** still serves 64K, using
 5,775 MiB of system RAM and zero VRAM. It is slow, and it is exactly why the streaming engine

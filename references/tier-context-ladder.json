@@ -9,7 +9,23 @@
   "rule": "at least 65536; climb to the highest rung the device holds",
   "tiers": {
     "24": {
-      "probes": []
+      "probes": [
+        {
+          "ctx": 1048576,
+          "verdict": "DID_NOT_HOLD",
+          "note": "probe was invalid - the recorder died on a quoting bug, not the server"
+        },
+        {
+          "ctx": 262144,
+          "verdict": "FITS",
+          "decode_tps": 102.33,
+          "prefill_tps": 80.2,
+          "peak_vram_mib": 21972
+        }
+      ],
+      "highest_proven_ctx": 262144,
+      "proven_on": "2026-12-08 measured through scripts/turbofit-sandbox at CTX=262144",
+      "note": "1M on a single 24 GB card needs 25.28 GiB of f16 KV (12.64 GiB at q8_0) on top of ~16.7 GB of weights, so it is out of reach here - but 256K is not, and served 64K was leaving 3/4 of the window on the table."
     }
   }
 }
