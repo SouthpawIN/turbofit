@@ -119,26 +119,27 @@ Two adapters ride the Qwen4 lane, both toggled per request rather than by restar
   targets `blk.N.attn_gate` while every Qwen4 GGUF carries a fused `attn_qkv_gate`. Needs either an
   offline merge (loses the toggle) or a loader that can target a column slice (keeps it).
 
-### The PLE is a passive table: keep it on SSD
+### The PLE is a passive table: keep it off the card
 
-`per_layer_token_embd` is a lookup table, not weights you want in VRAM. Pinning it to CPU with
-`-ot "per_layer_token_embd\.weight=CPU"` leaves it **mmap'd and lazy-read from the GGUF on disk** —
-llama.cpp logs `tensor per_layer_token_embd.weight (size = 10986 MiB) lazy read enabled` and a
-`CUDA0 model buffer size` of 14,649.99 MiB for everything else.
+`per_layer_token_embd` is a lookup table, not weights. Measured on one RTX 3090, 4k ctx, 120 tokens:
 
-Measured on one RTX 3090, 4k ctx, 120 tokens:
+| placement | flags | VRAM | decode |
+|---|---|---|---|
+| in VRAM (default) | `-ngl 999 --fit off` | 15,375 MiB | 105.03 tok/s |
+| lazy from SSD | `-lzm auto -ot per_layer_token_embd\.weight=CPU` | 15,589 MiB | 107.52 tok/s |
+| resident in page cache | `-lzm off -ot per_layer_token_embd\.weight=CPU` | 15,567 MiB | **112.25 tok/s** |
 
-| placement | VRAM | decode |
-|---|---|---|
-| PLE lazy on SSD (`-ot …=CPU`) | 15,589 MiB | **107.52 tok/s** |
-| PLE fully offloaded (default `-ngl 999`) | 15,375 MiB | 105.03 tok/s |
+Every configuration that keeps the 10,986 MiB table off the card beats keeping it on. The lazy path
+proves itself in the load log: `tensor per_layer_token_embd.weight (size = 10986 MiB) lazy read
+enabled`, with `CUDA0 model buffer size = 14649.99 MiB` holding everything else.
 
-Keeping the table off the card is not a compromise — it is slightly **faster**, because 10.99 GiB of
-passive table no longer competes with weights for VRAM. The first request after a cold start runs at
-21.02 tok/s while the pages fault in from disk; that is the table being read, not a fault.
+Upstream: llama.cpp `#27794` added on-demand row reads, `#27969` added `--lazy-mode`/`-lzm`
+(`on|auto|off`, auto lazy-reads marked tensors over 4 GiB), `#28355` documents that a lazy table
+lives only in page cache so unrelated I/O evicts it, and `#28136` (open) adds `on-direct`, reading
+rows at a file offset instead of faulting 4 KiB pages. This checkout accepts `on|auto|off` only.
 
-This is also why the ISTA build looked slow: its PLE is a 21.76 GB Q8_0 table force-loaded as a
-shard, so it could not be lazy-read. The table is fine on disk; a forced-load path is not.
+Pick by memory: `-lzm off` when the box has RAM for the table (best decode), `-lzm auto` when it
+does not. Either way the main model keeps the whole card.
 
 ## Lanes — one codebase, every device
 

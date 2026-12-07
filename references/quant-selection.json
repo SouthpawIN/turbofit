@@ -262,5 +262,49 @@
       "detail": "the GGUF carries blk.40.nextn.* tensors and llama.cpp logs them as unused. ISTA reports 34-55% drafted-token acceptance and 1.1-1.3x generation speed when MTP is enabled on their build.",
       "action": "no flag exists for it in the pinned llama.cpp, so this is a tracked engine upgrade worth 10-30% throughput on every tier, not a config change"
     }
+  },
+  "ple_placement_study": {
+    "question": "Should the passive per_layer_token_embd table live in VRAM, page cache, or on SSD?",
+    "answer": "Not in VRAM. Keeping it off the card is faster on decode in every configuration tested.",
+    "artifact": "bartowski/Qwen4-35B-A3B-IQ3_XXS.gguf (PLE tensor = 10,986 MiB)",
+    "host": "one RTX 3090, 4096 ctx, 120 generated tokens",
+    "runs": [
+      {
+        "ple": "in VRAM (default -ngl 999, full offload)",
+        "flags": "-ngl 999 --fit off",
+        "vram_mib": 15375,
+        "decode_tps": 105.03,
+        "prefill_tps": 64.38
+      },
+      {
+        "ple": "lazy from SSD (default auto, >4 GiB lazy-read)",
+        "flags": "-lzm auto -ot per_layer_token_embd\\.weight=CPU",
+        "vram_mib": 15589,
+        "decode_tps": 107.52,
+        "prefill_tps": 58.9,
+        "log_evidence": "tensor per_layer_token_embd.weight (size = 10986 MiB) lazy read enabled"
+      },
+      {
+        "ple": "resident in page cache (RAM, still zero VRAM)",
+        "flags": "-lzm off -ot per_layer_token_embd\\.weight=CPU",
+        "vram_mib": 15567,
+        "decode_tps": 112.25,
+        "prefill_tps": 38.1
+      }
+    ],
+    "caveat": "prefill numbers are noisy on this host: a qemu VM was consuming ~500% CPU during the runs. Decode ordering was stable across repeats; prefill ordering was not.",
+    "unavailable_here": "-lzm on-direct (direct file reads, llama.cpp PR #28136) is not merged in this checkout; 'invalid value' on -lzm. Values accepted: on | auto | off.",
+    "upstream": {
+      "llama.cpp#27794": "added on-demand row reads for the per-layer embedding table",
+      "llama.cpp#27969": "renamed the control to --lazy-mode/-lzm; default auto lazy-reads marked tensors above 4 GiB",
+      "llama.cpp#28136": "open PR: direct reads ('on-direct'), reads rows at a file offset instead of faulting 4 KiB pages; reported >2x prefill on GB10",
+      "llama.cpp#28355": "a lazy table lives only in page cache, so unrelated disk activity evicts it and the next prefill returns to SSD; forcing residency uses -lzm off"
+    },
+    "policy": [
+      "Never place the PLE in VRAM while a main model needs that VRAM.",
+      "On a box with RAM to spare, -lzm off is the best decode configuration; the table sits in page cache, still zero VRAM.",
+      "On a box without the RAM, -lzm auto (lazy from SSD) is the correct default - that is exactly the small-box case.",
+      "When #28136 lands, take on-direct for both: rows read at an offset, no 4 KiB page faults."
+    ]
   }
 }
