@@ -91,9 +91,17 @@ plan_stack() {
   fi
 
   local args=()
+  # CONTEXT IS NOT OPTIONAL. Without -c, llama.cpp serves the model's own default window (a few
+  # thousand tokens on this quant), so a lane could claim 64K and hand the user 4K. The rung comes
+  # from turbofit-context-pick, which walks the 64K/128K/256K/1M ladder against both budgets.
+  local want_ctx="${TURBOFIT_CTX:-}"
+  if [ -z "$want_ctx" ] && [ -x "$ROOT/scripts/turbofit-context-pick" ]; then
+    want_ctx="$("$ROOT/scripts/turbofit-context-pick" --env 2>/dev/null | sed 's/.*=//')"
+  fi
+  [ -z "$want_ctx" ] && want_ctx=65536
   case "$TV_ENGINE" in
-    cuda|rocm|vulkan|metal) args=(-ngl 999 --n-cpu-moe "$MC");;
-    *)                      args=(-ngl 0);;   # plain CPU: there is no card to offload *to*
+    cuda|rocm|vulkan|metal) args=(-ngl 999 --n-cpu-moe "$MC" -c "$want_ctx" --parallel 1);;
+    *)                      args=(-ngl 0 -c "$want_ctx" --parallel 1);;   # plain CPU: no card to offload *to*
   esac
 
   MAIN_EXTRA=()

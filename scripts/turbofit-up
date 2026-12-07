@@ -26,7 +26,7 @@ DRY=0
 say() { printf '%s\n' "$*"; }
 step() { printf '\n== %s\n' "$*"; }
 
-step "1/4  scanning this machine"
+step "1/5  scanning this machine"
 PLAN="$(./scripts/turbofit-stack plan 2>&1)" || { say "$PLAN"; exit 1; }
 say "$PLAN"
 
@@ -35,7 +35,15 @@ MAIN_GGUF="$(printf '%s\n' "$PLAN" | sed -n 's/^main:.*\(-m [^ ]*\.gguf\).*/\1/p
 MAIN_PORT="$(printf '%s\n' "$PLAN" | sed -n 's/.*--port \([0-9]*\).*/\1/p' | head -1)"
 MAIN_PORT="${MAIN_PORT:-8095}"
 
-step "2/4  checking what is already on disk"
+step "2/5  context rung"
+# Context is chosen, not defaulted: the highest rung of 64K/128K/256K/1M this device holds.
+CTX_LINE="$(./scripts/turbofit-context-pick --explain 2>&1)" || {
+  say "$CTX_LINE"; say "FAIL: this device cannot hold the 64K minimum"; exit 1; }
+say "$CTX_LINE"
+TURBOFIT_CTX="$(./scripts/turbofit-context-pick --env | sed 's/.*=//')"
+export TURBOFIT_CTX
+
+step "3/5  checking what is already on disk"
 if [ -n "$MAIN_GGUF" ] && [ -f "$MAIN_GGUF" ]; then
   say "weights: present  $MAIN_GGUF ($(du -h "$MAIN_GGUF" 2>/dev/null | cut -f1))"
 else
@@ -50,7 +58,7 @@ AUX_GGUF="${TURBOFIT_AUX_GGUF:-$HOME/Models/coli/maple-preview-gguf/maple-previe
 [ -f "$AUX_GGUF" ] && say "auxiliary: present  $AUX_GGUF" || \
   say "auxiliary: will fetch Maple on first 'turbofit-aux up' (~6 GB, held at ZERO VRAM)"
 
-step "3/4  engine"
+step "4/5  engine"
 if command -v llama-server >/dev/null 2>&1 || ls "$HOME"/Projects/llama.cpp*/build*/bin/llama-server >/dev/null 2>&1; then
   say "engine: llama.cpp present"
 else
@@ -63,7 +71,7 @@ if [ "$DRY" -eq 1 ]; then
   exit 0
 fi
 
-step "4/4  starting main + auxiliary"
+step "5/5  starting main + auxiliary"
 if ./scripts/turbofit-stack up 2>&1 | tail -12; then :; else
   say "FAIL: the stack did not come up; run 'scripts/turbofit-stack status' for the live picture"
   exit 1
@@ -73,5 +81,5 @@ say ""
 say "ready.  OpenAI-compatible endpoint:  http://127.0.0.1:${MAIN_PORT}/v1"
 say "        main: ${PLAN##*device: }" | head -1
 say "        aux:  http://127.0.0.1:$(./scripts/turbofit-aux status 2>/dev/null | sed -n 's/.*port=\([0-9]*\).*/\1/p' | head -1 || echo 8090)/v1"
-say "        context: 65,536 tokens minimum, on every rung"
+say "        context: ${TURBOFIT_CTX} tokens (the highest rung this machine holds; 64K is the floor, not the setting)"
 say "        stop everything:  scripts/turbofit-stack down && scripts/turbofit-aux down"

@@ -22,7 +22,8 @@ RUST_ENGINE="${TURBOFIT_SPEEDY:-$HOME/Projects/SpeedyColibri}"
 # Measured on omarchy 2026-12-08: 22-24 tok/s decode at 65,536 ctx, +0 MiB VRAM, 6.48 GB RSS.
 MAPLE_GGUF="${TURBOFIT_AUX_GGUF:-$HOME/Models/coli/maple-preview-gguf/maple-preview-TQ2_0-head-Q4_K.gguf}"
 LLAMA_SERVER="${TURBOFIT_LLAMA_SERVER:-$HOME/Projects/llama.cpp-qwen4/build-cuda/bin/llama-server}"
-CTX="${COLI_CTX:-65536}"
+CTX="${COLI_CTX:-${TURBOFIT_CTX:-$("$(dirname "${BASH_SOURCE[0]}")/turbofit-context-pick" --env 2>/dev/null | sed 's/.*=//')}}"
+[ -z "$CTX" ] && CTX=65536
 STATE="${XDG_CACHE_HOME:-$HOME/.cache}/turbofit/aux"
 mkdir -p "$STATE"
 PIDFILE="$STATE/aux.pid"
