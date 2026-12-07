@@ -122,6 +122,21 @@
         "vram_mib": 15375,
         "decode_tps": 105.03,
         "note": "the build that runs at 105 tok/s also carries per_layer_token_embd.weight: the PLE does not have to be in VRAM and does not have to be fast-memory. It only has to be loaded the same way as the rest of the weights."
+      },
+      {
+        "artifact": "bartowski/Qwen4-35B-A3B-IQ3_XXS.gguf",
+        "flags": "-ngl 999 --fit off -ot per_layer_token_embd\\.weight=CPU",
+        "ctx": 4096,
+        "ceiling_gb": 24,
+        "vram_mib": 15589,
+        "cuda0_buffer_mib": 14650,
+        "ple_tensor_mib": 10986,
+        "ple_placement": "lazy read enabled - mmap'd from the GGUF on disk, never copied into a CUDA buffer",
+        "decode_tps_cold": 21.02,
+        "decode_tps": 107.52,
+        "prefill_tps": 58.9,
+        "verdict": "best lane measured here: the passive table stays on SSD, the weights stay on the card, and it is FASTER than full offload (107.52 vs 105.03) because the 10.99 GiB table no longer evicts weights",
+        "log_evidence": "I add: tensor per_layer_token_embd.weight (size = 10986 MiB) lazy read enabled | I load_tensors: CUDA0 model buffer size = 14649.99 MiB"
       }
     ]
   },

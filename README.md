@@ -119,6 +119,27 @@ Two adapters ride the Qwen4 lane, both toggled per request rather than by restar
   targets `blk.N.attn_gate` while every Qwen4 GGUF carries a fused `attn_qkv_gate`. Needs either an
   offline merge (loses the toggle) or a loader that can target a column slice (keeps it).
 
+### The PLE is a passive table: keep it on SSD
+
+`per_layer_token_embd` is a lookup table, not weights you want in VRAM. Pinning it to CPU with
+`-ot "per_layer_token_embd\.weight=CPU"` leaves it **mmap'd and lazy-read from the GGUF on disk** —
+llama.cpp logs `tensor per_layer_token_embd.weight (size = 10986 MiB) lazy read enabled` and a
+`CUDA0 model buffer size` of 14,649.99 MiB for everything else.
+
+Measured on one RTX 3090, 4k ctx, 120 tokens:
+
+| placement | VRAM | decode |
+|---|---|---|
+| PLE lazy on SSD (`-ot …=CPU`) | 15,589 MiB | **107.52 tok/s** |
+| PLE fully offloaded (default `-ngl 999`) | 15,375 MiB | 105.03 tok/s |
+
+Keeping the table off the card is not a compromise — it is slightly **faster**, because 10.99 GiB of
+passive table no longer competes with weights for VRAM. The first request after a cold start runs at
+21.02 tok/s while the pages fault in from disk; that is the table being read, not a fault.
+
+This is also why the ISTA build looked slow: its PLE is a 21.76 GB Q8_0 table force-loaded as a
+shard, so it could not be lazy-read. The table is fine on disk; a forced-load path is not.
+
 ## Lanes — one codebase, every device
 
 TurboFit is not tuned for one workstation. A **lane** is the pairing of a hardware gate, an
