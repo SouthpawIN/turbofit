@@ -1,0 +1,77 @@
+{
+  "what": "engine auditions per hardware tier - measured, not assumed",
+  "rule": "the engine that wins a tier is the one measured winning there",
+  "results": [
+    {
+      "engine": "coli serve (rust)",
+      "tier": "cpu-only",
+      "ok": true,
+      "endpoint": "http://127.0.0.1:8090",
+      "ctx": 8192,
+      "model": "",
+      "label": "Maple 20B-A1B TQ2_0, streamed from HDD",
+      "decode_tps": 2.01,
+      "prefill_tps": 0.0,
+      "prompt_tokens": 30,
+      "completion_tokens": 128,
+      "wall_s": 63.56,
+      "denominator": "n_predict=96, temperature=0, cache_prompt=false",
+      "when": "2026-12-07 15:22"
+    },
+    {
+      "engine": "llama.cpp (cpu, -ngl 0)",
+      "tier": "cpu-only",
+      "ok": true,
+      "endpoint": "http://127.0.0.1:8089",
+      "ctx": 65536,
+      "model": "",
+      "label": "Maple 20B-A1B TQ2_0 GGUF, -ngl 0",
+      "decode_tps": 25.48,
+      "prefill_tps": 121.79,
+      "prompt_tokens": 30,
+      "completion_tokens": 96,
+      "wall_s": 3.99,
+      "denominator": "n_predict=96, temperature=0, cache_prompt=false",
+      "when": "2026-12-07 15:22"
+    }
+  ],
+  "detected": {
+    "llama.cpp (cuda)": {
+      "present": true,
+      "detail": "/home/sovthpaw/Projects/llama.cpp-qwen4/build-cuda/bin/llama-server (15,976 B)"
+    },
+    "llama.cpp (cpu)": {
+      "present": false,
+      "detail": "binary not built"
+    },
+    "colibri C (qwen38)": {
+      "present": true,
+      "detail": "/home/sovthpaw/Projects/colibri/c/qwen38 (1,292,160 B)"
+    },
+    "colibri C (deepseek_v41)": {
+      "present": true,
+      "detail": "/home/sovthpaw/Projects/colibri/c/deepseek_v41 (757,224 B)"
+    },
+    "coli serve (rust)": {
+      "present": true,
+      "detail": "/home/sovthpaw/Projects/SpeedyColibri/target/release/coli (2,811,248 B)"
+    },
+    "vLLM": {
+      "present": false,
+      "detail": "not installed"
+    },
+    "SGLang": {
+      "present": false,
+      "detail": "not installed"
+    },
+    "MLX": {
+      "present": false,
+      "detail": "not installed"
+    },
+    "TurboHaul": {
+      "present": false,
+      "detail": "not on PATH"
+    }
+  },
+  "updated": "2026-12-07"
+}

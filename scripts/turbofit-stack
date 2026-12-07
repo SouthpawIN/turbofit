@@ -105,12 +105,21 @@ plan_stack() {
   esac
 
   MAIN_EXTRA=()
+  MTP_EXTRA=()   # kept separate so a head that cannot load can be dropped without losing the lane
   # KV stays on disk between sessions. A resumed conversation restores its KV instead of paying the
   # prefill again - the one half of MiniMax's MFlashKV claim that is true for a single user (see
   # docs/kv-offload.md). Measured on this box: -ub 2048 is also 1.17x the prefill of the -ub 512 default.
   local kv_dir="${TURBOFIT_KV_DIR:-$HOME/.cache/turbofit/kv}"
   mkdir -p "$kv_dir"
-  MAIN_EXTRA+=(--slot-save-path "$kv_dir" -ub 2048 -b 2048)
+  # Batch size is a memory decision as much as a speed one. -ub 2048 is 1.17x the prefill of -ub 512,
+  # but at a top-rung context its compute buffers leave no room for the MTP draft head: measured, the
+  # draft then dies with cudaMalloc on device 1 and the lane comes up without speculative decoding.
+  # 512 at large contexts keeps the head; 2048 stays the default everywhere else.
+  if [ "$want_ctx" -gt 262144 ] 2>/dev/null; then
+    MAIN_EXTRA+=(--slot-save-path "$kv_dir" -ub 512 -b 512)
+  else
+    MAIN_EXTRA+=(--slot-save-path "$kv_dir" -ub 2048 -b 2048)
+  fi
   if [ "$MODEL_KIND" = "qwen4" ]; then
     [ "$TV_UNIFIED" = "0" ] && args+=(-ot "per_layer_token_embd\.weight=CPU")  # passive table stays on SSD
     args+=(--fit off)
@@ -123,7 +132,7 @@ plan_stack() {
       args+=(-ctk q8_0 -ctv q8_0 -ts "$ts")
     fi
     MAIN_MODEL="$QWEN4"
-    [ -f "$MTP" ] && [ "$TV_ENGINE" != "cpu" ] && MAIN_EXTRA+=(--model-draft "$MTP" --draft-max 1)
+    [ -f "$MTP" ] && [ "$TV_ENGINE" != "cpu" ] && MTP_EXTRA+=(--model-draft "$MTP" --spec-draft-n-max 1 --spec-draft-n-ubatch 64 -ctkd q8_0 -ctvd q8_0)
     [ -f "$HARNESS" ] && MAIN_EXTRA+=(--lora "$HARNESS")
   else
     MAIN_MODEL="$SMALL"
@@ -135,7 +144,7 @@ plan_stack() {
   echo "budgets:  vram_usable=${VRAM_USABLE}MiB ram_usable=${RAM_USABLE}MiB (after ${OS_RESERVE_MIB} OS + ${AUX_RESERVE_MIB} aux reserves)"
   echo "rung:     $RUNG   mc=$MC"
   echo "why:      $WHY"
-  printf 'main:     %q ' "$LLAMA"; printf '%s ' -m "$MAIN_MODEL" "${MAIN_ARGS[@]}" "${MAIN_EXTRA[@]}" --host 127.0.0.1 --port "$MAIN_PORT" --jinja; echo
+  printf 'main:     %q ' "$LLAMA"; printf '%s ' -m "$MAIN_MODEL" "${MAIN_ARGS[@]}" "${MAIN_EXTRA[@]}" ${MTP_EXTRA[@]+"${MTP_EXTRA[@]}"} --host 127.0.0.1 --port "$MAIN_PORT" --jinja; echo
   echo "aux:      scripts/turbofit-aux up   (Maple 20B-A1B, streamed SSD->RAM, zero VRAM)"
   echo "loop:     $( [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/turbofit/loop.env" ] && echo ON || echo OFF )  (scripts/turbofit-loop on|off; vLLM lane only)"
   echo "harness:  $(harness_story)"
@@ -157,15 +166,32 @@ up)
   [ "$TV_ENGINE" = "cpu" ] && export CUDA_VISIBLE_DEVICES=""
 
   echo "starting main on :$MAIN_PORT ($RUNG)"
-  nohup "$LLAMA" -m "$MAIN_MODEL" "${MAIN_ARGS[@]}" "${MAIN_EXTRA[@]}" --host 127.0.0.1 --port "$MAIN_PORT" --jinja \
-    > "$RUN_DIR/main.log" 2>&1 &
-  echo $! > "$RUN_DIR/main.pid"
+  launch_main() {
+    nohup "$LLAMA" -m "$MAIN_MODEL" "${MAIN_ARGS[@]}" "${MAIN_EXTRA[@]}" ${1:+$1} \
+      --host 127.0.0.1 --port "$MAIN_PORT" --jinja > "$RUN_DIR/main.log" 2>&1 &
+    echo $! > "$RUN_DIR/main.pid"
+  }
+  if [ "${#MTP_EXTRA[@]}" -gt 0 ]; then
+    launch_main "${MTP_EXTRA[*]}"
+  else
+    launch_main ""
+  fi
 
   echo "starting aux on :$AUX_PORT"
   "$ROOT/scripts/turbofit-aux" up 2>&1 | tail -2
 
   h=000
   for _ in $(seq 1 90); do sleep 4; h=$(health "$MAIN_PORT"); [ "$h" = "200" ] && break; done
+  if [ "$h" != "200" ] && [ "${#MTP_EXTRA[@]}" -gt 0 ] && grep -qiE "MTP context|failed to create MTP" "$RUN_DIR/main.log" 2>/dev/null; then
+    # The speculative head and a top-rung context window cannot coexist in this build: llama-server
+    # dies with "failed to create MTP context" before it ever serves. The lane outranks the 16.6% -
+    # drop the head, say so, and keep the model serving.
+    echo "MTP head cannot initialize beside this context window - retrying without it"
+    kill "$(cat "$RUN_DIR/main.pid")" 2>/dev/null; sleep 3
+    MTP_EXTRA=()
+    launch_main ""
+    for _ in $(seq 1 90); do sleep 4; h=$(health "$MAIN_PORT"); [ "$h" = "200" ] && break; done
+  fi
   [ "$h" = "200" ] || { echo "FAIL: main never became healthy on :$MAIN_PORT"; tail -8 "$RUN_DIR/main.log"; exit 1; }
   echo "main healthy on :$MAIN_PORT"
 

@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""turbofit-audition — which engine actually wins a tier, measured instead of assumed.
+
+The standing rule is that llama.cpp is one option, not the default: a tier's engine should be whichever
+of llama.cpp / colibri C / coli serve / MLX / vLLM / SGLang / TurboHaul measures fastest there. That
+only means something if the comparison is recorded, so this script detects what is installed, measures
+whatever is serving, and appends every result to references/engine-auditions.json.
+
+    scripts/turbofit-audition detect
+    scripts/turbofit-audition measure --engine llama.cpp --endpoint http://127.0.0.1:8095 --tier 48 \
+        --ctx 1048576 --label "Qwen4 IQ3_XXS, harness LoRA"
+    scripts/turbofit-audition report
+
+Absent engines are recorded as absent, not omitted. An engine that was never installed cannot have been
+auditioned, and a report that quietly leaves it out reads like we chose it.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+STORE = os.path.join(ROOT, "references", "engine-auditions.json")
+
+# engine -> how to find it on the box
+PROBES = {
+    "llama.cpp (cuda)": ("path", "~/Projects/llama.cpp-qwen4/build-cuda/bin/llama-server"),
+    "llama.cpp (cpu)": ("path", "~/Projects/llama.cpp-qwen4/build-cpu/bin/llama-server"),
+    "colibri C (qwen38)": ("path", "~/Projects/colibri/c/qwen38"),
+    "colibri C (deepseek_v41)": ("path", "~/Projects/colibri/c/deepseek_v41"),
+    "coli serve (rust)": ("path", "~/Projects/SpeedyColibri/target/release/coli"),
+    "vLLM": ("module", "vllm"),
+    "SGLang": ("module", "sglang"),
+    "MLX": ("module", "mlx_lm"),
+    "TurboHaul": ("cmd", "turbohaul"),
+}
+
+PROMPT = ("Explain in detail how a mixture of experts model routes tokens across experts, "
+          "including the router softmax and top-k selection, and why load balancing matters.")
+DENOM = "n_predict=96, temperature=0, cache_prompt=false"
+
+
+def detect() -> dict:
+    found = {}
+    for name, (kind, target) in PROBES.items():
+        ok, detail = False, "absent"
+        if kind == "path":
+            p = os.path.expanduser(target)
+            ok = os.path.exists(p)
+            detail = f"{p} ({os.path.getsize(p):,} B)" if ok else "binary not built"
+        elif kind == "cmd":
+            p = shutil.which(target)
+            ok, detail = bool(p), (p or "not on PATH")
+        else:
+            r = subprocess.run([sys.executable, "-c", f"import {target}"], capture_output=True)
+            ok = r.returncode == 0
+            detail = "importable" if ok else "not installed"
+        found[name] = {"present": ok, "detail": detail}
+    return found
+
+
+def measure(engine: str, endpoint: str, tier: str, ctx: int, label: str, model_hint: str) -> dict:
+    body = json.dumps({"prompt": PROMPT, "n_predict": 96, "temperature": 0,
+                       "cache_prompt": False}).encode()
+    url = endpoint.rstrip("/") + "/v1/completions"
+    req = urllib.request.Request(url, data=body,
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    t0 = time.time()
+    try:
+        with urllib.request.urlopen(req, timeout=1800) as fh:
+            d = json.load(fh)
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+        return {"engine": engine, "tier": tier, "ok": False, "error": str(exc)[:200],
+                "endpoint": endpoint, "when": time.strftime("%Y-%m-%d %H:%M")}
+    wall = time.time() - t0
+    usage = d.get("usage") or {}
+    timings = d.get("timings") or {}
+    n_out = timings.get("predicted_n") or usage.get("completion_tokens") or 0
+    n_in = timings.get("prompt_n") or usage.get("prompt_tokens") or 0
+    tps = timings.get("predicted_per_second") or (n_out / wall if wall and n_out else 0.0)
+    return {
+        "engine": engine, "tier": tier, "ok": True, "endpoint": endpoint,
+        "ctx": ctx, "model": model_hint, "label": label,
+        "decode_tps": round(float(tps), 2),
+        "prefill_tps": round(float(timings.get("prompt_per_second") or 0.0), 2),
+        "prompt_tokens": n_in, "completion_tokens": n_out, "wall_s": round(wall, 2),
+        "denominator": DENOM, "when": time.strftime("%Y-%m-%d %H:%M"),
+    }
+
+
+def load_store() -> dict:
+    if os.path.exists(STORE):
+        with open(STORE) as fh:
+            return json.load(fh)
+    return {"what": "engine auditions per hardware tier - measured, not assumed",
+            "rule": "the engine that wins a tier is the one measured winning there",
+            "results": [], "detected": {}}
+
+
+def save(store: dict) -> None:
+    store["updated"] = time.strftime("%Y-%m-%d")
+    with open(STORE, "w") as fh:
+        json.dump(store, fh, indent=2)
+
+
+def cmd_detect(_a) -> int:
+    store = load_store()
+    store["detected"] = detect()
+    save(store)
+    for name, info in store["detected"].items():
+        print(f"{'YES' if info['present'] else ' - ':4s} {name:26s} {info['detail']}")
+    absent = [n for n, i in store["detected"].items() if not i["present"]]
+    if absent:
+        print(f"\nnot auditioned (not installed): {', '.join(absent)}")
+    print(f"\nrecorded in {os.path.relpath(STORE, ROOT)}")
+    return 0
+
+
+def cmd_measure(a) -> int:
+    store = load_store()
+    row = measure(a.engine, a.endpoint, a.tier, a.ctx, a.label, a.model)
+    store["results"].append(row)
+    save(store)
+    if row["ok"]:
+        print(f"{a.tier}GB  {a.engine:26s} ctx {a.ctx:>9,}  {row['decode_tps']:7.2f} tok/s decode"
+              f"  {row['prefill_tps']:7.2f} prefill")
+    else:
+        print(f"{a.tier}GB  {a.engine:26s} FAILED: {row['error']}")
+    return 0 if row["ok"] else 1
+
+
+def cmd_report(_a) -> int:
+    store = load_store()
+    rows = [r for r in store.get("results", []) if r.get("ok")]
+    if not rows:
+        print("no measurements recorded yet - run 'measure' against a serving endpoint")
+        return 1
+    by_tier: dict[str, list[dict]] = {}
+    for r in rows:
+        by_tier.setdefault(str(r.get("tier")), []).append(r)
+    for tier in sorted(by_tier, key=lambda t: (len(t), t)):
+        print(f"\n=== {tier} GB ===")
+        for r in sorted(by_tier[tier], key=lambda r: -r["decode_tps"]):
+            print(f"  {r['engine']:26s} ctx {r.get('ctx', 0):>9,}  {r['decode_tps']:7.2f} tok/s "
+                  f"({r.get('label') or r.get('model') or ''})")
+        best = max(by_tier[tier], key=lambda r: r["decode_tps"])
+        print(f"  winner: {best['engine']} at {best['decode_tps']} tok/s")
+    absent = [n for n, i in (store.get("detected") or {}).items() if not i["present"]]
+    if absent:
+        print(f"\nnever auditioned because not installed: {', '.join(absent)}")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("detect").set_defaults(fn=cmd_detect)
+    m = sub.add_parser("measure")
+    m.add_argument("--engine", required=True)
+    m.add_argument("--endpoint", required=True)
+    m.add_argument("--tier", required=True)
+    m.add_argument("--ctx", type=int, default=0)
+    m.add_argument("--label", default="")
+    m.add_argument("--model", default="")
+    m.set_defaults(fn=cmd_measure)
+    sub.add_parser("report").set_defaults(fn=cmd_report)
+    a = ap.parse_args()
+    return a.fn(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
