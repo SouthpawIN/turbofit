@@ -1,26 +1,47 @@
 #!/usr/bin/env bash
 # turbofit-sandbox — run one hardware tier in a box and record what actually happened.
 #
-# A tier is a VRAM BUDGET, not a machine. This emulates the budget on whatever host you are
-# on, so the 4 GB laptop's experience is testable on a 48 GB workstation, and every rung is
-# verified instead of assumed.
+# A tier is TWO budgets, not a machine: VRAM and RAM. A laptop with 64 GB of RAM and no discrete
+# card is not a broken 4 GB GPU - it is its own rung, and it is the rung most users are on. This
+# emulates either budget on whatever host you are on, so every rung is verified instead of assumed.
 #
-#   scripts/turbofit-sandbox 4      # LFM3-1.7B + Hermes LoRA, CPU-only
-#   scripts/turbofit-sandbox 8      # Qwen4-35B-A3B IQ3_XXS, experts to RAM
-#   scripts/turbofit-sandbox 16
-#   scripts/turbofit-sandbox 24     # resident
+#   scripts/turbofit-sandbox 24          # 24 GB VRAM tier, resident
+#   scripts/turbofit-sandbox 8           # 8 GB VRAM, experts to RAM (mc=32)
+#   scripts/turbofit-sandbox ram:32      # NO GPU AT ALL, 32 GB of system RAM
+#   scripts/turbofit-sandbox ram:64      # no GPU, generous RAM
+#   scripts/turbofit-sandbox 24:64       # 24 GB VRAM and a 64 GB RAM budget
+#   scripts/turbofit-sandbox lfm3        # CPU-only + Hermes LoRA (the tiny-tier model)
 #
-# Results append to references/tier-sandbox-results.json, one record per run, with the flags
-# used and the measured VRAM so a claim can be re-derived without trusting this script.
+# TURBOFIT_SANDBOX_SMOKE=1 runs 16 tokens and records nothing - for proving plumbing while another
+# job owns the disk. A throughput number taken during a large download is not evidence.
+#
+# Results append to references/tier-sandbox-results.json, one record per run, with the flags used
+# and the measured VRAM *and* RSS so a claim can be re-derived without trusting this script.
 set -uo pipefail
-TIER="${1:?usage: turbofit-sandbox <4|8|16|24>}"
+
+SPEC="${1:?usage: turbofit-sandbox <24|8|ram:32|24:64|lfm3>}"
+SMOKE="${TURBOFIT_SANDBOX_SMOKE:-0}"
+
+# --- split the spec into the two budgets -------------------------------------------------
+VRAM_GB=""; RAM_GB=0
+case "$SPEC" in
+  ram:*) VRAM_GB=0;       RAM_GB="${SPEC#ram:}";;
+  lfm3)  VRAM_GB="lfm3";  RAM_GB=0;;
+  *:*)   VRAM_GB="${SPEC%%:*}"; RAM_GB="${SPEC##*:}";;
+  *)     VRAM_GB="$SPEC";;
+esac
+[[ "$RAM_GB" =~ ^[0-9]+$ ]] || { echo "RAM budget must be an integer GB, got: $RAM_GB"; exit 2; }
+
 LLAMA="${TURBOFIT_LLAMA_DIR:-$HOME/Projects/llama.cpp-qwen4}/build-cuda/bin/llama-server"
 QWEN4="$HOME/Models/storage/gguf/Qwen4-35B-A3B/bartowski-IQ3_XXS/Qwen4-35B-A3B-IQ3_XXS.gguf"
 LFM3="$HOME/Models/storage/gguf/LiquidAI_LFM3-1.7B-GGUF/LFM3-1.7B-Q4_K_M.gguf"
 HERMES_LORA="$HOME/Models/adapters/hermes/LFM3-1.7B-harbor-hermes-lora-F16.gguf"
 ROOT="$HOME/turbofit"
-PORT=$((8060 + TIER))
-BOX="${XDG_CACHE_HOME:-$HOME/.cache}/turbofit/sandboxes/tier${TIER}gb"
+TAG="$(echo "$SPEC" | tr ':' 'r')"
+# Port from both budgets so two tiers never collide: 8100 + vram + ram.
+V_NUM="${VRAM_GB//[^0-9]/}"; [ -z "$V_NUM" ] && V_NUM=0
+PORT=$((8100 + V_NUM + RAM_GB))
+BOX="${XDG_CACHE_HOME:-$HOME/.cache}/turbofit/sandboxes/tier${TAG}gb"
 mkdir -p "$BOX"
 LOG="$BOX/server.log"
 
@@ -29,53 +50,83 @@ LOG="$BOX/server.log"
 #   24 ->  8,578 MiB / 23.95 tok/s   32 ->  6,190 / 19.89   40 -> 3,638 / 16.21
 # The PLE stays off the card in every tier: it is a passive table and on SSD it is faster.
 PLE=(-ot "per_layer_token_embd\.weight=CPU")
-case "$TIER" in
-  4)  MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 40 -c 4096 --fit off "${PLE[@]}"); ADAPTER=(); CAPPED="experts to RAM (mc=40)";;
-  8)  MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 32 -c 4096 --fit off "${PLE[@]}"); ADAPTER=(); CAPPED="experts to RAM (mc=32)";;
-  16) MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 8  -c 4096 --fit off "${PLE[@]}"); ADAPTER=(); CAPPED="experts to RAM (mc=8)";;
-  24) MODEL="$QWEN4"; FLAGS=(-ngl 999 -c 4096 --fit off "${PLE[@]}"); ADAPTER=(); CAPPED="resident, PLE on SSD";;
-  lfm3) MODEL="$LFM3"; FLAGS=(-ngl 0 -c 4096); ADAPTER=("--lora" "$HERMES_LORA"); CAPPED="cpu only, Hermes LoRA";;
-  *)  echo "unknown tier $TIER (4|8|16|24|lfm3)"; exit 2;;
+ADAPTER=()
+case "$VRAM_GB" in
+  4)  MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 40 -c 4096 --fit off "${PLE[@]}"); CAPPED="experts to RAM (mc=40)";;
+  8)  MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 32 -c 4096 --fit off "${PLE[@]}"); CAPPED="experts to RAM (mc=32)";;
+  16) MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 8  -c 4096 --fit off "${PLE[@]}"); CAPPED="experts to RAM (mc=8)";;
+  24) MODEL="$QWEN4"; FLAGS=(-ngl 999 -c 4096 --fit off "${PLE[@]}"); CAPPED="resident, PLE on SSD";;
+  0)  # RAM-only user: no CUDA device is exposed at all, so nothing can silently land on a card.
+      MODEL="$QWEN4"; FLAGS=(-ngl 0 -c 4096 --fit off); CAPPED="RAM only, no GPU exposed";;
+  lfm3) MODEL="$LFM3"; FLAGS=(-ngl 0 -c 4096); ADAPTER=(--lora "$HERMES_LORA"); CAPPED="cpu only, Hermes LoRA";;
+  *)  echo "unknown VRAM tier '$VRAM_GB' (0|4|8|16|24|lfm3)"; exit 2;;
 esac
-# One sandbox per GPU: pin it so a running main model on the other card is not disturbed.
-export CUDA_VISIBLE_DEVICES="${TURBOFIT_SANDBOX_GPU:-0}"
 [ -f "$MODEL" ] || { echo "FAIL: missing model $MODEL"; exit 1; }
 
-# sampled in a subshell, so the peak goes through a file: a shell variable would never return
-# The tier's footprint is a DELTA from baseline: other GPUs on this host may already be busy,
-# and counting them would report the main model's memory as this tier's peak.
-vram_total() { nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | awk '{s+=$1} END{print s+0}'; }
-BASE=$(vram_total); echo 0 > "$BOX/peak"
-sample() { for _ in $(seq 1 400); do n=$(vram_total); d=$(( n - BASE )); p=$(cat "$BOX/peak"); [ "${d:-0}" -gt "${p:-0}" ] && echo "$d" > "$BOX/peak"; sleep 2; done; }
-sample & SMP=$!
+# One sandbox per GPU: pin it so a running main model on the other card is not disturbed.
+# RAM-only gets an empty mask - an unset variable would let CUDA default to device 0.
+if [ "$VRAM_GB" = "0" ]; then export CUDA_VISIBLE_DEVICES=""; else export CUDA_VISIBLE_DEVICES="${TURBOFIT_SANDBOX_GPU:-0}"; fi
+
+# Peak VRAM is a DELTA from baseline: other GPUs may already be busy and counting them would
+# report the main model's memory as this tier's peak. Peak RSS comes from the server's own VmHWM.
+vram_total() { nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | awk '{s+=$1} END{print s+0}'; }
+BASE=$(vram_total); echo 0 > "$BOX/peak_vram"; echo 0 > "$BOX/peak_rss"
+sample() {
+  local pid="$1"
+  for _ in $(seq 1 400); do
+    n=$(vram_total); d=$(( n - BASE )); p=$(cat "$BOX/peak_vram")
+    [ "${d:-0}" -gt "${p:-0}" ] && echo "$d" > "$BOX/peak_vram"
+    if [ -r "/proc/$pid/status" ]; then
+      # VmHWM is in kB; every budget in this script is MiB, so convert once here.
+      r=$(awk '/VmHWM/{print int($2/1024)}' "/proc/$pid/status" 2>/dev/null)
+      pr=$(cat "$BOX/peak_rss"); [ "${r:-0}" -gt "${pr:-0}" ] && echo "${r:-0}" > "$BOX/peak_rss"
+    fi
+    sleep 2
+  done
+}
+
 "$LLAMA" -m "$MODEL" "${FLAGS[@]}" ${ADAPTER[@]+"${ADAPTER[@]}"} --host 127.0.0.1 --port "$PORT" --jinja > "$LOG" 2>&1 &
 SRV=$!
+sample "$SRV" & SMP=$!
 trap 'kill $SMP $SRV 2>/dev/null' EXIT
 
 h=000
 for _ in $(seq 1 60); do sleep 5; h=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$PORT/health"); [ "$h" = "200" ] && break; done
-[ "$h" = "200" ] || { echo "FAIL: tier $TIER never became healthy"; tail -5 "$LOG"; exit 1; }
+[ "$h" = "200" ] || { echo "FAIL: $SPEC never became healthy"; tail -5 "$LOG"; exit 1; }
 
-peak=$(cat "$BOX/peak" 2>/dev/null || echo 0)
-python3 - "$PORT" "$TIER" "$peak" "$BOX" "$ROOT" "$CAPPED" <<'PY'
-import json,sys,time,urllib.request,os
-port,tier,peak,box,root,capped=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4],sys.argv[5],sys.argv[6]
+peak_vram=$(cat "$BOX/peak_vram" 2>/dev/null || echo 0)
+peak_rss=$(cat "$BOX/peak_rss" 2>/dev/null || echo 0)
+[ "$SMOKE" = "1" ] && echo "SMOKE: healthy on port $PORT, vram ${VRAM_GB}GB ram ${RAM_GB}GB, vram_peak=${peak_vram}MiB rss=${peak_rss}MiB" && exit 0
+
+python3 - "$PORT" "$VRAM_GB" "$RAM_GB" "$peak_vram" "$peak_rss" "$BOX" "$ROOT" "$CAPPED" <<'PY'
+import json, sys, time, urllib.request, os
+port, vram, ram, peak_vram, peak_rss, box, root, capped = sys.argv[1:9]
+vram, ram, peak_vram, peak_rss = int(vram), int(ram), int(peak_vram), int(peak_rss)
+
 def run(n=96):
-    body=json.dumps({"messages":[{"role":"user","content":"Name a use for a local model inside an agent."}],"max_tokens":n,"temperature":0,"stream":False}).encode()
-    r=urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions",body,{"Content-Type":"application/json"})
-    t0=time.time(); d=json.load(urllib.request.urlopen(r,timeout=900)); el=time.time()-t0
-    t=d.get("timings",{}); return t.get("predicted_per_second",0), t.get("prompt_per_second",0), el
-runs=[run() for _ in range(2)]
-dec=max(r[0] for r in runs); pre=max(r[1] for r in runs)
-rec={"tier_gb":tier,"flags_capped":capped,"decode_tps":round(dec,2),"prefill_tps":round(pre,2),
-     "peak_vram_mib_sample":peak,"fits_tier":peak <= tier*1024 + 1024,
-     "runs":[{"decode_tps":round(a,2),"prefill_tps":round(b,2),"seconds":round(c,1)} for a,b,c in runs]}
-p=os.path.join(root,"references","tier-sandbox-results.json")
-d=json.load(open(p)) if os.path.exists(p) else {"what":"one record per hardware tier actually run by scripts/turbofit-sandbox","tiers":[]}
-d["tiers"]=[t for t in d["tiers"] if t["tier_gb"]!=tier]+[rec]
-d["tiers"].sort(key=lambda t:t["tier_gb"])
-json.dump(d,open(p,"w"),indent=2)
-print(f"tier {tier} GB: {dec:.2f} tok/s decode, {pre:.1f} prefill, peak {peak} MiB "
-      f"-> {'FITS' if rec['fits_tier'] else 'OVER BUDGET'}")
+    body = json.dumps({"messages": [{"role": "user", "content": "Name a use for a local model inside an agent."}],
+                       "max_tokens": n, "temperature": 0, "stream": False}).encode()
+    r = urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions", body,
+                               {"Content-Type": "application/json"})
+    t0 = time.time(); d = json.load(urllib.request.urlopen(r, timeout=900)); el = time.time() - t0
+    t = d.get("timings", {})
+    return t.get("predicted_per_second", 0), t.get("prompt_per_second", 0), el
+
+runs = [run() for _ in range(2)]
+dec = max(r[0] for r in runs); pre = max(r[1] for r in runs)
+fits_vram = peak_vram <= vram * 1024 + 1024 if vram else peak_vram == 0
+fits_ram = (peak_rss <= ram * 1024 + 2048) if ram else True
+rec = {"spec": f"vram:{vram}/ram:{ram}", "tier_gb": vram, "ram_gb": ram, "flags_capped": capped,
+       "decode_tps": round(dec, 2), "prefill_tps": round(pre, 2),
+       "peak_vram_mib_sample": peak_vram, "peak_rss_mib": peak_rss,
+       "fits_tier": bool(fits_vram and fits_ram),
+       "runs": [{"decode_tps": round(a, 2), "prefill_tps": round(b, 2), "seconds": round(c, 1)} for a, b, c in runs]}
+p = os.path.join(root, "references", "tier-sandbox-results.json")
+d = json.load(open(p)) if os.path.exists(p) else {"what": "one record per hardware tier actually run by scripts/turbofit-sandbox", "tiers": []}
+d["tiers"] = [t for t in d["tiers"] if t.get("spec") != rec["spec"]] + [rec]
+d["tiers"].sort(key=lambda t: (t.get("tier_gb", 0), t.get("ram_gb", 0)))
+json.dump(d, open(p, "w"), indent=2)
+print(f"{rec['spec']}: {dec:.2f} tok/s decode, {pre:.1f} prefill, "
+      f"vram {peak_vram} MiB, rss {peak_rss} MiB -> {'FITS' if rec['fits_tier'] else 'OVER BUDGET'}")
 PY
 kill $SMP $SRV 2>/dev/null; echo "sandbox: $BOX"

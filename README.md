@@ -425,6 +425,25 @@ Two Basalt flags are worth knowing beyond the speed: `--mmap-experts` cuts resid
 
 *All figures above are vendor-reported or verified-external on the hardware named. They are not measurements on your machine; `/turbofit status` reports what your own host actually does.*
 
+## Two budgets, not one: VRAM *and* RAM
+
+TurboFit used to select by VRAM alone, which quietly wrote off the largest group of users: **machines with plenty of RAM and no discrete card at all.** A 64 GB-RAM laptop is not a broken 4 GB GPU — it is its own rung, and on this stack it is a good one. Qwen4-35B-A3B keeps its expert bank in system RAM and streams it from SSD, so the card stops being the gate.
+
+So a tier is a pair, `vram:ram`, and every rung is testable on one workstation:
+
+```bash
+scripts/turbofit-sandbox 24        # 24 GB VRAM, resident
+scripts/turbofit-sandbox 8         # 8 GB VRAM, experts to RAM
+scripts/turbofit-sandbox ram:32    # NO GPU, 32 GB system RAM
+scripts/turbofit-sandbox 24:64     # both budgets declared
+```
+
+The RAM-only path sets `CUDA_VISIBLE_DEVICES` to the **empty string**, never leaves it unset: unset lets CUDA default to device 0, and the "no GPU" test then silently measures a GPU. Verified — a `ram:16` smoke run records `vram_peak 0 MiB`.
+
+One honesty note that belongs in the table itself: llama.cpp mmaps the GGUF, so a smoke run's RSS counts only touched pages (4.5 GiB of a 17.8 GB file). **Those RAM figures are a floor, not a peak.** Real peaks need a generation run on a quiet disk; `references/aux-io-profile.json` explains why a number taken during a large download is not evidence.
+
+The rung table, with what has actually been measured on each, is `references/tier-matrix.json`.
+
 ## Models and hardware tiers
 
 **87 catalog models, 302 configuration rows, four contexts (64K / 128K / 262K / 1M).** Every entry pins a Hugging Face revision and a sha256, and `tools/check-artifact-existence` fails the build if a pinned artifact stops resolving upstream.
