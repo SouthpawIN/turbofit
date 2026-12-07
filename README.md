@@ -439,6 +439,13 @@ loop sidecar, the `coli` Rust engine binary, the per-tier recipe, and `HASHES.sh
 | `TurboFit-Qwen3.8-Flash-Next` | `coli` + recipe | no — none exists upstream |
 | `TurboFit-DeepSeek-V4.1-Flash-1017` | `coli` + recipe | no — none exists upstream |
 
+**Live now:**
+[`sovthpaw/TurboFit-Qwen4-35B-A3B`](https://huggingface.co/sovthpaw/TurboFit-Qwen4-35B-A3B) ·
+[`TurboFit-Qwen3.8-Flash-Next`](https://huggingface.co/sovthpaw/TurboFit-Qwen3.8-Flash-Next) ·
+[`TurboFit-DeepSeek-V4.1-Flash-1017`](https://huggingface.co/sovthpaw/TurboFit-DeepSeek-V4.1-Flash-1017).
+Every artifact in them was re-downloaded and re-hashed after upload, and the Qwen4 GGUF was pulled
+back **without authentication** to prove the bytes a stranger gets are the bytes that were benchmarked.
+
 `harness-hub` publishes adapters for Inkling-2-Mini, LFM2.5/LFM3, Qwen3.8-27B and Qwen4-35B-A3B —
 six Qwen4 variants across 56 repositories. Flash-Next and DeepSeek-V4.1-Flash have none, and their
 cards say so instead of shipping a placeholder; `scripts/harness-adapter/train-harness-lora.py` is

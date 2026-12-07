@@ -1,0 +1,42 @@
+{
+  "published": "2026-12-08",
+  "namespace": "sovthpaw",
+  "visibility": "public",
+  "repos": {
+    "Qwen4-35B-A3B": {
+      "url": "https://huggingface.co/sovthpaw/TurboFit-Qwen4-35B-A3B",
+      "files": 8,
+      "artifacts": {
+        "adapters/harness-lora.gguf": "2f804ff4a3ea8c9b44b4b715fca970cd1a6e29a93431a6b0a3400f253ee54350",
+        "adapters/loop-adapter.safetensors": "4ea16df1a5733d08c03d3d92845636d8f5f300ddf807a3cbe6c62cb3238a3647",
+        "engine/coli": "a37e0dd933e7206fd5d5b9f298b3adb570063ea2107b055fca42d179773c33ef"
+      },
+      "harness_adapter": "yes - measured -55.4% output tokens on a 4-turn tool loop"
+    },
+    "Qwen3.8-Flash-Next": {
+      "url": "https://huggingface.co/sovthpaw/TurboFit-Qwen3.8-Flash-Next",
+      "files": 5,
+      "harness_adapter": "no - none exists upstream (56 harness-hub repos checked)"
+    },
+    "DeepSeek-V4.1-Flash-1017": {
+      "url": "https://huggingface.co/sovthpaw/TurboFit-DeepSeek-V4.1-Flash-1017",
+      "files": 5,
+      "harness_adapter": "no - none exists upstream"
+    }
+  },
+  "verification": {
+    "method": "after upload, every artifact was re-downloaded from the Hub and re-hashed against the local build; then an UNAUTHENTICATED fetch re-checked public visibility and pulled the GGUF as a stranger would",
+    "result": "all hashes matched; private=False on all three; unauthenticated download of harness-lora.gguf returned 13,768,320 bytes sha256 2f804ff4...",
+    "why_it_matters": "upload success is not publication - a bundle whose hash differs from the one we benchmarked is a corrupt release, and its card tells people to trust those hashes"
+  },
+  "licenses": {
+    "Qwen4-35B-A3B": "apache-2.0",
+    "Qwen3.8-Flash-Next": "apache-2.0",
+    "DeepSeek-V4.1-Flash-1017": "mit"
+  },
+  "what_a_bundle_is_not": "not new weights and not a model modified by the Rust engine. coli is a runtime: it ships as a binary plus a manifest beside the weights. Base weights stay with their authors and are never re-hosted.",
+  "scripts": [
+    "scripts/publish/publish-bundles.py",
+    "scripts/publish/upload-bundles.py"
+  ]
+}
