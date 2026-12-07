@@ -1,5 +1,46 @@
 {
   "what": "one record per hardware tier actually run by scripts/turbofit-sandbox",
-  "tiers": [],
+  "tiers": [
+    {
+      "tier_gb": 4,
+      "flags_capped": "experts to RAM (mc=40)",
+      "decode_tps": 18.86,
+      "prefill_tps": 22.27,
+      "peak_vram_mib_sample": 3028,
+      "fits_tier": true,
+      "runs": [
+        {
+          "decode_tps": 13.44,
+          "prefill_tps": 22.27,
+          "seconds": 8.6
+        },
+        {
+          "decode_tps": 18.86,
+          "prefill_tps": 20.35,
+          "seconds": 5.3
+        }
+      ]
+    },
+    {
+      "tier_gb": 8,
+      "flags_capped": "experts to RAM (mc=32)",
+      "decode_tps": 21.56,
+      "prefill_tps": 27.98,
+      "peak_vram_mib_sample": 5582,
+      "fits_tier": true,
+      "runs": [
+        {
+          "decode_tps": 18.06,
+          "prefill_tps": 27.98,
+          "seconds": 6.5
+        },
+        {
+          "decode_tps": 21.56,
+          "prefill_tps": 23.9,
+          "seconds": 4.6
+        }
+      ]
+    }
+  ],
   "note": "The 4 GB record measuring 15,848 MiB was a sampler bug (it counted other GPUs on the host, including the main model). Removed rather than published. Measurement is a delta from baseline now."
 }

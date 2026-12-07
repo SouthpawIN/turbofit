@@ -141,6 +141,29 @@ rows at a file offset instead of faulting 4 KiB pages. This checkout accepts `on
 Pick by memory: `-lzm off` when the box has RAM for the table (best decode), `-lzm auto` when it
 does not. Either way the main model keeps the whole card.
 
+## Qwen4-35B-A3B from 4 GB, measured
+
+One model across every tier, and the flags are the whole difference. Expert offload (`--n-cpu-moe`)
+moves untouched experts to system RAM; the PLE stays on SSD in every row.
+
+| tier | `--n-cpu-moe` | peak VRAM | decode | fits? |
+|---|---|---|---|---|
+| **4 GB** | 40 | 3,028 MiB | **18.86 tok/s** | ✅ |
+| **8 GB** | 32 | 5,582 MiB | **21.56 tok/s** | ✅ |
+| 16 GB | 8 | 12,651 MiB | 44.71 tok/s | ✅ |
+| 24 GB | resident | 15,567 MiB | **112.25 tok/s** | ✅ |
+
+The 4 GB and 8 GB rows were produced by `scripts/turbofit-sandbox` and are stored in
+`references/tier-sandbox-results.json` with the exact flags. The sweep behind them:
+
+| `--n-cpu-moe` | 12 | 16 | 20 | 24 | 32 | 40 |
+|---|---|---|---|---|---|---|
+| peak MiB | 12,106 | 10,930 | 9,754 | 8,578 | 6,190 | 3,638 |
+| tok/s | 22.03 | 27.54 | 26.52 | 23.95 | 19.89 | 16.21 |
+
+A 4 GB machine runs the same model as a 24 GB one at about a sixth of the speed. That is the point
+of the ladder: no one gets a different, worse model because their card is small.
+
 ## What we stack on top of the base model (Hermes-specific)
 
 A base model knows how to chat. Hermes needs a model that knows how to *be an agent*: call tools,

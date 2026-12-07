@@ -24,13 +24,21 @@ BOX="${XDG_CACHE_HOME:-$HOME/.cache}/turbofit/sandboxes/tier${TIER}gb"
 mkdir -p "$BOX"
 LOG="$BOX/server.log"
 
+# Expert-offload values come from a measured sweep, not from guesswork:
+#   12 -> 12,106 MiB / 22.03 tok/s   16 -> 10,930 / 27.54   20 -> 9,754 / 26.52
+#   24 ->  8,578 MiB / 23.95 tok/s   32 ->  6,190 / 19.89   40 -> 3,638 / 16.21
+# The PLE stays off the card in every tier: it is a passive table and on SSD it is faster.
+PLE=(-ot "per_layer_token_embd\.weight=CPU")
 case "$TIER" in
-  4)  MODEL="$LFM3";   FLAGS=(-ngl 0 -c 4096); ADAPTER=("--lora" "$HERMES_LORA"); CAPPED="cpu only";;
-  8)  MODEL="$QWEN4";  FLAGS=(-ngl 999 --n-cpu-moe 16 -c 4096 --fit off); ADAPTER=(); CAPPED="experts to RAM";;
-  16) MODEL="$QWEN4";  FLAGS=(-ngl 999 --n-cpu-moe 8  -c 4096 --fit off); ADAPTER=(); CAPPED="experts to RAM";;
-  24) MODEL="$QWEN4";  FLAGS=(-ngl 999 -c 4096 --fit off -ot "per_layer_token_embd\.weight=CPU"); ADAPTER=(); CAPPED="resident, PLE on SSD";;
-  *)  echo "unknown tier $TIER (4|8|16|24)"; exit 2;;
+  4)  MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 40 -c 4096 --fit off "${PLE[@]}"); ADAPTER=(); CAPPED="experts to RAM (mc=40)";;
+  8)  MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 32 -c 4096 --fit off "${PLE[@]}"); ADAPTER=(); CAPPED="experts to RAM (mc=32)";;
+  16) MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 8  -c 4096 --fit off "${PLE[@]}"); ADAPTER=(); CAPPED="experts to RAM (mc=8)";;
+  24) MODEL="$QWEN4"; FLAGS=(-ngl 999 -c 4096 --fit off "${PLE[@]}"); ADAPTER=(); CAPPED="resident, PLE on SSD";;
+  lfm3) MODEL="$LFM3"; FLAGS=(-ngl 0 -c 4096); ADAPTER=("--lora" "$HERMES_LORA"); CAPPED="cpu only, Hermes LoRA";;
+  *)  echo "unknown tier $TIER (4|8|16|24|lfm3)"; exit 2;;
 esac
+# One sandbox per GPU: pin it so a running main model on the other card is not disturbed.
+export CUDA_VISIBLE_DEVICES="${TURBOFIT_SANDBOX_GPU:-0}"
 [ -f "$MODEL" ] || { echo "FAIL: missing model $MODEL"; exit 1; }
 
 # sampled in a subshell, so the peak goes through a file: a shell variable would never return

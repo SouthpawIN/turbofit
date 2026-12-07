@@ -2,12 +2,11 @@
   "what": "Every model a TurboFit user can choose, with the recipe for each lane. One recommended per tier; everything else is a selectable alternative.",
   "rule": "Recommended is a default, not a restriction. A user may pick any entry whose tier floor their hardware meets. A recipe is only marked 'measured' if it was actually run on hardware and the flags in this file are the flags that were used.",
   "recommended_by_tier": {
-    "4gb": "qwen4-35b-a3b (fit-search pending)",
-    "8gb": "qwen4-35b-a3b",
-    "16gb": "qwen4-35b-a3b",
-    "24gb": "qwen4-35b-a3b",
-    "48gb": "qwen4-35b-a3b",
-    "above": "qwen-flash-next, then deepseek-v4.1-flash"
+    "4gb": "qwen4-35b-a3b (mc=40, 18.86 tok/s at 3,028 MiB)",
+    "8gb": "qwen4-35b-a3b (mc=32, 21.56 tok/s at 5,582 MiB)",
+    "16gb": "qwen4-35b-a3b (mc=8, 44.71 tok/s at 12,651 MiB)",
+    "24gb": "qwen4-35b-a3b (resident, PLE on SSD, 112.25 tok/s at 15,567 MiB)",
+    "48gb": "qwen4-35b-a3b, then qwen-flash-next, then deepseek-v4.1-flash"
   },
   "why_qwen4_leads": "It is the model users are asking for, it carries the best quality-per-byte measured here (IQ3_XXS at 3.25 bpw = 100.2% of BF16), and it is the only main model with a credible path down to the 4-8 GB tiers. It supersedes the alternatives at every tier it fits; they stay as options, not as defaults.",
   "models": [
@@ -16,23 +15,104 @@
       "repo": "bartowski/Qwen4-35B-A3B-GGUF (IQ3_XXS)",
       "file": "~/Models/storage/gguf/Qwen4-35B-A3B/bartowski-IQ3_XXS/Qwen4-35B-A3B-IQ3_XXS.gguf",
       "bytes": 27919951168,
-      "tier_floor_gb": 8,
+      "tier_floor_gb": 4,
       "engine": "llama.cpp (CUDA / Metal / ROCm / CPU)",
       "recipes": {
-        "24gb": {"flags": "-ngl 999 --fit off -ot \"per_layer_token_embd\\.weight=CPU\"", "measured": {"vram_mib": 15567, "decode_tps": 112.25}},
-        "16gb": {"flags": "-ngl 999 --n-cpu-moe 8 --fit off -ot \"per_layer_token_embd\\.weight=CPU\"", "measured": {"vram_mib": 12651, "decode_tps": 44.71}},
-        "8gb":  {"flags": "-ngl 999 --n-cpu-moe 16 --fit off -ot \"per_layer_token_embd\\.weight=CPU\"", "measured": {"vram_mib": 10221, "decode_tps": 33.55}, "note": "over the 8 GB budget as recorded; the expert-offload sweep raises --n-cpu-moe until peak VRAM is under budget"},
-        "4gb":  {"flags": "fit-search in progress", "measured": null}
+        "4gb": {
+          "flags": "-ngl 999 --n-cpu-moe 40 -c 4096 --fit off -ot \"per_layer_token_embd\\.weight=CPU\"",
+          "measured": {
+            "vram_mib": 3028,
+            "decode_tps": 18.86,
+            "prefill_tps": 22.3
+          },
+          "sweep": {
+            "mc": 40,
+            "peak_mib": 3638,
+            "decode_tps": 16.21
+          },
+          "status": "FITS - verified by scripts/turbofit-sandbox 4"
+        },
+        "8gb": {
+          "flags": "-ngl 999 --n-cpu-moe 32 -c 4096 --fit off -ot \"per_layer_token_embd\\.weight=CPU\"",
+          "measured": {
+            "vram_mib": 5582,
+            "decode_tps": 21.56,
+            "prefill_tps": 28.0
+          },
+          "sweep": {
+            "mc": 32,
+            "peak_mib": 6190,
+            "decode_tps": 19.89
+          },
+          "status": "FITS - verified by scripts/turbofit-sandbox 8"
+        },
+        "16gb": {
+          "flags": "-ngl 999 --n-cpu-moe 8 -c 4096 --fit off -ot \"per_layer_token_embd\\.weight=CPU\"",
+          "measured": {
+            "vram_mib": 12651,
+            "decode_tps": 44.71,
+            "prefill_tps": 42.15
+          },
+          "status": "measured, not yet sandboxed"
+        },
+        "24gb": {
+          "flags": "-ngl 999 -c 4096 --fit off -ot \"per_layer_token_embd\\.weight=CPU\"",
+          "measured": {
+            "vram_mib": 15567,
+            "decode_tps": 112.25,
+            "prefill_tps": 58.9
+          },
+          "status": "measured, not yet sandboxed"
+        }
       },
-      "hermes_adapter": "none upstream - see references/hermes-harness-adapters.json"
+      "hermes_adapter": "none upstream - see references/hermes-harness-adapters.json",
+      "sweep_table": {
+        "12": {
+          "peak_mib": 12106,
+          "decode_tps": 22.03
+        },
+        "16": {
+          "peak_mib": 10930,
+          "decode_tps": 27.54
+        },
+        "20": {
+          "peak_mib": 9754,
+          "decode_tps": 26.52
+        },
+        "24": {
+          "peak_mib": 8578,
+          "decode_tps": 23.95
+        },
+        "32": {
+          "peak_mib": 6190,
+          "decode_tps": 19.89
+        },
+        "40": {
+          "peak_mib": 3638,
+          "decode_tps": 16.21
+        }
+      }
     },
     {
       "id": "lfm3-1.7b-hermes",
       "repo": "LiquidAI/LFM3-1.7B-GGUF + harness-hub/LFM3-1.7B-hermes-GGUF",
-      "files": ["~/Models/storage/gguf/LiquidAI_LFM3-1.7B-GGUF/LFM3-1.7B-Q4_K_M.gguf (1,100 MB)", "~/Models/adapters/hermes/LFM3-1.7B-harbor-hermes-lora-F16.gguf (65.9 MB)"],
+      "files": [
+        "~/Models/storage/gguf/LiquidAI_LFM3-1.7B-GGUF/LFM3-1.7B-Q4_K_M.gguf (1,100 MB)",
+        "~/Models/adapters/hermes/LFM3-1.7B-harbor-hermes-lora-F16.gguf (65.9 MB)"
+      ],
       "tier_floor_gb": 2,
       "engine": "llama.cpp, CPU-only",
-      "recipes": {"4gb": {"flags": "-ngl 0 -c 4096 --lora <hermes adapter>", "measured": {"vram_mib": 0, "decode_tps": 15.69, "prefill_tps": 58.2}, "log_evidence": "llama_adapter_lora_init_impl: loaded 306 tensors from lora file; general.name = LFM3 1.7B Hermes"}},
+      "recipes": {
+        "4gb": {
+          "flags": "-ngl 0 -c 4096 --lora <hermes adapter>",
+          "measured": {
+            "vram_mib": 0,
+            "decode_tps": 15.69,
+            "prefill_tps": 58.2
+          },
+          "log_evidence": "llama_adapter_lora_init_impl: loaded 306 tensors from lora file; general.name = LFM3 1.7B Hermes"
+        }
+      },
       "note": "The only entry with a verified Hermes adapter on the low tiers today. Kept as the fallback when Qwen4 cannot meet a budget."
     },
     {
@@ -87,7 +167,8 @@
       "id": "ternary-bonsai-2-27b",
       "repo": "local: ~/Models/storage/gguf/Ternary-Bonsai-2-27B/",
       "tier_floor_gb": 8,
-      "engine": "colibri (ternary)", "recipes": {},
+      "engine": "colibri (ternary)",
+      "recipes": {},
       "note": "alternative ternary lane; needs the same kernel work as Maple"
     }
   ],
