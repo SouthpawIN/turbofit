@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Generate the Qwen4-35B-A3B day-zero onboarding spec from pinned Hub metadata.
+
+Every byte count and sha256 below is read from the Hub's LFS metadata at generation
+time, never typed by hand: a hand-copied checksum is a fabricated check.
+
+Replaces the seven active Qwen 3.8 27B GGUF identities (the model Qwen4 supersedes).
+Qwen4 ships no MTP draft, so no variant claims mtp in runtime_features and every
+recipe leaves draft null. Variants are chosen to span the lane ladder:
+  IQ2_XS  21.97 GiB -> resident lane on a 24 GB card
+  IQ3_XXS 26.00 GiB -> stream or split lane
+  ...    Q8_0   55.87 GiB -> unified / large-memory
+"""
+from __future__ import annotations
+
+import json
+import urllib.request
+from pathlib import Path
+
+REPO = "bartowski/Qwen4-35B-A3B-GGUF"
+UPSTREAM = "Qwen/Qwen4-35B-A3B"
+OUT = Path(__file__).resolve().parents[1] / "references/model-onboarding/qwen4-35b-a3b.json"
+
+REPLACE = [
+    "qwen3-8-27b-q4-mtp",
+    "qwen3-8-27b-q4",
+    "qwen3-8-27b-q4-dflash2",
+    "qwen3-8-27b-q8-mtp",
+    "qwen3-8-27b-q8",
+    "qwen3-8-27b-bf16-mtp",
+    "qwen3-8-27b-bf16",
+]
+
+# (model id, display name, file path in repo, quantisation label)
+VARIANTS = [
+    ("qwen4-35b-a3b-iq2xs",  "Qwen 4 35B-A3B IQ2_XS",  "Qwen4-35B-A3B-IQ2_XS.gguf",  "IQ2_XS"),
+    ("qwen4-35b-a3b-iq3xxs", "Qwen 4 35B-A3B IQ3_XXS", "Qwen4-35B-A3B-IQ3_XXS.gguf", "IQ3_XXS"),
+    ("qwen4-35b-a3b-q3km",   "Qwen 4 35B-A3B Q3_K_M",  "Qwen4-35B-A3B-Q3_K_M.gguf",  "Q3_K_M"),
+    ("qwen4-35b-a3b-q4km",   "Qwen 4 35B-A3B Q4_K_M",  "Qwen4-35B-A3B-Q4_K_M.gguf",  "Q4_K_M"),
+    ("qwen4-35b-a3b-q5km",   "Qwen 4 35B-A3B Q5_K_M",  "Qwen4-35B-A3B-Q5_K_M.gguf",  "Q5_K_M"),
+    ("qwen4-35b-a3b-q6k",    "Qwen 4 35B-A3B Q6_K",    "Qwen4-35B-A3B-Q6_K.gguf",    "Q6_K"),
+    ("qwen4-35b-a3b-q8",     "Qwen 4 35B-A3B Q8_0",    "Qwen4-35B-A3B-Q8_0/",        "Q8_0"),
+]
+
+EXTRA = [
+    "Qwen4-35B-A3B-Q8_0/Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf",
+    "mmproj-Qwen4-35B-A3B-bf16.gguf",
+    "mmproj-Qwen4-35B-A3B-f16.gguf",
+]
+
+FAMILY = "Qwen 4 35B A3B"
+
+
+def api(url: str):
+    return json.load(urllib.request.urlopen(url, timeout=30))
+
+
+def main() -> int:
+    revision = api(f"https://huggingface.co/api/models/{REPO}")["sha"]
+    upstream_revision = api(f"https://huggingface.co/api/models/{UPSTREAM}")["sha"]
+    tree = api(f"https://huggingface.co/api/models/{REPO}/tree/main?recursive=true")
+    files = {
+        item["path"]: (item.get("size", 0), (item.get("lfs") or {}).get("oid"))
+        for item in tree
+        if item.get("type") == "file"
+    }
+
+    missing = [p for p in [v[2] for v in VARIANTS if not v[2].endswith("/")] + EXTRA if p not in files]
+    if missing:
+        raise SystemExit(f"files missing from the Hub tree: {missing}")
+    for path, (_, oid) in files.items():
+        if path in [v[2] for v in VARIANTS] + EXTRA and not oid:
+            raise SystemExit(f"{path} has no LFS oid; refusing to write an unverifiable artifact")
+
+    models, recipes, artifacts = [], {}, []
+    for model_id, name, path, quant in VARIANTS:
+        shards = [p for p in files if p.startswith(path)] if path.endswith("/") else [path]
+        if path.endswith("/"):
+            shards.sort()
+        models.append({
+            "id": model_id,
+            "name": name,
+            "family": FAMILY,
+            "source": f"https://huggingface.co/{REPO}",
+            "artifact": shards[0],
+            "quantization": quant,
+            "vision": True,
+            "moe": True,
+            "runtime_features": ["vision-projector"],
+            "roles": ["main"],
+            "revision": revision,
+            "upstream_source": f"https://huggingface.co/{UPSTREAM}",
+            "upstream_revision": upstream_revision,
+        })
+        recipes[model_id] = {
+            "family": FAMILY,
+            "alias": model_id,
+            "model": f"${{TURBOFIT_MODEL_ROOT}}/Qwen4-35B-A3B/{shards[0]}",
+            "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+            "draft": None,
+        }
+        for shard in shards:
+            size, oid = files[shard]
+            artifacts.append({
+                "destination": f"Qwen4-35B-A3B/{shard.split('Qwen4-35B-A3B/', 1)[-1]}",
+                "families": [model_id],
+                "repo_id": REPO,
+                "revision": revision,
+                "path": shard,
+                "sha256": oid,
+                "size_bytes": size,
+            })
+
+    for path in EXTRA:
+        size, oid = files[path]
+        artifacts.append({
+            "destination": f"Qwen4-35B-A3B/{path.split('Qwen4-35B-A3B/', 1)[-1]}",
+            "families": [m[0] for m in VARIANTS],
+            "repo_id": REPO,
+            "revision": revision,
+            "path": path,
+            "sha256": oid,
+            "size_bytes": size,
+        })
+
+    spec = {
+        "schema": "turbofit.model-onboarding/v1",
+        "family": FAMILY,
+        "replace_model_ids": REPLACE,
+        "models": models,
+        "recipes": recipes,
+        "artifacts": artifacts,
+    }
+    OUT.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
+    total = sum(a["size_bytes"] for a in artifacts)
+    print(f"wrote {OUT}")
+    print(f"models={len(models)} recipes={len(recipes)} artifacts={len(artifacts)} "
+          f"revision={revision[:12]} upstream={upstream_revision[:12]}")
+    print(f"total download for the full family: {total / 2**30:.1f} GiB")
+    for m in models:
+        first = next(a for a in artifacts if a['families'] == [m['id']])
+        print(f"  {m['id']:24s} {m['quantization']:8s} {first['size_bytes'] / 2**30:6.2f} GiB  {first['destination']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

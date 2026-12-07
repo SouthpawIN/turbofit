@@ -2,202 +2,6 @@
   "schema": "turbofit.configuration-matrix/v1",
   "rows": [
     {
-      "id": "qwen3-8-27b-q4-mtp--maple-preview-tq2--64k",
-      "main": "qwen3-8-27b-q4-mtp",
-      "auxiliary": "maple-preview-tq2",
-      "context": 65536,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q4-mtp--maple-preview-tq2--128k",
-      "main": "qwen3-8-27b-q4-mtp",
-      "auxiliary": "maple-preview-tq2",
-      "context": 131072,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q4-mtp--maple-preview-tq2--262k",
-      "main": "qwen3-8-27b-q4-mtp",
-      "auxiliary": "maple-preview-tq2",
-      "context": 262144,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q4-mtp--maple-preview-tq2--1m",
-      "main": "qwen3-8-27b-q4-mtp",
-      "auxiliary": "maple-preview-tq2",
-      "context": 1048576,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q4--maple-preview-tq2--64k",
-      "main": "qwen3-8-27b-q4",
-      "auxiliary": "maple-preview-tq2",
-      "context": 65536,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q4--maple-preview-tq2--128k",
-      "main": "qwen3-8-27b-q4",
-      "auxiliary": "maple-preview-tq2",
-      "context": 131072,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q4--maple-preview-tq2--262k",
-      "main": "qwen3-8-27b-q4",
-      "auxiliary": "maple-preview-tq2",
-      "context": 262144,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q4--maple-preview-tq2--1m",
-      "main": "qwen3-8-27b-q4",
-      "auxiliary": "maple-preview-tq2",
-      "context": 1048576,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q4-dflash2--maple-preview-tq2--64k",
-      "main": "qwen3-8-27b-q4-dflash2",
-      "auxiliary": "maple-preview-tq2",
-      "context": 65536,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q4-dflash2--maple-preview-tq2--128k",
-      "main": "qwen3-8-27b-q4-dflash2",
-      "auxiliary": "maple-preview-tq2",
-      "context": 131072,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q4-dflash2--maple-preview-tq2--262k",
-      "main": "qwen3-8-27b-q4-dflash2",
-      "auxiliary": "maple-preview-tq2",
-      "context": 262144,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q4-dflash2--maple-preview-tq2--1m",
-      "main": "qwen3-8-27b-q4-dflash2",
-      "auxiliary": "maple-preview-tq2",
-      "context": 1048576,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q8-mtp--maple-preview-tq2--64k",
-      "main": "qwen3-8-27b-q8-mtp",
-      "auxiliary": "maple-preview-tq2",
-      "context": 65536,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q8-mtp--maple-preview-tq2--128k",
-      "main": "qwen3-8-27b-q8-mtp",
-      "auxiliary": "maple-preview-tq2",
-      "context": 131072,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q8-mtp--maple-preview-tq2--262k",
-      "main": "qwen3-8-27b-q8-mtp",
-      "auxiliary": "maple-preview-tq2",
-      "context": 262144,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q8-mtp--maple-preview-tq2--1m",
-      "main": "qwen3-8-27b-q8-mtp",
-      "auxiliary": "maple-preview-tq2",
-      "context": 1048576,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q8--maple-preview-tq2--64k",
-      "main": "qwen3-8-27b-q8",
-      "auxiliary": "maple-preview-tq2",
-      "context": 65536,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q8--maple-preview-tq2--128k",
-      "main": "qwen3-8-27b-q8",
-      "auxiliary": "maple-preview-tq2",
-      "context": 131072,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q8--maple-preview-tq2--262k",
-      "main": "qwen3-8-27b-q8",
-      "auxiliary": "maple-preview-tq2",
-      "context": 262144,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-q8--maple-preview-tq2--1m",
-      "main": "qwen3-8-27b-q8",
-      "auxiliary": "maple-preview-tq2",
-      "context": 1048576,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-bf16-mtp--maple-preview-tq2--64k",
-      "main": "qwen3-8-27b-bf16-mtp",
-      "auxiliary": "maple-preview-tq2",
-      "context": 65536,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-bf16-mtp--maple-preview-tq2--128k",
-      "main": "qwen3-8-27b-bf16-mtp",
-      "auxiliary": "maple-preview-tq2",
-      "context": 131072,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-bf16-mtp--maple-preview-tq2--262k",
-      "main": "qwen3-8-27b-bf16-mtp",
-      "auxiliary": "maple-preview-tq2",
-      "context": 262144,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-bf16-mtp--maple-preview-tq2--1m",
-      "main": "qwen3-8-27b-bf16-mtp",
-      "auxiliary": "maple-preview-tq2",
-      "context": 1048576,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-bf16--maple-preview-tq2--64k",
-      "main": "qwen3-8-27b-bf16",
-      "auxiliary": "maple-preview-tq2",
-      "context": 65536,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-bf16--maple-preview-tq2--128k",
-      "main": "qwen3-8-27b-bf16",
-      "auxiliary": "maple-preview-tq2",
-      "context": 131072,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-bf16--maple-preview-tq2--262k",
-      "main": "qwen3-8-27b-bf16",
-      "auxiliary": "maple-preview-tq2",
-      "context": 262144,
-      "status": "candidate"
-    },
-    {
-      "id": "qwen3-8-27b-bf16--maple-preview-tq2--1m",
-      "main": "qwen3-8-27b-bf16",
-      "auxiliary": "maple-preview-tq2",
-      "context": 1048576,
-      "status": "candidate"
-    },
-    {
       "id": "ternary-bonsai-27b--maple-preview-tq2--64k",
       "main": "ternary-bonsai-27b",
       "auxiliary": "maple-preview-tq2",
@@ -2111,6 +1915,202 @@
     {
       "id": "inkling-2-mini-sq20--maple-preview-tq2--1m",
       "main": "inkling-2-mini-sq20",
+      "auxiliary": "maple-preview-tq2",
+      "context": 1048576,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-iq2xs--maple-preview-tq2--64k",
+      "main": "qwen4-35b-a3b-iq2xs",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-iq2xs--maple-preview-tq2--128k",
+      "main": "qwen4-35b-a3b-iq2xs",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-iq2xs--maple-preview-tq2--262k",
+      "main": "qwen4-35b-a3b-iq2xs",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-iq2xs--maple-preview-tq2--1m",
+      "main": "qwen4-35b-a3b-iq2xs",
+      "auxiliary": "maple-preview-tq2",
+      "context": 1048576,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-iq3xxs--maple-preview-tq2--64k",
+      "main": "qwen4-35b-a3b-iq3xxs",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-iq3xxs--maple-preview-tq2--128k",
+      "main": "qwen4-35b-a3b-iq3xxs",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-iq3xxs--maple-preview-tq2--262k",
+      "main": "qwen4-35b-a3b-iq3xxs",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-iq3xxs--maple-preview-tq2--1m",
+      "main": "qwen4-35b-a3b-iq3xxs",
+      "auxiliary": "maple-preview-tq2",
+      "context": 1048576,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q3km--maple-preview-tq2--64k",
+      "main": "qwen4-35b-a3b-q3km",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q3km--maple-preview-tq2--128k",
+      "main": "qwen4-35b-a3b-q3km",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q3km--maple-preview-tq2--262k",
+      "main": "qwen4-35b-a3b-q3km",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q3km--maple-preview-tq2--1m",
+      "main": "qwen4-35b-a3b-q3km",
+      "auxiliary": "maple-preview-tq2",
+      "context": 1048576,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q4km--maple-preview-tq2--64k",
+      "main": "qwen4-35b-a3b-q4km",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q4km--maple-preview-tq2--128k",
+      "main": "qwen4-35b-a3b-q4km",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q4km--maple-preview-tq2--262k",
+      "main": "qwen4-35b-a3b-q4km",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q4km--maple-preview-tq2--1m",
+      "main": "qwen4-35b-a3b-q4km",
+      "auxiliary": "maple-preview-tq2",
+      "context": 1048576,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q5km--maple-preview-tq2--64k",
+      "main": "qwen4-35b-a3b-q5km",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q5km--maple-preview-tq2--128k",
+      "main": "qwen4-35b-a3b-q5km",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q5km--maple-preview-tq2--262k",
+      "main": "qwen4-35b-a3b-q5km",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q5km--maple-preview-tq2--1m",
+      "main": "qwen4-35b-a3b-q5km",
+      "auxiliary": "maple-preview-tq2",
+      "context": 1048576,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q6k--maple-preview-tq2--64k",
+      "main": "qwen4-35b-a3b-q6k",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q6k--maple-preview-tq2--128k",
+      "main": "qwen4-35b-a3b-q6k",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q6k--maple-preview-tq2--262k",
+      "main": "qwen4-35b-a3b-q6k",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q6k--maple-preview-tq2--1m",
+      "main": "qwen4-35b-a3b-q6k",
+      "auxiliary": "maple-preview-tq2",
+      "context": 1048576,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q8--maple-preview-tq2--64k",
+      "main": "qwen4-35b-a3b-q8",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q8--maple-preview-tq2--128k",
+      "main": "qwen4-35b-a3b-q8",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q8--maple-preview-tq2--262k",
+      "main": "qwen4-35b-a3b-q8",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-q8--maple-preview-tq2--1m",
+      "main": "qwen4-35b-a3b-q8",
       "auxiliary": "maple-preview-tq2",
       "context": 1048576,
       "status": "candidate"

@@ -2,100 +2,6 @@
   "schema_version": 1,
   "atomic_binary": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-cuda/bin/llama-server",
   "variants": {
-    "qwen3-8-27b-q4-mtp": {
-      "family": "Qwen 3.8 27B",
-      "alias": "qwen3-8-27b-q4-mtp",
-      "model": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/Qwen3.8-27B-Q4_K_M.gguf",
-      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/mmproj-Qwen3.8-27B-Q8_0.gguf",
-      "draft": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/mtp-Qwen3.8-27B-Q4_0.gguf",
-      "methods": {
-        "65536": "mtp",
-        "131072": "mtp",
-        "262144": "mtp",
-        "1048576": "mtp"
-      }
-    },
-    "qwen3-8-27b-q4": {
-      "family": "Qwen 3.8 27B",
-      "alias": "qwen3-8-27b-q4",
-      "model": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/Qwen3.8-27B-Q4_K_M.gguf",
-      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/mmproj-Qwen3.8-27B-Q8_0.gguf",
-      "draft": "",
-      "methods": {
-        "65536": "baseline",
-        "131072": "baseline",
-        "262144": "baseline",
-        "1048576": "baseline"
-      }
-    },
-    "qwen3-8-27b-q4-dflash2": {
-      "family": "Qwen 3.8 27B",
-      "alias": "qwen3-8-27b-q4-dflash2",
-      "binary": "~/.local/share/turbofit/runtimes/dflash2-llama.cpp-1deefcca395743049c3820ab8f9b15043f3e9446/build-cuda/bin/llama-server",
-      "model": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/Qwen3.8-27B-Q4_K_M.gguf",
-      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/mmproj-Qwen3.8-27B-Q8_0.gguf",
-      "draft": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/Qwen3.8-27B-DFlash2-Q4_K_M.gguf",
-      "dflash_target_family": "Qwen 3.8 27B",
-      "draft_n_max": 7,
-      "methods": {
-        "65536": "dflash2",
-        "131072": "dflash2",
-        "262144": "dflash2",
-        "1048576": "dflash2"
-      }
-    },
-    "qwen3-8-27b-q8-mtp": {
-      "family": "Qwen 3.8 27B",
-      "alias": "qwen3-8-27b-q8-mtp",
-      "model": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/Qwen3.8-27B-Q8_0.gguf",
-      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/mmproj-Qwen3.8-27B-Q8_0.gguf",
-      "draft": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/mtp-Qwen3.8-27B-Q8_0.gguf",
-      "methods": {
-        "65536": "mtp",
-        "131072": "mtp",
-        "262144": "mtp",
-        "1048576": "mtp"
-      }
-    },
-    "qwen3-8-27b-q8": {
-      "family": "Qwen 3.8 27B",
-      "alias": "qwen3-8-27b-q8",
-      "model": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/Qwen3.8-27B-Q8_0.gguf",
-      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/mmproj-Qwen3.8-27B-Q8_0.gguf",
-      "draft": "",
-      "methods": {
-        "65536": "baseline",
-        "131072": "baseline",
-        "262144": "baseline",
-        "1048576": "baseline"
-      }
-    },
-    "qwen3-8-27b-bf16-mtp": {
-      "family": "Qwen 3.8 27B",
-      "alias": "qwen3-8-27b-bf16-mtp",
-      "model": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/Qwen3.8-27B-BF16.gguf",
-      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/mmproj-Qwen3.8-27B-BF16.gguf",
-      "draft": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/mtp-Qwen3.8-27B-BF16.gguf",
-      "methods": {
-        "65536": "mtp",
-        "131072": "mtp",
-        "262144": "mtp",
-        "1048576": "mtp"
-      }
-    },
-    "qwen3-8-27b-bf16": {
-      "family": "Qwen 3.8 27B",
-      "alias": "qwen3-8-27b-bf16",
-      "model": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/Qwen3.8-27B-BF16.gguf",
-      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/mmproj-Qwen3.8-27B-BF16.gguf",
-      "draft": "",
-      "methods": {
-        "65536": "baseline",
-        "131072": "baseline",
-        "262144": "baseline",
-        "1048576": "baseline"
-      }
-    },
     "carwin-nano": {
       "family": "Carwin Nano",
       "alias": "carwin-nano",
@@ -1093,6 +999,55 @@
         "262144": "baseline",
         "1048576": "baseline"
       }
+    },
+    "qwen4-35b-a3b-iq2xs": {
+      "family": "Qwen 4 35B A3B",
+      "alias": "qwen4-35b-a3b-iq2xs",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-IQ2_XS.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "draft": null
+    },
+    "qwen4-35b-a3b-iq3xxs": {
+      "family": "Qwen 4 35B A3B",
+      "alias": "qwen4-35b-a3b-iq3xxs",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-IQ3_XXS.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "draft": null
+    },
+    "qwen4-35b-a3b-q3km": {
+      "family": "Qwen 4 35B A3B",
+      "alias": "qwen4-35b-a3b-q3km",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-Q3_K_M.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "draft": null
+    },
+    "qwen4-35b-a3b-q4km": {
+      "family": "Qwen 4 35B A3B",
+      "alias": "qwen4-35b-a3b-q4km",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-Q4_K_M.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "draft": null
+    },
+    "qwen4-35b-a3b-q5km": {
+      "family": "Qwen 4 35B A3B",
+      "alias": "qwen4-35b-a3b-q5km",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-Q5_K_M.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "draft": null
+    },
+    "qwen4-35b-a3b-q6k": {
+      "family": "Qwen 4 35B A3B",
+      "alias": "qwen4-35b-a3b-q6k",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-Q6_K.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "draft": null
+    },
+    "qwen4-35b-a3b-q8": {
+      "family": "Qwen 4 35B A3B",
+      "alias": "qwen4-35b-a3b-q8",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "draft": null
     }
   },
   "models": {
@@ -1994,6 +1949,27 @@
       "strata_pack": "${TURBOFIT_MODEL_ROOT}/inkling-2-mini/Inkling-2-Mini-SQ-10.strata",
       "strata_spec": 4,
       "strata_kv": "int8"
+    },
+    "Qwen 4 35B A3B": {
+      "alias": "qwen4-35b-a3b",
+      "kind": "process",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-IQ3_XXS.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "port": 11615,
+      "large": false,
+      "native_context": 1048576,
+      "max_context": 1048576,
+      "methods": {
+        "4096": "baseline",
+        "8192": "baseline",
+        "16384": "baseline",
+        "32768": "baseline",
+        "65536": "baseline",
+        "131072": "baseline",
+        "262144": "baseline",
+        "524288": "baseline",
+        "1048576": "baseline"
+      }
     }
   },
   "native_binaries": {

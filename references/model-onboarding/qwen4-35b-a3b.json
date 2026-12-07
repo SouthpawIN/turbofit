@@ -1,0 +1,340 @@
+{
+  "schema": "turbofit.model-onboarding/v1",
+  "family": "Qwen 4 35B A3B",
+  "replace_model_ids": [
+    "qwen3-8-27b-q4-mtp",
+    "qwen3-8-27b-q4",
+    "qwen3-8-27b-q4-dflash2",
+    "qwen3-8-27b-q8-mtp",
+    "qwen3-8-27b-q8",
+    "qwen3-8-27b-bf16-mtp",
+    "qwen3-8-27b-bf16"
+  ],
+  "models": [
+    {
+      "id": "qwen4-35b-a3b-iq2xs",
+      "name": "Qwen 4 35B-A3B IQ2_XS",
+      "family": "Qwen 4 35B A3B",
+      "source": "https://huggingface.co/bartowski/Qwen4-35B-A3B-GGUF",
+      "artifact": "Qwen4-35B-A3B-IQ2_XS.gguf",
+      "quantization": "IQ2_XS",
+      "vision": true,
+      "moe": true,
+      "runtime_features": [
+        "vision-projector"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "upstream_source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "upstream_revision": "e45bb9529f2e6c3f4c2c91984926a3e1619f296d"
+    },
+    {
+      "id": "qwen4-35b-a3b-iq3xxs",
+      "name": "Qwen 4 35B-A3B IQ3_XXS",
+      "family": "Qwen 4 35B A3B",
+      "source": "https://huggingface.co/bartowski/Qwen4-35B-A3B-GGUF",
+      "artifact": "Qwen4-35B-A3B-IQ3_XXS.gguf",
+      "quantization": "IQ3_XXS",
+      "vision": true,
+      "moe": true,
+      "runtime_features": [
+        "vision-projector"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "upstream_source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "upstream_revision": "e45bb9529f2e6c3f4c2c91984926a3e1619f296d"
+    },
+    {
+      "id": "qwen4-35b-a3b-q3km",
+      "name": "Qwen 4 35B-A3B Q3_K_M",
+      "family": "Qwen 4 35B A3B",
+      "source": "https://huggingface.co/bartowski/Qwen4-35B-A3B-GGUF",
+      "artifact": "Qwen4-35B-A3B-Q3_K_M.gguf",
+      "quantization": "Q3_K_M",
+      "vision": true,
+      "moe": true,
+      "runtime_features": [
+        "vision-projector"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "upstream_source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "upstream_revision": "e45bb9529f2e6c3f4c2c91984926a3e1619f296d"
+    },
+    {
+      "id": "qwen4-35b-a3b-q4km",
+      "name": "Qwen 4 35B-A3B Q4_K_M",
+      "family": "Qwen 4 35B A3B",
+      "source": "https://huggingface.co/bartowski/Qwen4-35B-A3B-GGUF",
+      "artifact": "Qwen4-35B-A3B-Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "vision": true,
+      "moe": true,
+      "runtime_features": [
+        "vision-projector"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "upstream_source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "upstream_revision": "e45bb9529f2e6c3f4c2c91984926a3e1619f296d"
+    },
+    {
+      "id": "qwen4-35b-a3b-q5km",
+      "name": "Qwen 4 35B-A3B Q5_K_M",
+      "family": "Qwen 4 35B A3B",
+      "source": "https://huggingface.co/bartowski/Qwen4-35B-A3B-GGUF",
+      "artifact": "Qwen4-35B-A3B-Q5_K_M.gguf",
+      "quantization": "Q5_K_M",
+      "vision": true,
+      "moe": true,
+      "runtime_features": [
+        "vision-projector"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "upstream_source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "upstream_revision": "e45bb9529f2e6c3f4c2c91984926a3e1619f296d"
+    },
+    {
+      "id": "qwen4-35b-a3b-q6k",
+      "name": "Qwen 4 35B-A3B Q6_K",
+      "family": "Qwen 4 35B A3B",
+      "source": "https://huggingface.co/bartowski/Qwen4-35B-A3B-GGUF",
+      "artifact": "Qwen4-35B-A3B-Q6_K.gguf",
+      "quantization": "Q6_K",
+      "vision": true,
+      "moe": true,
+      "runtime_features": [
+        "vision-projector"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "upstream_source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "upstream_revision": "e45bb9529f2e6c3f4c2c91984926a3e1619f296d"
+    },
+    {
+      "id": "qwen4-35b-a3b-q8",
+      "name": "Qwen 4 35B-A3B Q8_0",
+      "family": "Qwen 4 35B A3B",
+      "source": "https://huggingface.co/bartowski/Qwen4-35B-A3B-GGUF",
+      "artifact": "Qwen4-35B-A3B-Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+      "quantization": "Q8_0",
+      "vision": true,
+      "moe": true,
+      "runtime_features": [
+        "vision-projector"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "upstream_source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "upstream_revision": "e45bb9529f2e6c3f4c2c91984926a3e1619f296d"
+    }
+  ],
+  "recipes": {
+    "qwen4-35b-a3b-iq2xs": {
+      "family": "Qwen 4 35B A3B",
+      "alias": "qwen4-35b-a3b-iq2xs",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-IQ2_XS.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "draft": null
+    },
+    "qwen4-35b-a3b-iq3xxs": {
+      "family": "Qwen 4 35B A3B",
+      "alias": "qwen4-35b-a3b-iq3xxs",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-IQ3_XXS.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "draft": null
+    },
+    "qwen4-35b-a3b-q3km": {
+      "family": "Qwen 4 35B A3B",
+      "alias": "qwen4-35b-a3b-q3km",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-Q3_K_M.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "draft": null
+    },
+    "qwen4-35b-a3b-q4km": {
+      "family": "Qwen 4 35B A3B",
+      "alias": "qwen4-35b-a3b-q4km",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-Q4_K_M.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "draft": null
+    },
+    "qwen4-35b-a3b-q5km": {
+      "family": "Qwen 4 35B A3B",
+      "alias": "qwen4-35b-a3b-q5km",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-Q5_K_M.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "draft": null
+    },
+    "qwen4-35b-a3b-q6k": {
+      "family": "Qwen 4 35B A3B",
+      "alias": "qwen4-35b-a3b-q6k",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-Q6_K.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "draft": null
+    },
+    "qwen4-35b-a3b-q8": {
+      "family": "Qwen 4 35B A3B",
+      "alias": "qwen4-35b-a3b-q8",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "draft": null
+    }
+  },
+  "artifacts": [
+    {
+      "destination": "Qwen4-35B-A3B/Qwen4-35B-A3B-IQ2_XS.gguf",
+      "families": [
+        "qwen4-35b-a3b-iq2xs"
+      ],
+      "repo_id": "bartowski/Qwen4-35B-A3B-GGUF",
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "path": "Qwen4-35B-A3B-IQ2_XS.gguf",
+      "sha256": "557255ac4a25fdf2f5339a1257c7a5382f9b0f94ecd363c66c6f1b7ac2148bf2",
+      "size_bytes": 23586042144
+    },
+    {
+      "destination": "Qwen4-35B-A3B/Qwen4-35B-A3B-IQ3_XXS.gguf",
+      "families": [
+        "qwen4-35b-a3b-iq3xxs"
+      ],
+      "repo_id": "bartowski/Qwen4-35B-A3B-GGUF",
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "path": "Qwen4-35B-A3B-IQ3_XXS.gguf",
+      "sha256": "acae4d8c665486f639bea9dcc43f57a889d8a9c4f1a8b8f0b82cdfb7be005739",
+      "size_bytes": 27919995168
+    },
+    {
+      "destination": "Qwen4-35B-A3B/Qwen4-35B-A3B-Q3_K_M.gguf",
+      "families": [
+        "qwen4-35b-a3b-q3km"
+      ],
+      "repo_id": "bartowski/Qwen4-35B-A3B-GGUF",
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "path": "Qwen4-35B-A3B-Q3_K_M.gguf",
+      "sha256": "e36621e05ecf7f35b40ed0b774fed9a0875f7862956842c3b3cb22fe2899b713",
+      "size_bytes": 29715747104
+    },
+    {
+      "destination": "Qwen4-35B-A3B/Qwen4-35B-A3B-Q4_K_M.gguf",
+      "families": [
+        "qwen4-35b-a3b-q4km"
+      ],
+      "repo_id": "bartowski/Qwen4-35B-A3B-GGUF",
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "path": "Qwen4-35B-A3B-Q4_K_M.gguf",
+      "sha256": "e460b427a02773d2efb8f7c267460763333991ef46fb7e6db632894f7a2da3e7",
+      "size_bytes": 37308182816
+    },
+    {
+      "destination": "Qwen4-35B-A3B/Qwen4-35B-A3B-Q5_K_M.gguf",
+      "families": [
+        "qwen4-35b-a3b-q5km"
+      ],
+      "repo_id": "bartowski/Qwen4-35B-A3B-GGUF",
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "path": "Qwen4-35B-A3B-Q5_K_M.gguf",
+      "sha256": "834915d5447a8c8a589f3df50e69156ca2fdbc45e2a1f9651e2e1739471c5a8f",
+      "size_bytes": 43149517088
+    },
+    {
+      "destination": "Qwen4-35B-A3B/Qwen4-35B-A3B-Q6_K.gguf",
+      "families": [
+        "qwen4-35b-a3b-q6k"
+      ],
+      "repo_id": "bartowski/Qwen4-35B-A3B-GGUF",
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "path": "Qwen4-35B-A3B-Q6_K.gguf",
+      "sha256": "2b424fdbea8fdc8ca74bd3ebf5b2558c987c33fb083607d331eb07c795fc784d",
+      "size_bytes": 53339214112
+    },
+    {
+      "destination": "Qwen4-35B-A3B/Qwen4-35B-A3B-Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+      "families": [
+        "qwen4-35b-a3b-q8"
+      ],
+      "repo_id": "bartowski/Qwen4-35B-A3B-GGUF",
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "path": "Qwen4-35B-A3B-Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
+      "sha256": "3ef07f28625c477b64641e52de2409049267e4f19091bb7625da1ccce8d453ef",
+      "size_bytes": 39776206560
+    },
+    {
+      "destination": "Qwen4-35B-A3B/Qwen4-35B-A3B-Q8_0/Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf",
+      "families": [
+        "qwen4-35b-a3b-q8"
+      ],
+      "repo_id": "bartowski/Qwen4-35B-A3B-GGUF",
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "path": "Qwen4-35B-A3B-Q8_0/Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf",
+      "sha256": "a8710982f123c77295fa939c7c393fa348b99280fcd811766de0c13367bd387b",
+      "size_bytes": 20220957440
+    },
+    {
+      "destination": "Qwen4-35B-A3B/Qwen4-35B-A3B-Q8_0/Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf",
+      "families": [
+        "qwen4-35b-a3b-iq2xs",
+        "qwen4-35b-a3b-iq3xxs",
+        "qwen4-35b-a3b-q3km",
+        "qwen4-35b-a3b-q4km",
+        "qwen4-35b-a3b-q5km",
+        "qwen4-35b-a3b-q6k",
+        "qwen4-35b-a3b-q8"
+      ],
+      "repo_id": "bartowski/Qwen4-35B-A3B-GGUF",
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "path": "Qwen4-35B-A3B-Q8_0/Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf",
+      "sha256": "a8710982f123c77295fa939c7c393fa348b99280fcd811766de0c13367bd387b",
+      "size_bytes": 20220957440
+    },
+    {
+      "destination": "Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "families": [
+        "qwen4-35b-a3b-iq2xs",
+        "qwen4-35b-a3b-iq3xxs",
+        "qwen4-35b-a3b-q3km",
+        "qwen4-35b-a3b-q4km",
+        "qwen4-35b-a3b-q5km",
+        "qwen4-35b-a3b-q6k",
+        "qwen4-35b-a3b-q8"
+      ],
+      "repo_id": "bartowski/Qwen4-35B-A3B-GGUF",
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "path": "mmproj-Qwen4-35B-A3B-bf16.gguf",
+      "sha256": "fa3362663e3f003bf4b5af85b263beab3f9ca2deb1375b4237445cba3e159b2e",
+      "size_bytes": 902822112
+    },
+    {
+      "destination": "Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-f16.gguf",
+      "families": [
+        "qwen4-35b-a3b-iq2xs",
+        "qwen4-35b-a3b-iq3xxs",
+        "qwen4-35b-a3b-q3km",
+        "qwen4-35b-a3b-q4km",
+        "qwen4-35b-a3b-q5km",
+        "qwen4-35b-a3b-q6k",
+        "qwen4-35b-a3b-q8"
+      ],
+      "repo_id": "bartowski/Qwen4-35B-A3B-GGUF",
+      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
+      "path": "mmproj-Qwen4-35B-A3B-f16.gguf",
+      "sha256": "96366d806953a079b225b2357bda77c5bed90712d0147e2815f6747667c7bbad",
+      "size_bytes": 899283168
+    }
+  ]
+}
