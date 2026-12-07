@@ -429,7 +429,13 @@ Two Basalt flags are worth knowing beyond the speed: `--mmap-experts` cuts resid
 
 TurboFit used to select by VRAM alone, which quietly wrote off the largest group of users: **machines with plenty of RAM and no discrete card at all.** A 64 GB-RAM laptop is not a broken 4 GB GPU — it is its own rung, and on this stack it is a good one. Qwen4-35B-A3B keeps its expert bank in system RAM and streams it from SSD, so the card stops being the gate.
 
-So a tier is a pair, `vram:ram`, and every rung is testable on one workstation:
+**A GPU user still has RAM.** The two budgets are spent together, not chosen between: VRAM holds what fits, RAM holds the rest of the expert bank, and the SSD holds what RAM cannot. The rung is picked by fitting both ledgers at once, with reserves for the OS and for the aux (Maple lives in RAM by design, ~5.87 GiB measured — planning without that reserve is how a box gets planned into memory the aux is about to take).
+
+**Nothing here requires NVIDIA.** Detection walks Apple unified memory → NVIDIA (`nvidia-smi`) → AMD (`rocm-smi`, `amd-smi`) → Vulkan (any vendor, Intel Arc included) → plain CPU. A missing tool produces a stated unknown, never a crash, and `TV_FORCE_VENDOR` / `TV_FORCE_VRAM_MIB` / `TV_FORCE_RAM_MIB` let you test a lane you do not own. Simulated and verified against eight profiles including a 32 GB RAM-only box, a 32 GB Mac and an 8 GB AMD card.
+
+A box that cannot hold the expert bank **pinned** does not get an error: it gets the **stream** rung, where the mmap'd experts are read from SSD on demand. That is a different and slower performance class, so it is its own rung and says so instead of borrowing the pinned numbers.
+
+So a tier is a pair of budgets used together, and every rung is testable on one workstation:
 
 ```bash
 scripts/turbofit-sandbox 24        # 24 GB VRAM, resident
@@ -437,6 +443,8 @@ scripts/turbofit-sandbox 8         # 8 GB VRAM, experts to RAM
 scripts/turbofit-sandbox ram:32    # NO GPU, 32 GB system RAM
 scripts/turbofit-sandbox 24:64     # both budgets declared
 ```
+
+`scripts/turbofit-stack plan` prints the whole decision for the machine it is on — device, both usable budgets, the rung, and the exact command — without changing anything.
 
 The RAM-only path sets `CUDA_VISIBLE_DEVICES` to the **empty string**, never leaves it unset: unset lets CUDA default to device 0, and the "no GPU" test then silently measures a GPU. Verified — a `ram:16` smoke run records `vram_peak 0 MiB`.
 

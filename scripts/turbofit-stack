@@ -1,0 +1,170 @@
+#!/usr/bin/env bash
+# turbofit-stack — bring up THE standard TurboFit stack, identically on every device.
+#
+# The stack is fixed by policy, so no user has to assemble it:
+#     main   Qwen4-35B-A3B      the best model that fits THIS device
+#     aux    Maple 20B-A1B      streaming SSD -> system RAM, ZERO VRAM, on every tier
+#     loop   optional adapter   on/off per user, vLLM lane only (see scripts/turbofit-loop)
+#     harness the Hermes adapter, attached as a second -md so no base reload is needed
+#
+# A device is not "VRAM OR RAM". A GPU user still has RAM, and the stack spends both: VRAM holds
+# what fits, RAM holds the rest of the expert bank, SSD holds what RAM cannot. RAM-only machines
+# are a first-class rung, not a failure. Nothing here requires NVIDIA: detection covers CUDA,
+# ROCm, Vulkan, Metal and plain CPU (scripts/lib/turbofit-probe.sh).
+#
+#   scripts/turbofit-stack plan     # detect, choose the rung, print the exact command (changes nothing)
+#   scripts/turbofit-stack up       # start main + aux, then verify health and report both budgets
+#   scripts/turbofit-stack status   # what is actually running
+#   scripts/turbofit-stack down     # stop what this script started
+set -uo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=lib/turbofit-probe.sh
+. "$HERE/lib/turbofit-probe.sh"
+
+ROOT="$(cd "$HERE/.." && pwd)"
+LLAMA="${TURBOFIT_LLAMA_DIR:-$HOME/Projects/llama.cpp-qwen4}/build-cuda/bin/llama-server"
+QWEN4="$HOME/Models/storage/gguf/Qwen4-35B-A3B/bartowski-IQ3_XXS/Qwen4-35B-A3B-IQ3_XXS.gguf"
+SMALL="$HOME/Models/storage/gguf/LiquidAI_LFM3-1.7B-GGUF/LFM3-1.7B-Q4_K_M.gguf"
+SMALL_LORA="$HOME/Models/adapters/hermes/LFM3-1.7B-harbor-hermes-lora-F16.gguf"
+MTP="${TURBOFIT_MTP:-$HOME/Models/storage/gguf/Qwen4-spec/mtp-Qwen4-35B-A3B-Q8_0.gguf}"
+# Only an adapter trained on Qwen/Qwen4-35B-A3B may attach. The one on disk was trained on
+# MouseWurX/Qwen4-35B-A3B-Uncensored (an abliterated sibling): it loads without a warning and
+# quietly serves the wrong distribution, so provenance is checked, not assumed.
+HARNESS="${TURBOFIT_HARNESS:-$HOME/Models/adapters/Qwen4-35B-A3B/harness-qwen4/harness-lora-qwen4-f16.gguf}"
+REJECTED_ADAPTER_DIR="$HOME/Models/adapters/Qwen4-35B-A3B/harness-opencode"
+MAIN_PORT="${TURBOFIT_MAIN_PORT:-8095}"
+AUX_PORT="${TURBOFIT_AUX_PORT:-8090}"
+RUN_DIR="${XDG_RUNTIME_DIR:-/tmp}/turbofit-stack"
+mkdir -p "$RUN_DIR"
+
+OS_RESERVE_MIB=2048     # leave the desktop something to live on
+AUX_RESERVE_MIB=6400    # Maple's measured RSS was ~5.87 GiB and it lives in RAM by design
+GPU_HEADROOM_MIB=1024   # a card pinned at 100% is a card that OOMs mid-token
+
+harness_story() {
+  if [ -f "$HARNESS" ]; then echo "attached as a second -md"
+  elif [ -f "$REJECTED_ADAPTER_DIR/adapter_config.json" ]; then
+    local base
+    base=$(python3 -c "import json;print(json.load(open('$REJECTED_ADAPTER_DIR/adapter_config.json')).get('base_model_name_or_path','?'))" 2>/dev/null)
+    echo "PRESENT BUT REFUSED: base=$base (wrong lineage) - retrain with scripts/harness-adapter/train-harness-lora.py"
+  else echo "absent - train it: scripts/harness-adapter/train-harness-lora.py"; fi
+}
+
+health() { curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$1/health" 2>/dev/null; }
+
+plan_stack() {
+  tv_probe
+
+  # Usable budgets, BOTH of them. On unified memory the VRAM budget is a slice of RAM, so the two
+  # are combined once rather than added twice.
+  RAM_USABLE=$(( TV_RAM_AVAIL_MIB - OS_RESERVE_MIB - AUX_RESERVE_MIB )); [ "$RAM_USABLE" -lt 0 ] && RAM_USABLE=0
+  VRAM_USABLE=0
+  if [ "$TV_UNIFIED" = "1" ]; then VRAM_USABLE=$(( RAM_USABLE * 55 / 100 ))
+  elif [ "$TV_VRAM_MIB" -gt 0 ]; then VRAM_USABLE=$(( TV_VRAM_MIB - GPU_HEADROOM_MIB )); fi
+
+  MODEL_KIND=qwen4; RUNG=""; MC=0; WHY=""
+  if [ "$VRAM_USABLE" -le 0 ]; then
+    # No accelerator budget at all: experts live in RAM, nothing touches a card, and it still runs.
+    if tv_pick_offload_cpu "$RAM_USABLE"; then
+      MC=40; RUNG="ram-only"; WHY="no accelerator budget - experts from RAM/SSD, card untouched"
+    fi
+  elif tv_pick_offload "$VRAM_USABLE" "$RAM_USABLE"; then
+    if [ "$TV_UNIFIED" = "1" ]; then RUNG="unified"; else RUNG="$(( TV_VRAM_MIB / 1024 ))gb"; fi
+    MC=$TV_MC
+    WHY="vram ${VRAM_USABLE}MiB + ram ${RAM_USABLE}MiB -> mc=$MC (vram need $(( $(tv_vram_need_mib "$MC") ))MiB, ram need $(( $(tv_ram_need_mib "$MC") ))MiB)"
+  fi
+
+  if [ -z "$RUNG" ] && [ "$RAM_USABLE" -ge 5120 ]; then
+    # Pinned experts do not fit, but llama.cpp mmaps the GGUF: the expert bank can STREAM from SSD
+    # instead of being held. That is a different performance class, so it is its own rung and says
+    # so - never presented as equal to the pinned path.
+    MC=40; RUNG="stream"; MODEL_KIND=qwen4
+    WHY="experts stream from SSD through mmap (needs ~5 GiB working set, has ${RAM_USABLE}MiB) - expect markedly lower tok/s than the pinned rung"
+  fi
+
+  if [ -z "$RUNG" ]; then
+    # Never fail at the user: step down the registered ladder to the model this box can serve.
+    MODEL_KIND=small; RUNG="fallback"
+    WHY="Qwen4 needs $(( $(tv_ram_need_mib 40) / 1024 )) GiB RAM or a card of ~3 GiB+; this box offers vram ${VRAM_USABLE}MiB / ram ${RAM_USABLE}MiB -> next model in the ladder (needs ~2 GiB)"
+    [ "$RAM_USABLE" -lt 2048 ] && WHY="$WHY ; WARNING: even the fallback is tight here"
+  fi
+
+  local args=()
+  case "$TV_ENGINE" in
+    cuda|rocm|vulkan|metal) args=(-ngl 999 --n-cpu-moe "$MC");;
+    *)                      args=(-ngl 0);;   # plain CPU: there is no card to offload *to*
+  esac
+
+  MAIN_EXTRA=()
+  if [ "$MODEL_KIND" = "qwen4" ]; then
+    [ "$TV_UNIFIED" = "0" ] && args+=(-ot "per_layer_token_embd\.weight=CPU")  # passive table stays on SSD
+    args+=(--fit off)
+    MAIN_MODEL="$QWEN4"
+    [ -f "$MTP" ] && [ "$TV_ENGINE" != "cpu" ] && MAIN_EXTRA+=(--model-draft "$MTP" --draft-max 1)
+    [ -f "$HARNESS" ] && MAIN_EXTRA+=(--lora "$HARNESS")
+  else
+    MAIN_MODEL="$SMALL"
+    [ -f "$SMALL_LORA" ] && MAIN_EXTRA+=(--lora "$SMALL_LORA")
+  fi
+  MAIN_ARGS=("${args[@]}")
+
+  echo "device:   $(tv_summary)"
+  echo "budgets:  vram_usable=${VRAM_USABLE}MiB ram_usable=${RAM_USABLE}MiB (after ${OS_RESERVE_MIB} OS + ${AUX_RESERVE_MIB} aux reserves)"
+  echo "rung:     $RUNG   mc=$MC"
+  echo "why:      $WHY"
+  printf 'main:     %q ' "$LLAMA"; printf '%s ' -m "$MAIN_MODEL" "${MAIN_ARGS[@]}" "${MAIN_EXTRA[@]}" --host 127.0.0.1 --port "$MAIN_PORT" --jinja; echo
+  echo "aux:      scripts/turbofit-aux up   (Maple 20B-A1B, streamed SSD->RAM, zero VRAM)"
+  echo "loop:     $( [ -f "${XDG_CONFIG_HOME:-$HOME/.config}/turbofit/loop.env" ] && echo ON || echo OFF )  (scripts/turbofit-loop on|off; vLLM lane only)"
+  echo "harness:  $(harness_story)"
+  echo "mtp:      $( [ -f "$MTP" ] && [ "$TV_ENGINE" != "cpu" ] && echo "attached at depth 1 (+16.6% measured)" || echo "off (no accelerator, or head absent)" )"
+}
+
+case "${1:-plan}" in
+plan) plan_stack ;;
+up)
+  plan_stack | tee "$RUN_DIR/plan.txt"
+  [ -f "$MAIN_MODEL" ] || { echo "FAIL: main model missing: $MAIN_MODEL"; exit 1; }
+  if [ "$(health "$MAIN_PORT")" = "200" ]; then
+    echo "REFUSE: something already answers on :$MAIN_PORT - a benchmark must own its port"; exit 2
+  fi
+  [ "$TV_ENGINE" = "cpu" ] && export CUDA_VISIBLE_DEVICES=""
+
+  echo "starting main on :$MAIN_PORT ($RUNG)"
+  nohup "$LLAMA" -m "$MAIN_MODEL" "${MAIN_ARGS[@]}" "${MAIN_EXTRA[@]}" --host 127.0.0.1 --port "$MAIN_PORT" --jinja \
+    > "$RUN_DIR/main.log" 2>&1 &
+  echo $! > "$RUN_DIR/main.pid"
+
+  echo "starting aux on :$AUX_PORT"
+  "$ROOT/scripts/turbofit-aux" up 2>&1 | tail -2
+
+  h=000
+  for _ in $(seq 1 90); do sleep 4; h=$(health "$MAIN_PORT"); [ "$h" = "200" ] && break; done
+  [ "$h" = "200" ] || { echo "FAIL: main never became healthy on :$MAIN_PORT"; tail -8 "$RUN_DIR/main.log"; exit 1; }
+  echo "main healthy on :$MAIN_PORT"
+
+  # Both budgets after start - and the aux's own assertion. Never report success from one sample.
+  echo "--- memory after start ---"
+  case "$TV_ENGINE" in
+    cuda)  nvidia-smi --query-gpu=index,memory.used,memory.total,utilization.gpu --format=csv,noheader 2>/dev/null;;
+    rocm)  rocm-smi --showmeminfo vram 2>/dev/null | tail -4;;
+    metal) echo "unified memory - see RSS";;
+    *)     echo "no accelerator in use";;
+  esac
+  pid=$(cat "$RUN_DIR/main.pid" 2>/dev/null)
+  echo "main RSS: $(awk '/VmHWM/{printf "%d MiB", $2/1024}' "/proc/$pid/status" 2>/dev/null || echo 'n/a (not Linux)')"
+  echo "--- aux check (must be zero VRAM) ---"
+  "$ROOT/scripts/turbofit-aux" status 2>/dev/null | grep -E "gpu_check|vram|ram_resident" || echo "aux status unavailable"
+  ;;
+status)
+  echo "main :$MAIN_PORT health=$(health "$MAIN_PORT")"
+  echo "aux  :$AUX_PORT health=$(health "$AUX_PORT")"
+  [ -f "$RUN_DIR/main.pid" ] && echo "main pid $(cat "$RUN_DIR/main.pid")"
+  tv_probe; echo "device: $(tv_summary)"
+  ;;
+down)
+  [ -f "$RUN_DIR/main.pid" ] && kill "$(cat "$RUN_DIR/main.pid")" 2>/dev/null && rm -f "$RUN_DIR/main.pid" && echo "main stopped"
+  "$ROOT/scripts/turbofit-aux" down 2>&1 | tail -1
+  ;;
+*) echo "usage: turbofit-stack plan|up|status|down"; exit 2;;
+esac
