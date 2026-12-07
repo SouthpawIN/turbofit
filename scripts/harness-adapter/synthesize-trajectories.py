@@ -86,6 +86,28 @@ def ask(url, model, messages, tools, timeout=180, temperature=0.8):
         return json.loads(r.read())
 
 
+# clarify is a human-interaction tool: including it teaches a model to ASK instead of ACT, which is
+# the opposite of what a harness adapter exists to do.
+EXCLUDED_TOOLS = {"clarify"}
+
+
+def diversity_report(rows):
+    """A corpus that is 89% `terminal` trains a shell reflex, not a tool policy."""
+    import collections
+    counts = collections.Counter()
+    for r in rows:
+        for m in r.get("messages", []):
+            for tc in (m.get("tool_calls") or []):
+                counts[(tc.get("function") or {}).get("name")] += 1
+    total = sum(counts.values()) or 1
+    print("tool mix:", {k: f"{v} ({v * 100 // total}%)" for k, v in counts.most_common()})
+    if counts and counts.most_common(1)[0][1] / total > 0.7:
+        print("WARNING: one tool exceeds 70% of all calls - regenerate with a more varied prompt mix")
+    if len(counts) < 5:
+        print(f"WARNING: only {len(counts)} distinct tools exercised - the model cannot learn the rest")
+    return counts
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--teacher-url", default="http://127.0.0.1:8095/v1")
@@ -98,6 +120,9 @@ def main():
 
     tools, families = load_schemas()
     oa = openai_tools(tools)
+    # Never offer a human-interaction tool to the teacher: a model cannot emit what it is not shown,
+    # and if it could, the row would teach asking instead of acting.
+    oa = [t for t in oa if t["function"]["name"] not in EXCLUDED_TOOLS]
     tasks = [t for ts in families.values() for t in ts]
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
@@ -148,6 +173,12 @@ def main():
     print(f"kept {kept}, dropped {dropped} -> {args.out}")
     if reasons:
         print("drop reasons:", dict(sorted(reasons.items(), key=lambda kv: -kv[1])[:5]))
+    # Report the mix, not just the count: 300 rows that are 89% one tool train a reflex, not a policy.
+    try:
+        with open(args.out) as f:
+            diversity_report([json.loads(l) for l in f if l.strip()])
+    except Exception as e:
+        print(f"diversity report unavailable: {e}")
     if kept == 0:
         sys.exit("no rows produced - teacher endpoint probably has no tool support")
 

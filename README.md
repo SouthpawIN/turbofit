@@ -255,13 +255,26 @@ Two traps, both recorded in `references/hermes-harness-adapters.json`:
   Lineage is now diffed against the served base before the file is allowed near the stack, and
   `turbofit-stack` names the rejected base out loud instead of attaching it.
 
-Honest measurement: on IQ3_XXS the adapter is **loaded and functional but neutral on a single
-turn** — a 6-tool, 3-step probe produced the same first call and 107 vs 105 output tokens against the
-base. It targets attention in the 10 FullAttention layers only, leaving 30 DeltaNet layers and every
-expert untouched, so the upstream gain (−20…−43% tool calls) is a long-loop effect this probe does
-not exercise. We did not measure it, so we do not quote it as ours. The Hermes harness adapter also
-does not license a model to imagine capabilities: with no tools in the request both variants
-correctly refused to claim filesystem access.
+**Measured here, not quoted from upstream.** Across a 4-turn tool loop (same base, same 6 tool
+schemas, same scripted observations, `temperature 0`):
+
+| arm | output tokens | tool calls | wall time |
+|---|---|---|---|
+| base | 2029 | 4 | 23.6 s |
+| **+ harness adapter** | **905** | 3 | **9.5 s** |
+
+**−55.4% output tokens, −60% wall time, zero malformed arguments on either arm** — and a second
+identical run reproduced 2029 vs 905 exactly. On a *single* turn the adapter is neutral (107 vs 105
+tokens): the saving is the reasoning it does not emit across turns, which is where an agent loop
+actually spends money. Two caveats kept honest: it targets attention in the 10 FullAttention layers
+only, leaving 30 DeltaNet layers and every expert untouched; and it is not a licence to imagine
+capabilities — with no tools in the request both variants correctly refused to claim filesystem
+access.
+
+One method note worth keeping: the first attempt at this A/B capped output at 220 tokens, truncated
+both arms, and "measured" a meaningless −6.5%. A turn that ends on `finish_reason=length` is not a
+data point, so the harness now records finish reasons and refuses to present a comparison while any
+arm is truncated (`scripts/harness-adapter/loop-ab.py`).
 
 ### 2. The loop adapter
 

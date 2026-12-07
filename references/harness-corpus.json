@@ -22,6 +22,11 @@
     "clarify is a human-interaction tool and must not be in an agent training set - it teaches a model to ask instead of act"
   ],
   "status": "sufficient as a smoke corpus, NOT sufficient as a training set",
-  "before_use": "enforce a per-tool minimum share in the synthesizer and exclude clarify, then regenerate",
-  "note": "this matters for the fallback trainer only. The shipping path uses the upstream harness-hub adapter, so the corpus is not on the critical path today."
+  "before_use": "run with targeted per-tool generation to diversify; clarify is already excluded and the mix is now reported on every run",
+  "note": "this matters for the fallback trainer only. The shipping path uses the upstream harness-hub adapter, so the corpus is not on the critical path today.",
+  "gate_implemented": {
+    "clarify_excluded": "yes - EXCLUDED_TOOLS filters it out of the tool list offered to the teacher, verified: 0 occurrences in a fresh 2-row run",
+    "diversity_report": "yes - prints the tool mix and warns above 70% concentration or below 5 distinct tools. Proven to fire: the 300-row corpus reports terminal 532 (89%) and both warnings.",
+    "still_missing": "a per-tool MINIMUM (targeted generation), so the mix is varied by construction rather than warned about after the fact"
+  }
 }
