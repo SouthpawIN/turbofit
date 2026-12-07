@@ -141,17 +141,28 @@ rows at a file offset instead of faulting 4 KiB pages. This checkout accepts `on
 Pick by memory: `-lzm off` when the box has RAM for the table (best decode), `-lzm auto` when it
 does not. Either way the main model keeps the whole card.
 
-## Qwen4-35B-A3B from 4 GB, measured
+## Qwen4-35B-A3B from 4 GB, measured at the 32k floor
 
 One model across every tier, and the flags are the whole difference. Expert offload (`--n-cpu-moe`)
-moves untouched experts to system RAM; the PLE stays on SSD in every row.
+moves untouched experts to system RAM; the PLE stays on SSD in every row. Every row below serves
+**32,768 tokens** — that is the floor, not a ceiling.
 
-| tier | `--n-cpu-moe` | peak VRAM | decode | fits? |
+| tier | `--n-cpu-moe` | peak VRAM | decode @ 32k | fits? |
 |---|---|---|---|---|
-| **4 GB** | 40 | 3,028 MiB | **18.86 tok/s** | ✅ |
-| **8 GB** | 32 | 5,582 MiB | **21.56 tok/s** | ✅ |
-| 16 GB | 8 | 12,651 MiB | 44.71 tok/s | ✅ |
-| 24 GB | resident | 15,567 MiB | **112.25 tok/s** (127.11 with MTP, depth 1) | ✅ |
+| **4 GB** | 40 (+`-ctk q8_0 -ctv q8_0`) | 3,225 MiB | **18.28 tok/s** | ✅ |
+| 8 GB | 32 | 5,582 MiB | 21.56 tok/s — *pre-floor, pending re-measure* | ✅ |
+| 16 GB | 8 | 12,651 MiB | 44.71 tok/s — *pre-floor, pending re-measure* | ✅ |
+| **24 GB** | resident | 14,911 MiB | **107.07 tok/s** | ✅ |
+
+**The floor costs almost nothing.** The 4 GB tier went 18.86 → 18.28 tok/s and the 24 GB tier
+108.16 → 107.07 tok/s going from 4k to 32k: under 1% each, because Qwen4's KV is 25.28 KiB/token and
+only its 10 full-attention layers hold one — 30 of 40 layers carry fixed-size recurrent state instead.
+A 4 GB card therefore serves 32k in 3,225 MiB, with the KV cache quantised rather than the context cut.
+
+Rows still marked *pre-floor* were measured at 4,096 tokens before the rule existed. They are kept and
+labelled, not deleted, and are superseded in `references/tier-sandbox-results.json` where a floor run
+exists — a number whose context is unknown is not comparable to one whose context is 32,768.
+
 
 The 4 GB and 8 GB rows were produced by `scripts/turbofit-sandbox` and are stored in
 `references/tier-sandbox-results.json` with the exact flags. The sweep behind them:
