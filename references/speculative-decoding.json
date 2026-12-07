@@ -87,5 +87,19 @@
       "verdict": "neutral - the drafter still fits (7,482 of 8,192 MiB) and accepts 66%, but decode at this tier is limited by streaming experts from system RAM, so drafting tokens does not reduce the weight traffic that actually costs the time",
       "rule": "enable MTP where the target is compute-bound (resident GPU tiers); leave it off where decode is bandwidth-bound (expert-offloaded tiers)"
     }
+  },
+  "drafter_provenance": {
+    "upstream_commit": "Qwen/Qwen4-35B-A3B commit 'Update MTP weights (1207)' at 2026-12-07T12:22:50Z - MTP is a 2B module inside the base safetensors; the main weights are unchanged, so only the head needs refetching",
+    "head_used": "unsloth/Qwen4-35B-A3B-GGUF MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf, regenerated 2026-12-07T14:07:33Z after that commit",
+    "verification": "sha256 of the local file = 09ee7bbed8eb6e8108c4d5eadbfb34f24e899a74ebae65a6675e7b0d660d7cf6, byte-identical to the Hub LFS oid, 2,006,805,984 bytes. Confirms the +16.6% was measured on the UPDATED 1207 MTP weights, not the older ones.",
+    "sizes_available": {
+      "BF16": "3,764 MB",
+      "Q8_0": "2,007 MB",
+      "Q6_K": "1,799 MB",
+      "Q5_K": "1,686 MB",
+      "Q4_K": "1,578 MB"
+    },
+    "graft": "unsloth ships MTP/graft_mtp.py - it writes the MTP tensors into an existing GGUF so a base without embedded MTP (bartowski's does: 912 tensors, 0 mtp) can carry the head in-file instead of -md",
+    "rule": "When a vendor updates a speculation head, verify the local file by hash against the Hub oid before claiming any measurement is current. Exit codes and timestamps both lied during this session."
   }
 }
