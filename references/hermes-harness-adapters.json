@@ -1,0 +1,59 @@
+{
+  "what": "Hermes Harness adapters: LoRA weights trained with reinforcement learning INSIDE Hermes Agent's own prompts and tools, so the model behaves like a Hermes agent rather than like a chat model pretending to be one.",
+  "publisher": "harness-hub (Hugging Face)",
+  "why_it_matters": "These are the upgrades that stack on top of a base model for Hermes specifically. Same model, same quantisation, measurably more tasks solved and far fewer tool calls per task. Tool calls are the expensive unit in an agent loop: fewer calls means fewer turns, fewer tokens and less latency.",
+  "method": "AsyncGRPO (TRL) rollouts inside Hermes; LoRA r=32 alpha=64 on q, k, v, o, gate, up and down projections; graded by task verifiers plus a tool-efficiency bonus.",
+  "known_adapters": [
+    {
+      "repo": "harness-hub/Qwen3.8-27B-hermes-adapted",
+      "base": "Qwen/Qwen3.8-27B",
+      "gains": "Terminal-Bench 2.1 44.7% -> 58.8% (+14.1, p=0.029); SWE-bench Pro hard-51 27.5% -> 49.0% (+21.6, p=0.013)",
+      "tool_calls": "-43% per task (-54% on tasks both solved)",
+      "serve": "vLLM: --enable-lora --max-lora-rank 32, --lora-modules, thinking off, >=64k context",
+      "gguf": true
+    },
+    {
+      "repo": "harness-hub/Qwen3.8-27B-super-adapter",
+      "base": "Qwen/Qwen3.8-27B",
+      "gains": "one LoRA for pi + Hermes + OpenCode; under Hermes SWE-bench Pro 45.1% -> 60.8% (+15.7); all six harness-benchmark pairs 67 solved / 37 lost, p=0.004",
+      "note": "merge of three rank-32 adapters at weight 1/2, no extra training"
+    },
+    {
+      "repo": "harness-hub/LFM2.5-24B-A2B-hermes (+ -v2)",
+      "base": "LiquidAI LFM2.5-24B-A2B",
+      "gains": "-20% tool calls",
+      "note": "37 MB LoRA - small enough to ship next to the weights",
+      "gguf": true
+    },
+    {
+      "repo": "harness-hub/Inkling-2-Mini-hermes-adapted",
+      "base": "Thinking Machines Inkling 2 Mini",
+      "gains": "72% -> 84% pass@3 on the 51 hardest SWE-bench Pro tasks; -25% tool calls, -37% output tokens, -27% wall time, -54% reasoning tokens",
+      "gguf": "merged Q8_0 plus a lora-F16 adapter"
+    },
+    {
+      "repo": "harness-hub/LFM3-1.7B-hermes",
+      "base": "LiquidAI/LFM3-1.7B",
+      "gains": "the lowest-tier Hermes-tuned model; runs anywhere a 1.7B fits",
+      "gguf": "adapter-only F16 (65.9 MB), downloaded to ~/Models/adapters/hermes/",
+      "status": "measured here: see harness-adapter-runs in references/quant-selection.json"
+    },
+    {
+      "repo": "harness-hub/TwIL-8B-hermes",
+      "base": "TwIL-8B",
+      "gains": "8B-class Hermes tuning for the 8-12 GB tiers",
+      "gguf": "adapter-only F16"
+    }
+  ],
+  "gap": {
+    "model": "Qwen4-35B-A3B",
+    "status": "NO upstream Hermes adapter exists - all 50 harness-hub repositories were checked and none target Qwen4 or the 35B-A3B shape",
+    "consequence": "the preferred main model is not yet available with the Hermes upgrade, so it ships with the base model's behaviour until an adapter is trained or remapped",
+    "paths": [
+      "train an AsyncGRPO LoRA inside Hermes on this base (the harness-hub recipe is public)",
+      "remap an existing adapter onto the modules Qwen4 actually has: o_proj, gate_proj, up_proj and down_proj survive, but q/k/v are fused into attn_qkv_gate so those rows cannot bind unchanged",
+      "ship the tiers that DO have adapters (LFM3-1.7B, TwIL-8B, LFM2.5-24B-A2B, Inkling-2-Mini, Qwen3.8-27B) alongside the Qwen4 main lane"
+    ]
+  },
+  "rule": "Never present an adapter as attached unless the engine printed that it loaded it. A LoRA that fails to bind is a silent no-op, which is worse than not shipping it."
+}

@@ -141,6 +141,49 @@ rows at a file offset instead of faulting 4 KiB pages. This checkout accepts `on
 Pick by memory: `-lzm off` when the box has RAM for the table (best decode), `-lzm auto` when it
 does not. Either way the main model keeps the whole card.
 
+## What we stack on top of the base model (Hermes-specific)
+
+A base model knows how to chat. Hermes needs a model that knows how to *be an agent*: call tools,
+stop calling them, and hand back an answer. TurboFit ships three upgrades on top of any main model.
+
+### 1. Hermes Harness adapters
+
+LoRA weights trained with reinforcement learning **inside Hermes Agent's own prompts and tools**
+(harness-hub, AsyncGRPO, rank 32 on q/k/v/o/gate/up/down). Measured upstream:
+
+| base | gains | tool calls |
+|---|---|---|
+| Qwen3.8-27B | Terminal-Bench 2.1 44.7% → 58.8%; SWE-bench Pro hard-51 27.5% → 49.0% | **−43%** |
+| Qwen3.8-27B (super) | under Hermes, SWE-bench Pro 45.1% → 60.8%; all-six 67 solved / 37 lost, p=0.004 | −19…−48% |
+| Inkling-2-Mini | 72% → 84% pass@3; −37% output tokens, −27% wall time | −25% |
+| LFM2.5-24B-A2B | 37 MB adapter shipped next to the weights | −20% |
+| LFM3-1.7B, TwIL-8B | lowest-tier Hermes tuning (adapter-only GGUF) | — |
+
+Tool calls are the expensive unit in an agent loop, which is why the adapter pays for itself in
+latency and tokens, not just score.
+
+**Qwen4-35B-A3B has no upstream adapter** — all 50 harness-hub repositories were checked. Paths
+are recorded in `references/hermes-harness-adapters.json`: train on this base with the public
+recipe, remap onto the modules Qwen4 still has (`o_proj`, `gate_proj`, `up_proj`, `down_proj`
+survive; q/k/v are fused into `attn_qkv_gate`), or ship the tiers that do have adapters next to
+the Qwen4 main lane. Never report an adapter as attached unless the engine printed that it loaded.
+
+### 2. The loop adapter
+
+A runtime sidecar that lets a model revisit depth without new weights. Togglable, on by default
+where it fits. GGUF lanes are exempt until a vLLM-loadable Qwen4 is up — llama.cpp has no
+recurrent-depth path.
+
+### 3. The auxiliary model, including for people with no local main model
+
+Maple 20B-A1B runs **only in system RAM** and handles titling, summarisation, compaction,
+tool-argument repair and sub-agent turns. Two consequences:
+
+- A local main model gets faster and cheaper — the expensive card is spent on the answer, not on
+  housekeeping.
+- **A user with no GPU at all can run an API main model plus a local auxiliary model** and keep a
+  large share of the tokens that would otherwise be billed. That is the 40–85% saving, on a laptop.
+
 ## The auxiliary lane is a fleet-wide default
 
 Maple 20B-A1B is the default auxiliary model on **every** rung and **every** platform — not a

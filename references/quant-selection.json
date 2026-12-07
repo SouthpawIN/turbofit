@@ -306,5 +306,22 @@
       "On a box without the RAM, -lzm auto (lazy from SSD) is the correct default - that is exactly the small-box case.",
       "When #28136 lands, take on-direct for both: rows read at an offset, no 4 KiB page faults."
     ]
+  },
+  "aux_kernel_port": {
+    "what": "AVX2 maddubs int-dot ported from the C engine (c/idot.h) into the Rust port's colibri-kernels crate, plus vectorised bf16/f32 arms",
+    "tests": "13 kernel tests pass; integer accumulators (dot_i8, dot_i2_i8, unpack_i2_to_i8) bit-exact to the scalar oracle on all shapes, tails and negatives; 252 colibri-engine tests pass",
+    "verified_here_runs": [
+      {
+        "decode_tps": 2.19
+      },
+      {
+        "decode_tps": 2.2
+      }
+    ],
+    "before_tps": 0.351,
+    "after_tps": 2.2,
+    "speedup": 6.27,
+    "still_blocked_by": "threading, not SIMD: the Rust engine is single-threaded while the C engine splits matmul rows across OpenMP threads; ~300 ms/token of int2 work still runs on one core",
+    "gate": "20 tok/s - the lane correctly FAILS its own bench at 2.20"
   }
 }
