@@ -80,5 +80,44 @@
     "risk": "The linear/full interleave means 30 of 40 layers have no KV cache at all; the existing attention-cross-comparison harness assumes a KV cache exists, so measurement tooling needs updating too.",
     "honest_estimate": "Not a weekend. The reusable parts make it weeks rather than months, and the first checkpoint that must pass is bit-exactness against the transformers reference on a short prompt."
   },
-  "status": "assessment only - no Qwen4 code has been written in the Rust engine yet"
+  "status": "TIER 1 DONE (config parsing). Runtime NOT implemented - Qwen4 is parsed, not servable.",
+  "tier_1_config": {
+    "commit": "c829119 (local in ~/Projects/SpeedyColibri; origin is GriffinPilz/SpeedyColibri, so this is not pushed)",
+    "files": [
+      "crates/colibri-core/src/config.rs (+829/-1)"
+    ],
+    "added": [
+      "Arch::Qwen4Moe variant",
+      "Config::from_json_qwen4",
+      "dispatch before the MiniMax-M3 text_config fallthrough",
+      "new Config fields: index_compress_ratio, index_kv_heads, kda_k_heads, kda_k_head_dim, output_gate_sigmoid, ngram_size, ngram_vocab_base, split_ngram_parts, heads_per_ngram, ple_*"
+    ],
+    "evidence": "test loads_qwen4_shape_from_the_real_config reads the actual /home/sovthpaw/Models/hf/Qwen4-35B-A3B/config.json (not a hand-written fixture) and asserts arch, 40 layers, and exactly (30 Kda, 10 Attn). cargo test -p colibri-core: 46 passed, 0 failed.",
+    "five_tests": [
+      "loads_qwen4_shape_from_the_real_config",
+      "qwen4_falls_back_to_the_full_attention_interval",
+      "qwen4_rejects_an_unknown_layer_type",
+      "qwen4_rejects_a_stack_with_no_full_attention_layer",
+      "qwen4_leaves_unstated_router_and_hc_values_unpinned"
+    ]
+  },
+  "reuses": {
+    "gated_deltanet": "crates/colibri-engine/src/kda.rs (LayerKind::Kda) - Kimi Delta Attention, delta-rule mixer with fixed-size state",
+    "hyper_connections": "DeepseekV4 path via hc_mult / hc_sinkhorn_iters / hc_eps",
+    "sparse_indexer": "GlmMoeDsa DSA fields",
+    "moe": "existing 256-expert top-8 path"
+  },
+  "genuinely_new": [
+    "n-gram embedding branch (ngram_size 3, 10M base vocab, 128 split parts, 8 heads per n-gram)",
+    "PLE per-layer-token embeddings (embed 2048, conv kernel 4, layer_ids [2])",
+    "sigmoid output gate"
+  ],
+  "known_landmine": "colibri-engine/src/lib.rs:1287 - the HC-head probe keys off hc_mult > 0 and is NOT arch-gated, so it fires for Qwen4 before the HC path is wired. Gate it by arch before any weight load.",
+  "next_tiers": [
+    "forward: route the 30 linear_attention layers through kda.rs and the 10 full_attention through the GQA+DSA path",
+    "wire hyper-connections for Qwen4 (reusing the V4 hc_pre/hc_post)",
+    "n-gram embedding + PLE",
+    "load real weights and require TOKEN-LEVEL equality against llama.cpp on a fixed prompt before calling it shipped"
+  ],
+  "why_it_matters": "the expert bank is 10.1 GB at int2, ~983 KB per expert, ~0.31 GB per cold token - which is exactly what makes disk->RAM streaming put Qwen4 on machines with no GPU at all"
 }

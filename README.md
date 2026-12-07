@@ -452,9 +452,10 @@ cards say so instead of shipping a placeholder; `scripts/harness-adapter/train-h
 the documented fallback. Licenses follow the bases: Qwen4 and Flash-Next Apache-2.0, DeepSeek MIT.
 
 Note what the Rust engine is *not*: `coli` is a runtime, so it ships as a binary plus a manifest
-beside the weights, never baked into them. The Qwen4 port is in progress — 5 of the 9 blocks it needs
-already exist in colibri (MoE router, GQA, hyper-connections, DSA indexer, MTP); the new work is
-Gated DeltaNet on 30 of 40 layers, the n-gram embedding and PLE.
+beside the weights, never baked into them. The Qwen4 port has its **config tier done**: `Arch::Qwen4Moe` parses the released checkpoint and a
+test asserts the real 30 `linear_attention` / 10 `full_attention` split (colibri-core: 46 tests green).
+Qwen4 is **parsed, not servable** — the forward path, the n-gram embedding and PLE are still to come,
+and we do not call it shipped until it emits tokens bit-identical to llama.cpp on a fixed prompt.
 
 ## Engines
 
