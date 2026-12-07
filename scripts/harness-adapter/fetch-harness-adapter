@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# fetch-harness-adapter — get the upstream Hermes harness adapter for a base model, verify its
+# lineage, and convert it to a GGUF LoRA the llama.cpp lane can attach with --lora.
+#
+#   scripts/harness-adapter/fetch-harness-adapter                 # Qwen4-35B-A3B (the default)
+#   scripts/harness-adapter/fetch-harness-adapter --repo harness-hub/LFM3-1.7B-hermes
+#
+# The lineage gate is the whole point: a LoRA whose base is an abliterated sibling of the official
+# model loads without one warning and silently serves a distribution the base never learned. We
+# diff the adapter's declared base against the base we actually serve, and refuse on mismatch.
+set -uo pipefail
+
+REPO="harness-hub/Qwen4-35B-A3B-hermes-adapted-xhigh-preview"
+BASE_DIR="$HOME/Models/hf/Qwen4-35B-A3B"
+EXPECTED_BASE="Qwen/Qwen4-35B-A3B"
+OUT_DIR="$HOME/Models/adapters/Qwen4-35B-A3B/harness-qwen4"
+OUT_GGUF="$OUT_DIR/harness-lora-qwen4-f16.gguf"
+LLAMACPP="${LLAMACPP_DIR:-$HOME/Projects/llama.cpp-qwen4}"
+VENV_PY="$HOME/Models/adapters/envs/train/bin/python"
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --repo) REPO="$2"; shift 2;;
+    --base-dir) BASE_DIR="$2"; shift 2;;
+    --expected-base) EXPECTED_BASE="$2"; shift 2;;
+    --out) OUT_GGUF="$2"; OUT_DIR="$(dirname "$2")"; shift 2;;
+    *) echo "unknown arg: $1"; exit 2;;
+  esac
+done
+
+STAGE="$(mktemp -d)"; trap 'rm -rf "$STAGE"' EXIT
+echo "repo:     $REPO"
+echo "expect:   base $EXPECTED_BASE"
+mkdir -p "$OUT_DIR"
+
+# --- 1. fetch the adapter (small: config + safetensors) ---------------------------------
+for F in adapter_config.json adapter_model.safetensors; do
+  code=$(curl -sL -o "$STAGE/$F" -w '%{http_code}' "https://huggingface.co/$REPO/resolve/main/$F")
+  [ "$code" = "200" ] || { echo "FAIL: $REPO/$F -> HTTP $code (is this a full-weight repo rather than a LoRA?)"; exit 1; }
+done
+echo "fetched:  $(stat -c%s "$STAGE/adapter_model.safetensors") bytes"
+
+# --- 2. lineage gate --------------------------------------------------------------------
+DECLARED=$("$VENV_PY" -c "import json;print(json.load(open('$STAGE/adapter_config.json')).get('base_model_name_or_path',''))" 2>/dev/null \
+           || python3 -c "import json;print(json.load(open('$STAGE/adapter_config.json')).get('base_model_name_or_path',''))")
+echo "declared: ${DECLARED:-<none>}"
+if [ "$DECLARED" != "$EXPECTED_BASE" ]; then
+  echo "REFUSE: adapter lineage is '$DECLARED', but this lane serves '$EXPECTED_BASE'."
+  echo "        Shapes will match and it will load silently - which is exactly why this check exists."
+  exit 3
+fi
+echo "lineage:  OK"
+
+# --- 3. convert to GGUF LoRA (needs transformers + the repo's gguf-py) -------------------
+[ -x "$VENV_PY" ] || { echo "FAIL: training venv python missing: $VENV_PY"; exit 1; }
+"$VENV_PY" -c "import transformers, gguf" 2>/dev/null || \
+  echo "NOTE: installing gguf from the llama.cpp repo into the venv" && \
+  uv pip install --python "$VENV_PY" --no-deps -e "$LLAMACPP/gguf-py" >/dev/null 2>&1
+
+# Stage the adapter in its own directory. Converting straight out of OUT_DIR let whatever else
+# lived there (an older adapter, a README) leak into the GGUF metadata, so two conversions of the
+# same weights produced different hashes - and a hash that cannot be reproduced proves nothing.
+SRC="$OUT_DIR/.src"; rm -rf "$SRC"; mkdir -p "$SRC"
+cp "$STAGE/adapter_config.json" "$STAGE/adapter_model.safetensors" "$SRC/"
+[ -f "$BASE_DIR/config.json" ] || { echo "FAIL: base config not found in $BASE_DIR (conversion needs config.json only)"; exit 1; }
+
+cd "$LLAMACPP" || exit 1
+TMP_GGUF="$OUT_GGUF.tmp"
+"$VENV_PY" convert_lora_to_gguf.py --base "$BASE_DIR" --outfile "$TMP_GGUF" --outtype f16 "$SRC" 2>&1 \
+  | grep -E "n_tensors|successfully exported|Error|error" | tail -3
+
+[ -f "$TMP_GGUF" ] || { echo "FAIL: conversion produced no file"; exit 1; }
+mv "$TMP_GGUF" "$OUT_GGUF"
+echo "gguf:     $OUT_GGUF"
+echo "bytes:    $(stat -c%s "$OUT_GGUF")"
+echo "sha256:   $(sha256sum "$OUT_GGUF" | awk '{print $1}')"
+echo
+echo "Attach with --lora \"$OUT_GGUF\" (no rebuild, no base reload)."
+echo "Prove it loaded - the log stays silent at default verbosity:"
+echo "  curl -s localhost:\${PORT:-8095}/lora-adapters"

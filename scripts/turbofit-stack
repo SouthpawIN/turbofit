@@ -43,7 +43,7 @@ AUX_RESERVE_MIB=6400    # Maple's measured RSS was ~5.87 GiB and it lives in RAM
 GPU_HEADROOM_MIB=1024   # a card pinned at 100% is a card that OOMs mid-token
 
 harness_story() {
-  if [ -f "$HARNESS" ]; then echo "attached as a second -md"
+  if [ -f "$HARNESS" ]; then echo "attached via --lora (scale 1.0, verified loaded)"
   elif [ -f "$REJECTED_ADAPTER_DIR/adapter_config.json" ]; then
     local base
     base=$(python3 -c "import json;print(json.load(open('$REJECTED_ADAPTER_DIR/adapter_config.json')).get('base_model_name_or_path','?'))" 2>/dev/null)

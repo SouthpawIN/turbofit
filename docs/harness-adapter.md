@@ -1,7 +1,22 @@
 # The Hermes harness adapter for Qwen4-35B-A3B
 
-Nothing upstream exists for this model: 50 harness-hub repos were checked and none carries a
-Qwen4 adapter. So it is built here.
+**Status: solved upstream, and shipped.** An earlier sweep of 50 harness-hub repositories concluded
+nothing existed for this model. That was wrong: `harness-hub/Qwen4-35B-A3B-hermes-adapted-xhigh-preview`
+exists and declares base `Qwen/Qwen4-35B-A3B`. The lesson is in `references/hermes-harness-adapters.json`
+— search the **org** (`author=harness-hub`), not description phrases, and sort by recency as well as
+downloads, because a preview with 0 downloads does not surface under any relevance sort.
+
+What we now use:
+
+```bash
+# fetch + verify lineage + convert to GGUF, in one step
+scripts/harness-adapter/fetch-harness-adapter
+# then prove it is attached - the log will not tell you
+curl -s localhost:8095/lora-adapters
+```
+
+`train-harness-lora.py` below is retained as the fallback path: use it when a future base has no
+upstream adapter, or when you want behaviour upstream does not cover.
 
 ## Why the adapter already on disk cannot be used
 

@@ -221,7 +221,7 @@ stop calling them, and hand back an answer. TurboFit ships three upgrades on top
 ### 1. Hermes Harness adapters
 
 LoRA weights trained with reinforcement learning **inside Hermes Agent's own prompts and tools**
-(harness-hub, AsyncGRPO, rank 32 on q/k/v/o/gate/up/down). Measured upstream:
+(harness-hub, AsyncGRPO; rank 32, target modules vary by release). Measured upstream:
 
 | base | gains | tool calls |
 |---|---|---|
@@ -234,11 +234,34 @@ LoRA weights trained with reinforcement learning **inside Hermes Agent's own pro
 Tool calls are the expensive unit in an agent loop, which is why the adapter pays for itself in
 latency and tokens, not just score.
 
-**Qwen4-35B-A3B has no upstream adapter** — all 50 harness-hub repositories were checked. Paths
-are recorded in `references/hermes-harness-adapters.json`: train on this base with the public
-recipe, remap onto the modules Qwen4 still has (`o_proj`, `gate_proj`, `up_proj`, `down_proj`
-survive; q/k/v are fused into `attn_qkv_gate`), or ship the tiers that do have adapters next to
-the Qwen4 main lane. Never report an adapter as attached unless the engine printed that it loaded.
+**Qwen4-35B-A3B does have one, and we ship it.**
+`harness-hub/Qwen4-35B-A3B-hermes-adapted-xhigh-preview` declares base `Qwen/Qwen4-35B-A3B` — the
+exact weights we serve — as a rank-32 LoRA on `q/k/v/o_proj`. It is converted to GGUF (80 tensors =
+10 full-attention layers × 4 projections × a/b; a non-hybrid model would give 320, so that number is
+the proof the mapping stayed on the FullAttention blocks) and attached with `--lora` alongside the
+base, no rebuild and no base reload.
+
+```bash
+scripts/harness-adapter/fetch-harness-adapter   # fetch, verify lineage, convert to GGUF
+curl -s localhost:8095/lora-adapters            # the ONLY proof it is attached
+```
+
+Two traps, both recorded in `references/hermes-harness-adapters.json`:
+
+- **llama.cpp says nothing about LoRA at default verbosity.** An empty grep of the log is not
+  evidence of failure; `/lora-adapters` is. Never report an adapter as attached from a log line.
+- **A wrong-lineage LoRA loads silently.** The adapter previously on disk declared
+  `MouseWurX/Qwen4-35B-A3B-Uncensored`, an abliterated sibling whose tensor shapes match exactly.
+  Lineage is now diffed against the served base before the file is allowed near the stack, and
+  `turbofit-stack` names the rejected base out loud instead of attaching it.
+
+Honest measurement: on IQ3_XXS the adapter is **loaded and functional but neutral on a single
+turn** — a 6-tool, 3-step probe produced the same first call and 107 vs 105 output tokens against the
+base. It targets attention in the 10 FullAttention layers only, leaving 30 DeltaNet layers and every
+expert untouched, so the upstream gain (−20…−43% tool calls) is a long-loop effect this probe does
+not exercise. We did not measure it, so we do not quote it as ours. The Hermes harness adapter also
+does not license a model to imagine capabilities: with no tools in the request both variants
+correctly refused to claim filesystem access.
 
 ### 2. The loop adapter
 

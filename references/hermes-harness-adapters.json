@@ -55,5 +55,80 @@
       "ship the tiers that DO have adapters (LFM3-1.7B, TwIL-8B, LFM2.5-24B-A2B, Inkling-2-Mini, Qwen3.8-27B) alongside the Qwen4 main lane"
     ]
   },
-  "rule": "Never present an adapter as attached unless the engine printed that it loaded it. A LoRA that fails to bind is a silent no-op, which is worse than not shipping it."
+  "rule": "Never present an adapter as attached unless the engine printed that it loaded it. A LoRA that fails to bind is a silent no-op, which is worse than not shipping it.",
+  "status": "SOLVED - a real Hermes harness adapter for Qwen4-35B-A3B exists upstream and is now in the stack",
+  "the_org": {
+    "name": "harness-hub",
+    "what": "A Hugging Face org that publishes models adapted to work as the model behind Hermes Agent, trained with async-GRPO in TRL. 13+ repos, including a 'super-adapter' line.",
+    "why_we_missed_it": "The earlier sweep searched the marketplace catalog and HF by description terms; the org name is 'harness-hub', which no description match surfaces. Search the ORG (author=harness-hub), not the phrase."
+  },
+  "chosen": {
+    "repo": "harness-hub/Qwen4-35B-A3B-hermes-adapted-xhigh-preview",
+    "base_model_name_or_path": "Qwen/Qwen4-35B-A3B",
+    "provenance_verified": true,
+    "why_this_one": "Its declared base is the exact official weights we serve. The adapter already on disk (harness-opencode) declared MouseWurX/Qwen4-35B-A3B-Uncensored and was refused for that reason.",
+    "safetensors_sha256": "e947c220a6ca3068853fa54de714b3b2ef63275c4eff4dbbe2f9cfa4909be601",
+    "adapter_config": {
+      "peft": "LORA",
+      "r": 32,
+      "lora_alpha": 64,
+      "lora_dropout": 0.0,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj"
+      ],
+      "task_type": "CAUSAL_LM"
+    },
+    "coverage_note": "Attention projections ONLY, and Qwen4 is hybrid: those live in the 10 full_attention layers, so 30 linear-attention (DeltaNet) layers and every MoE expert are untouched. That is the likely reason it is behaviourally neutral on a single-turn probe - it is an RL policy nudge on the routing/attention path, not a full-model finetune.",
+    "gguf": {
+      "path": "~/Models/adapters/Qwen4-35B-A3B/harness-qwen4/harness-lora-qwen4-f16.gguf",
+      "sha256": "2f804ff4a3ea8c9b44b4b715fca970cd1a6e29a93431a6b0a3400f253ee54350",
+      "bytes": 13768320,
+      "tensors": 80,
+      "outtype": "f16",
+      "tensor_math": "80 = 10 full-attention layers x 4 projections x (lora_a + lora_b). A non-hybrid model would have 320; this number is the proof the mapping hit only the FullAttention blocks.",
+      "converted_with": "llama.cpp-qwen4/convert_lora_to_gguf.py --base ~/Models/hf/Qwen4-35B-A3B (config only, weights not needed)",
+      "deterministic": "yes - the fetcher stages the adapter in its own dir and converts to a temp file, so the same weights give the same hash. Two consecutive runs hashed identically. Converting straight out of the output directory leaked unrelated files into the GGUF metadata and changed the hash between runs."
+    }
+  },
+  "load_verified": {
+    "how": "GET /lora-adapters on a live llama-server returned [{id:0, path:...harness-lora-qwen4-f16.gguf, scale:1.0}]",
+    "note": "llama.cpp logs nothing about LoRA at default verbosity - a zero-'lora' grep in the log is NOT evidence it failed. Check /lora-adapters, not the log.",
+    "server_flags": "--lora <gguf> alongside -m base; no rebuild, no base reload",
+    "hash_verified": "2f804ff4a3ea8c9b44b4b715fca970cd1a6e29a93431a6b0a3400f253ee54350",
+    "final_check": "restarted llama-server with this exact file: /lora-adapters returned scale 1.0 AND the server emitted a valid terminal tool call."
+  },
+  "behaviour_test": {
+    "protocol": "Identical request with a 6-tool array and a 3-step task, adapter (:8197) vs base (:8095), temperature 0",
+    "without_tools_in_request": "both correctly REFUSED to claim filesystem access - a good sign, and a reminder that a harness adapter is not a license to imagine capabilities",
+    "trivial_task": "both emitted terminal{command:'ls -la'} - no discrimination",
+    "multi_step_task": "both emitted the same first call; predicted_n 107 (adapter) vs 105 (base) - NO token saving measured",
+    "honest_verdict": "loaded and functional, but neutral on a single turn. The upstream claim (~20% fewer output tokens, no accuracy loss) is about long xhigh agent loops, which this probe does not exercise. Do not repeat the upstream number as if we measured it."
+  },
+  "alternatives_available": [
+    {
+      "repo": "harness-hub/Inkling-2-Mini-hermes-adapted",
+      "note": "the adapter the operator remembered. Inkling 2 Mini is the only model we register that natively ships a Hermes harness adapter as a BASE model, not a bolt-on - so at any tier Inkling fits, it carries the harness behaviour for free."
+    },
+    {
+      "repo": "harness-hub/LFM3-1.7B-hermes",
+      "note": "matches the small-tier LFM3-1.7B lane we already run; our local LFM3 LoRA came from this line."
+    },
+    {
+      "repo": "harness-hub/Qwen3.8-27B-hermes-adapted",
+      "note": "dl=1127, the most downloaded of the family; a proven fallback for Qwen3.8-class boxes."
+    }
+  ],
+  "our_trainer_is_now_the_fallback": "scripts/harness-adapter/train-harness-lora.py stays, but it is no longer the primary path: prefer the upstream adapter, retrain only if a newer base needs it or if the operator wants behaviour the upstream does not cover.",
+  "traps_learned": [
+    "system python3 has no transformers - the converter must run under the training venv (~/Models/adapters/envs/train/bin/python) with gguf from the llama.cpp repo's gguf-py",
+    "a LoRA that loads silently can be the wrong lineage - always diff base_model_name_or_path against the served base first",
+    "llama.cpp's --lora is silent at default verbosity; /lora-adapters is the source of truth",
+    "the bartowski IQ3_XXS GGUF carries blk.40.* tensors (hc_*, indexer.*, attn_*) that llama.cpp reports as unused and ignores - a 41st block exists in the file that the graph does not wire",
+    "CUDA_VISIBLE_DEVICES=N indexes the card AFTER the mask, so pointing at 'the second card' can hand you the busy one - read nvidia-smi first. Doing this produced a 14,650 MiB cudaMalloc OOM, not a code bug.",
+    "bartowski's IQ3_XXS already CONTAINS the MTP block as blk.40.nextn.* (eh_proj, enorm, hnorm, hc_head_*), alongside blk.40 hc_*/indexer.*/attn_* - llama.cpp reports them all as unused and ignores them. Two consequences: the 'no MTP in the base' assumption is wrong, and the separate -md head we downloaded may be redundant once the build wires nextn.",
+    "fetch-harness-adapter refuses a mismatched lineage by name (verified against harness-hub/Qwen3.8-27B-hermes-adapted, declared Qwen/Qwen3.8-27B)."
+  ]
 }
