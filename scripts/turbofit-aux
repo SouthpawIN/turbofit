@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# turbofit-aux — provision the fleet-wide auxiliary model lane.
+#
+# Maple 20B-A1B (ternary int2) is the default auxiliary model on every rung and every
+# platform. Its whole point is that it reserves ZERO VRAM: experts stream from the
+# container on disk into system RAM, so the main model keeps every byte of the card.
+#
+# Usage: turbofit-aux {up|down|status|bench|selftest}
+#
+# Environment:
+#   TURBOFIT_AUX_MODEL  container dir (default ~/Models/coli/maple-preview-container)
+#   TURBOFIT_AUX_PORT   port (default 8090)
+#   TURBOFIT_COLIBRI    C engine checkout (default ~/Projects/colibri)
+#   TURBOFIT_SPEEDY     Rust port checkout (default ~/Projects/SpeedyColibri)
+set -uo pipefail
+
+MODEL="${TURBOFIT_AUX_MODEL:-$HOME/Models/coli/maple-preview-container}"
+PORT="${TURBOFIT_AUX_PORT:-8090}"
+C_ENGINE="${TURBOFIT_COLIBRI:-$HOME/Projects/colibri}"
+RUST_ENGINE="${TURBOFIT_SPEEDY:-$HOME/Projects/SpeedyColibri}"
+STATE="${XDG_CACHE_HOME:-$HOME/.cache}/turbofit/aux"
+mkdir -p "$STATE"
+PIDFILE="$STATE/aux.pid"
+VRAMFILE="$STATE/vram.baseline"
+LOG="$STATE/aux.log"
+GATE_TPS="${TURBOFIT_AUX_GATE_TPS:-20}"   # below this an aux lane is a liability, not a shortcut
+
+vram_now() { nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | awk '{s+=$1} END{print s+0}'; }
+health() { curl -s -o /dev/null -w '%{http_code}' --max-time 4 "http://127.0.0.1:$PORT/health" 2>/dev/null; }
+alive()  { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; }
+
+pick_engine() {
+  if [ -x "$C_ENGINE/c/coli" ] && python3 "$C_ENGINE/c/coli" doctor --model "$MODEL" >/dev/null 2>&1; then
+    echo "c"; return
+  fi
+  if [ -x "$RUST_ENGINE/target/release/coli" ]; then echo "rust"; return; fi
+  echo "none"
+}
+
+cmd_up() {
+  alive && { echo "already up (pid $(cat "$PIDFILE"))"; cmd_status; return 0; }
+  [ -d "$MODEL" ] || { echo "FAIL: no container at $MODEL"; 
+      echo "  fetch it: cd $RUST_ENGINE && COLI_MODELS_ROOT=$(dirname "$MODEL") scripts/fetch.sh maple-preview"; return 1; }
+  vram_now > "$VRAMFILE"
+  local engine; engine=$(pick_engine)
+  case "$engine" in
+    c)    ( cd "$C_ENGINE" && COLI_RAM_GB="${COLI_RAM_GB:-200}" exec python3 c/coli serve --model "$MODEL" --port "$PORT" ) >"$LOG" 2>&1 &
+          echo $! > "$PIDFILE";;
+    rust) echo "WARN: C engine cannot load this container; falling back to the Rust port." >&2
+          echo "WARN: the Rust port ships SCALAR reference kernels - expect ~0.1-0.2 tok/s on x86." >&2
+          ( cd "$RUST_ENGINE" && COLI_RAM_GB="${COLI_RAM_GB:-200}" COLI_CTX="${COLI_CTX:-8192}" \
+              exec ./target/release/coli serve "$MODEL" "$PORT" ) >"$LOG" 2>&1 &
+          echo $! > "$PIDFILE";;
+    *)    echo "FAIL: no colibri engine found (looked for $C_ENGINE/c/coli and $RUST_ENGINE/target/release/coli)"; return 1;;
+  esac
+  local h="000"
+  for _ in $(seq 1 40); do sleep 5; h=$(health); [ "$h" = "200" ] && break; done
+  if [ "$h" != "200" ]; then echo "FAIL: server did not become healthy on :$PORT"; tail -5 "$LOG"; return 1; fi
+  # The invariant: the aux lane must not take VRAM from the main model.
+  local base now delta
+  base=$(cat "$VRAMFILE"); now=$(vram_now); delta=$(( now - base ))
+  echo "engine=$engine port=$PORT vram_baseline=${base}MiB vram_now=${now}MiB delta=${delta}MiB"
+  if [ "$delta" -gt 64 ]; then
+    echo "FAIL: aux lane took ${delta}MiB of VRAM - it must reserve none. bringing it down."
+    cmd_down; return 1
+  fi
+  ps -o rss= -p "$(cat "$PIDFILE")" 2>/dev/null | awk '{printf "ram_resident=%.2fGiB\n", $1/1048576}'
+}
+
+cmd_down() {
+  if alive; then kill "$(cat "$PIDFILE")" 2>/dev/null; sleep 2
+    alive && kill -9 "$(cat "$PIDFILE")" 2>/dev/null; echo "stopped"; else echo "not running"; fi
+  rm -f "$PIDFILE"
+}
+
+cmd_status() {
+  local h; h=$(health)
+  echo "health=$h port=$PORT"
+  if [ -f "$VRAMFILE" ]; then
+    local base now; base=$(cat "$VRAMFILE"); now=$(vram_now)
+    echo "vram_baseline=${base}MiB now=${now}MiB delta=$(( now - base ))MiB"
+  fi
+  alive && ps -o rss= -p "$(cat "$PIDFILE")" | awk '{printf "ram_resident=%.2fGiB\n", $1/1048576}' || echo "process=down"
+}
+
+cmd_bench() {
+  python3 - "$PORT" "$GATE_TPS" <<'PY'
+import json,sys,time,urllib.request
+port,gate=sys.argv[1],float(sys.argv[2])
+def call(mt=64):
+    body=json.dumps({"model":"maple-preview-container","messages":[{"role":"user","content":"Name a use for a small model."}],"max_tokens":mt,"temperature":0,"stream":False}).encode()
+    r=urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions",body,{"Content-Type":"application/json"})
+    t0=time.time(); d=json.load(urllib.request.urlopen(r,timeout=600)); el=time.time()-t0
+    return el,d.get("usage",{}).get("completion_tokens",0)
+best=0.0
+for i in (1,2):
+    el,ct=call(); tps=ct/max(el,1e-9); best=max(best,tps)
+    print(f"run {i}: {ct} tok in {el:.2f}s -> {tps:.2f} tok/s")
+print(f"best={best:.2f} tok/s gate={gate:.0f}")
+print("PASS" if best>=gate else "FAIL: below the interactive gate - declared default is not yet deliverable on this engine")
+PY
+}
+
+case "${1:-status}" in
+  up) cmd_up;; down) cmd_down;; status) cmd_status;; bench) cmd_bench;;
+  selftest) cmd_up && cmd_status && cmd_bench;;
+  *) echo "usage: turbofit-aux {up|down|status|bench|selftest}"; exit 2;;
+esac

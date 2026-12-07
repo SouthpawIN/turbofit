@@ -141,6 +141,31 @@ rows at a file offset instead of faulting 4 KiB pages. This checkout accepts `on
 Pick by memory: `-lzm off` when the box has RAM for the table (best decode), `-lzm auto` when it
 does not. Either way the main model keeps the whole card.
 
+## The auxiliary lane is a fleet-wide default
+
+Maple 20B-A1B is the default auxiliary model on **every** rung and **every** platform — not a
+per-model choice and not a main-model setting. Its contract is one line: **it reserves no VRAM.**
+Experts stream from the container on disk into system RAM, so the main model keeps the whole card.
+
+Provision it with `scripts/turbofit-aux`:
+
+```
+turbofit-aux up       # detect an engine, start, then verify VRAM did not move
+turbofit-aux status   # health, VRAM baseline vs now, resident RAM
+turbofit-aux bench    # tok/s, and a PASS/FAIL against the interactive gate (20 tok/s)
+turbofit-aux down
+```
+
+`up` measures VRAM before and after and **tears the lane down if it took more than 64 MiB**; a lane
+that steals VRAM from the main model is a defect, not a configuration. `bench` fails below 20 tok/s,
+so "the aux default works" is a measured claim, never an assumption.
+
+Current status on this host: contract **met** (delta 0 MiB, 5.87 GiB RAM), speed **not met** (0.38
+tok/s). Cause is engine coverage, not configuration — the C engine has no Maple architecture at all
+(`grep -ri maple c/` → 0 hits; its families are glm/qwen) and the Rust port ships scalar reference
+kernels. The fix is porting the `maddubs` int-dot from `c/idot.h` into `colibri-kernels`, which is
+the port's own tracked follow-up.
+
 ## Lanes — one codebase, every device
 
 TurboFit is not tuned for one workstation. A **lane** is the pairing of a hardware gate, an

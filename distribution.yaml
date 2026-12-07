@@ -38,6 +38,7 @@ distribution_owned:
   - scripts/turbofit-runtime
   - scripts/turbofit-controller
   - scripts/turbofit-quiesce
+  - scripts/turbofit-aux
   - tools/benchmarks/auxiliary_tournament.py
   - scripts/install-controller-service
   - scripts/turbofit-runtime-recommend
