@@ -144,20 +144,30 @@ does not. Either way the main model keeps the whole card.
 ## Qwen4-35B-A3B from 4 GB, measured at the 64K minimum
 
 One model across every tier, and the flags are the whole difference. Expert offload (`--n-cpu-moe`)
-moves untouched experts to system RAM; the PLE stays on SSD in every row. Every row below serves
+moves untouched experts to system RAM; the PLE stays on SSD in every row.
+
 **65,536 tokens is the minimum, not the setting.** The window is a ladder — 64K, 128K, 256K, 1M —
 and each device is served the highest rung it can actually hold, proven by a measured run rather than
 by arithmetic. `scripts/turbofit-context-ladder 24` walks the ladder top-down and records where a tier
-stops. The numbers below are the 64K rung: the guaranteed floor every lane starts from, including
-machines with no GPU at all.
+stops. Most rows below are the 64K rung: the guaranteed floor every lane starts from, including
+machines with no GPU at all. The 48 GB row is the top of the ladder.
 
-| tier | `--n-cpu-moe` | peak VRAM | decode | proven window |
+Every number here is the **median of three samples taken after the lane is warm**, with two discarded
+warmup requests first. This matters more than it sounds: the first request after a start runs at
+**17.44 tok/s** on the same lane that settles at 104.58, because the weights are still arriving from
+storage. A single-shot benchmark under-reports rotating-storage lanes by ~6×; `scripts/turbofit-audition`
+records the cold value as `cold_tps` beside the warm median so the penalty stays visible instead of
+being hidden or reported as the result.
+
+| tier | `--n-cpu-moe` | peak VRAM | decode (warm) | proven window |
 |---|---|---|---|---|
 | **4 GB** | 40 (+`-ctk q8_0 -ctv q8_0`) | 3,659 MiB | **18.36 tok/s** @ 64K | 64K |
 | 8 GB | 32 | 6,211 MiB | **19.51 tok/s** @ 64K | 64K+ |
 | 16 GB | 8 | 13,383 MiB | **48.10 tok/s** @ 64K | 128K+ |
 | **24 GB** | resident | 16,753 MiB | **109.59 tok/s** @ 64K | **256K measured** |
+| **48 GB (2×24)** | resident + MTP head | 44 GB across both cards | **104.58 tok/s**, prefill 278.67 | **1,048,576 measured** |
 | **RAM only (32 GB)** | all experts in RAM, `-ngl 0` | **0 MiB** | **4.46 tok/s** @ 64K | 64K |
+
 
 **A 24 GB card serves 256K at 102.33 tok/s and 21,972 MiB** — four times the floor's window for 6.6%
 less speed and +5,219 MiB. Serving it 64K would leave three quarters of the context on the table, which
