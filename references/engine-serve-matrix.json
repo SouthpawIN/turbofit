@@ -13,7 +13,8 @@
     "strata",
     "prism-llama.cpp",
     "salt-core",
-    "saliency"
+    "saliency",
+    "qwengine"
   ],
   "probe_order": [
     "llama.cpp",
@@ -25,7 +26,8 @@
     "strata",
     "prism-llama.cpp",
     "salt-core",
-    "saliency"
+    "saliency",
+    "qwengine"
   ],
   "engines": {
     "llama.cpp": {
@@ -55,7 +57,8 @@
       },
       "maple_gguf": "stamsam/llama.cpp prism fork only; mainline cannot load maple or TQ2_0 type 35",
       "qwen38_gguf": "pinned mainline llama.cpp",
-      "cyber_tiel_gguf": "pinned mainline llama.cpp with --cpu-moe"
+      "cyber_tiel_gguf": "pinned mainline llama.cpp with --cpu-moe",
+      "qwen4_gguf": "llama.cpp >= 5bc3f57 (adds qwen4exp architecture); all older builds fail with 'unknown model architecture: qwen4exp'"
     },
     "mlx": {
       "serves": "MLX weights via mlx-lm or mlx-lm-deepgrove",
@@ -363,6 +366,34 @@
       "model_target": "dense 27B",
       "min_vram_gb": 4,
       "note": "Target 40-80 tok/s on 4 GB VRAM. Requires a verified 27B pruning checkpoint + custom pruning kernels (SGLang-style). Not runnable until a checkpoint is qualified."
+    },
+    "qwengine": {
+      "serves": "NVFP4 HF safetensors via qwengine-serve OpenAI /v1",
+      "os": [
+        "linux"
+      ],
+      "backends": [
+        "cuda"
+      ],
+      "status": "released",
+      "display_name": "qwengine",
+      "openai_port": 8004,
+      "install_hint": "Blackwell only: curl -fsSL https://raw.githubusercontent.com/satellitedown/qwengine/main/get.sh | bash",
+      "detect": {
+        "commands": [
+          "qwengine",
+          "qwengine-serve"
+        ],
+        "modules": []
+      },
+      "hardware": {
+        "cuda_arch": "sm_120a",
+        "min_vram_gb": 32,
+        "min_driver": 580
+      },
+      "notes": "Blackwell-only (sm_120a). Decodes NVFP4 experts with cvt.rn.bf16x2.e2m1x2, an FP4 tensor-core instruction Ampere lacks, so no build flag makes it run on sm_86. Streams the 19.07 GiB FP8 PLE table via parallel mmap + page-cache pre-warm on 32 GB cards. Native --loop recurrent-depth support for Open-Channel v4 adapters.",
+      "qwen4_nvfp4": "satellitedown/Qwen4-35B-A3B-NVFP4-Abliterated OR Integral-Inference/Qwen4-35B-A3B-NVFP4",
+      "loop_adapter": "sliderforthewin/Looped-Qwen4-35B-A3B (mlx/default_t2, default_t3, sushi/*)"
     }
   },
   "pairs": {

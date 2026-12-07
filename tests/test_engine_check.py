@@ -44,6 +44,7 @@ def test_registry_contains_every_turbofit_check_engine() -> None:
         "prism-llama.cpp",
         "salt-core",
         "saliency",
+        "qwengine",
     )
     # the code registry stays in lockstep with the data registry (same engines;
     # order differs — probe order vs per-model preference)
@@ -63,6 +64,7 @@ def test_linux_cuda_checks_all_engines_and_admits_native_linux_engines() -> None
     assert set(reports) == {
         "llama.cpp", "mlx", "sglang", "vllm", "freetoken",
         "turbohaul-manager", "strata", "prism-llama.cpp", "salt-core", "saliency",
+        "qwengine",
     }
     assert reports["llama.cpp"].compatible
     assert not reports["mlx"].compatible
