@@ -160,6 +160,24 @@
       "prefill_tps": 10.11,
       "denominator": "n_predict=96, median of 3 samples after 2 warmups",
       "when": "2026-12-07 17:12"
+    },
+    {
+      "engine": "colibri (Rust) container",
+      "tier": "cpu-only",
+      "ok": false,
+      "error": "HTTP Error 500: Internal Server Error",
+      "endpoint": "http://127.0.0.1:8092",
+      "when": "2026-12-07 17:24"
+    },
+    {
+      "engine": "colibri (Rust) container",
+      "tier": "cpu-only",
+      "ok": false,
+      "endpoint": "http://127.0.0.1:8092",
+      "ctx": 32768,
+      "model": "Qwen4-35B-A3B int8 container",
+      "error": "HTTP 500: missing tensor model.layers.0.mlp.experts.3.gate_proj.weight \u2014 the container holds model.language_model.layers.0.mlp.experts.gate_up_proj/down_proj fused (82 tensors, 41 layers x 2)",
+      "when": "2026-12-07 17:32"
     }
   ],
   "detected": {
@@ -215,6 +233,7 @@
     "llama.cpp cannot serve Qwen4-35B-A3B on CPU with this build: -ngl 0 crashes during startup. The colibri C engine is therefore the only working CPU path for this model on this box - which is precisely why the pack ships it.",
     "DeepSeek-V4.1-Flash-1017 at IQ1_S runs at 1.82 tok/s on this box when the model is resident in RAM (-load-mode none) and every routed expert is on CPU. The same configuration with mmap over the 7200 rpm HDD did 0.03 tok/s prefill - 8 tokens in 261 s - so residency, not the model, decides whether the lane is usable. A model this size is a RAM-tier flagship on 384 GB, not a daily driver: Qwen4 IQ3_XXS does 105 tok/s at 1M context on the same cards.",
     "A healthy lane is not a warm lane. First request after start: 17.44 tok/s; second 94.35; third 99.96. The 27 GB GGUF is still coming off the 7200 rpm HDD, and the user's first prompt pays the difference. turbofit-stack now issues an 8-token warm request after health (TURBOFIT_WARM=0 disables).",
-    "First-request numbers are not measurements. DeepSeek-V4.1 UD-IQ1_S read 1.82 tok/s on the first request after a 690 s load and 5.07 tok/s once warm - 2.8x. The earlier record was a cold-read artifact. Every audition now warms (2 discarded requests) and reports the median of 3 samples, keeping cold_tps beside it."
+    "First-request numbers are not measurements. DeepSeek-V4.1 UD-IQ1_S read 1.82 tok/s on the first request after a 690 s load and 5.07 tok/s once warm - 2.8x. The earlier record was a cold-read artifact. Every audition now warms (2 discarded requests) and reports the median of 3 samples, keeping cold_tps beside it.",
+    "The Rust path's remaining blocker is the converter, not the provider: coli serve loads the 156.6 GB int8 container and answers /health, but every inference returns 500 because convert.rs copied Qwen4's fused expert tensors (mlp.experts.gate_up_proj / down_proj) verbatim instead of splitting them into the per-expert shards the provider streams. process_one returns exactly one TensorOut per source tensor, so the split has to be a new converter step: one fused tensor -> 256 x {gate,up,down}. Until that exists, Qwen4 serves on llama.cpp (105 tok/s at 1M, GPU) and not on colibri."
   ]
 }
