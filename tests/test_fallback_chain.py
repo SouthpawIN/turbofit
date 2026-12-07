@@ -29,7 +29,13 @@ def usage(*free_mb: int, total: int = 24576) -> dict:
     }
 
 
-def test_the_shipped_chain_loads_and_sheds_context_before_model_class() -> None:
+def test_the_shipped_chain_climbs_the_ladder_and_never_goes_below_the_floor() -> None:
+    """The rule changed on 2026-12-08, deliberately.
+
+    v1 shed context to make room and put a model at the top. v2 starts at the highest rung the machine
+    holds (262,144 proven on a 24 GB card) and descends the ladder 256K -> 128K -> 64K, switching model
+    class only after the floor is reached. 64K is a minimum, not a lever.
+    """
     chain = load_chain(CHAIN)
 
     dedicated = chain.levels("dedicated")
@@ -37,9 +43,16 @@ def test_the_shipped_chain_loads_and_sheds_context_before_model_class() -> None:
     assert chain.schema == CHAIN_SCHEMA
     assert chain.context_floor == 65536
     kinds = [level.kind for level in dedicated]
-    assert kinds[:3] == ["model", "context", "context"], "context must be shed before a smaller model"
+    assert kinds[0] == "context", "the top rung is a context setting, not a different model"
     assert kinds[-1] == "yield", "releasing residency is the last resort"
-    assert [level.context for level in dedicated[:3]] == [262144, 131072, 65536]
+    # the ladder descends through the rungs before any model-class change
+    contexts = [level.context for level in dedicated[:3]]
+    assert contexts == [262144, 131072, 65536], f"ladder must descend, got {contexts}"
+    # nothing anywhere in the shipped chain is allowed under the floor, on any lane
+    for lane in chain.lane_ids():
+        for level in chain.levels(lane):
+            if level.kind != "yield":
+                assert level.context >= chain.context_floor, f"{lane}/{level.id} is below the floor"
 
 
 def test_context_steps_halve_to_the_floor() -> None:

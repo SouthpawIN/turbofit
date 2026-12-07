@@ -157,6 +157,26 @@ YAML
     echo "  Edit this file to add your local models."
 fi
 
+# Zero decisions from here on. The whole point of this project is that a new person should not have to
+# choose a quant, a context window, a lane or an engine: scan the machine, pick the highest rung it holds,
+# and start serving. install.sh previously stopped at writing a config and told the user to run things
+# themselves, which is not an install.
+if [ "${TURBOFIT_INSTALL_NO_UP:-0}" != "1" ]; then
+  echo ""
+  echo "=== starting the best lane this machine can hold ==="
+  if [ -x "$(dirname "$0")/turbofit-up" ]; then
+    if "$(dirname "$0")/turbofit-up"; then
+      echo "✓ serving. The context window above is the highest rung this hardware holds;"
+      echo "  65,536 is the floor, not the setting."
+    else
+      echo "! turbofit-up did not complete - run it directly to see which step failed." >&2
+      echo "  Nothing was left running half-configured." >&2
+    fi
+  else
+    echo "! turbofit-up is missing next to install.sh; the install is incomplete." >&2
+  fi
+fi
+
 echo ""
 echo "turbofit is ready. Key commands:"
 echo "  serve auto main    # detect hardware, pick best model, launch"

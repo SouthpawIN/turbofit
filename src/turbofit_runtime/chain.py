@@ -17,13 +17,18 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-CHAIN_SCHEMA = "turbofit.fallback-chain/v1"
+CHAIN_SCHEMA = "turbofit.fallback-chain/v2"
+# v1 described a single budget (VRAM per card) and answered pressure by shedding context. v2 keeps both
+# of those as legal but adds the RAM side, because a device with no GPU is a first-class target here and
+# its whole budget is system memory. A level may state needs_mb_per_card, needs_mb_total, or both.
+SUPPORTED_SCHEMAS = frozenset({"turbofit.fallback-chain/v1", CHAIN_SCHEMA})
 DEFAULT_CHAIN_PATH = Path(__file__).resolve().parents[2] / "references" / "fallback-chain.json"
 
 _LEVEL_KINDS = frozenset({"model", "context", "yield"})
 _EVIDENCE = frozenset({"measured", "portable-fit", "candidate"})
 _OPTIONAL_LEVEL_KEYS = frozenset({
     "options", "evidence_source", "note", "quant", "endpoint", "peer",
+    "needs_mb_total",
 })
 
 
@@ -36,6 +41,7 @@ class Level:
     context: int
     needs_mb_per_card: int
     evidence: str
+    needs_mb_total: int = 0
     options: tuple[Mapping[str, Any], ...] = ()
     evidence_source: str | None = None
     note: str | None = None
@@ -57,6 +63,8 @@ class Level:
             "needs_mb_per_card": self.needs_mb_per_card,
             "evidence": self.evidence,
         }
+        if self.needs_mb_total:
+            payload["needs_mb_total"] = self.needs_mb_total
         if self.evidence_source:
             payload["evidence_source"] = self.evidence_source
         if self.note:
@@ -113,8 +121,13 @@ def _parse_level(raw: Any, lane: str, index: int) -> Level:
     }
     unknown = set(raw) - known
     _require(not unknown, f"{where} has unknown fields: {sorted(unknown)}")
-    for required in ("id", "kind", "context", "needs_mb_per_card", "evidence"):
+    for required in ("id", "kind", "context", "evidence"):
         _require(required in raw, f"{where} is missing {required!r}")
+    _require(
+        "needs_mb_per_card" in raw or "needs_mb_total" in raw,
+        f"{where} must state needs_mb_per_card (a per-card VRAM budget), needs_mb_total "
+        f"(the whole machine over VRAM+RAM), or both",
+    )
     kind = str(raw["kind"])
     _require(kind in _LEVEL_KINDS, f"{where}.kind must be one of {sorted(_LEVEL_KINDS)}")
     evidence = str(raw["evidence"])
@@ -146,9 +159,10 @@ def _parse_level(raw: Any, lane: str, index: int) -> Level:
         engine=str(raw["engine"]) if isinstance(raw.get("engine"), str) else None,
         context=_non_negative_int(raw["context"], f"{where}.context"),
         needs_mb_per_card=_non_negative_int(
-            raw["needs_mb_per_card"], f"{where}.needs_mb_per_card"
+            raw.get("needs_mb_per_card", 0), f"{where}.needs_mb_per_card"
         ),
         evidence=evidence,
+        needs_mb_total=_non_negative_int(raw.get("needs_mb_total", 0), f"{where}.needs_mb_total"),
         options=tuple(dict(option) for option in options),
         evidence_source=raw.get("evidence_source"),
         note=raw.get("note"),
@@ -189,7 +203,7 @@ def load_chain(path: str | Path | None = None) -> Chain:
         source = user_chain_path() or DEFAULT_CHAIN_PATH
     raw = json.loads(source.read_text(encoding="utf-8"))
     _require(isinstance(raw, Mapping), "chain root must be an object")
-    _require(raw.get("schema") == CHAIN_SCHEMA, f"chain schema must equal {CHAIN_SCHEMA!r}")
+    _require(raw.get("schema") in SUPPORTED_SCHEMAS, f"chain schema must equal {CHAIN_SCHEMA!r}")
     lanes_raw = raw.get("lanes")
     _require(bool(isinstance(lanes_raw, Mapping) and lanes_raw), "lanes must be a non-empty object")
     lanes: dict[str, Mapping[str, Any]] = {}
@@ -282,10 +296,12 @@ def build_dials(
         total_mb = sum(row["total_mb"] for row in rows)
         used_mb = sum(row["used_mb"] for row in rows)
         headroom_mb = min(row["free_mb"] for row in rows)
+        free_total_mb = sum(row["free_mb"] for row in rows)
     else:
         total_mb = int(host.get("host_usable_memory_mb") or 0)
         used_mb = 0
         headroom_mb = total_mb
+        free_total_mb = total_mb
     # No measurement is not the same as no headroom. An unprobed host must read as
     # unknown and claim nothing, otherwise every dial says "nothing fits" and the
     # active level collapses to yield on a machine that is perfectly idle.
@@ -301,7 +317,13 @@ def build_dials(
         elif level.kind == "yield":
             fits = True
         else:
+            # A level fits when EVERY budget it declares fits. needs_mb_per_card is the VRAM side,
+            # needs_mb_total is the whole machine over VRAM+RAM together. Ignoring the total made a
+            # level that declares only a total look free, which is how a 21,972 MiB rung reported
+            # fits_now=True on a 1,000 MiB machine.
             fits = headroom_mb >= level.needs_mb_per_card
+            if level.needs_mb_total:
+                fits = fits and free_total_mb >= level.needs_mb_total
         entry = level.to_dict()
         entry["fits_now"] = fits
         entry["is_active"] = False

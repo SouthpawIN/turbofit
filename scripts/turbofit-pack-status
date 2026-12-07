@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""turbofit-pack-status — what each pack actually contains, versus what the name promises.
+
+references/turbofit-pack-contract.json says a TurboFit pack must carry four things: the served quants,
+the portable colibri C engine for its family, the loop adapter, and the Hermes harness adapter. A card
+that claims all four without shipping them is the failure mode this script exists to catch.
+
+Reads the built bundles on disk, so it reports artifacts and not intentions.
+
+    scripts/turbofit-pack-status          # table
+    scripts/turbofit-pack-status --json   # machine-readable
+Exit code is 0 only when every pack is complete.
+"""
+import argparse
+import json
+import os
+import sys
+
+HOME = os.path.expanduser("~")
+PUBLISH = os.path.join(HOME, "Models", "publish")
+# family engine per pack, keyed by bundle directory name
+FAMILY = {
+    "Qwen4-TurboFit-35B-A3B": "qwen38",
+    "Qwen3.8-TurboFit-Flash-Next": "qwen38",
+    "DeepSeek-V4.1-TurboFit-Flash-1017": "deepseek_v41",
+}
+REQUIRED = ("quants", "engine", "loop_adapter", "harness_adapter")
+
+
+def size(p):
+    try:
+        if os.path.isdir(p):
+            return sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(p) for f in fs)
+        return os.path.getsize(p)
+    except OSError:
+        return 0
+
+
+def inspect(bundle):
+    d = os.path.join(PUBLISH, bundle)
+    fam = FAMILY.get(bundle)
+    quants = []
+    wdir = os.path.join(d, "weights")
+    if os.path.isdir(wdir):
+        for q in sorted(os.listdir(wdir)):
+            qp = os.path.join(wdir, q)
+            if os.path.isdir(qp):
+                n = sum(1 for f in os.listdir(qp) if f.endswith(".gguf"))
+                quants.append({"label": q, "files": n, "bytes": size(qp)})
+            elif q.endswith(".gguf"):
+                quants.append({"label": "(unlabelled single file)", "files": 1, "bytes": size(qp)})
+    engine = os.path.join(d, "engine", f"colibri-{fam}") if fam else None
+    loop_a = os.path.join(d, "adapters", "loop-adapter.safetensors")
+    harness = os.path.join(d, "adapters", "harness-lora.gguf")
+    got = {
+        "quants": {"ok": bool(quants), "detail": f"{len(quants)} quant set(s), "
+                                                 f"{sum(q['bytes'] for q in quants) / 1e9:.1f} GB"},
+        "engine": {"ok": bool(engine and os.path.exists(engine)),
+                   "detail": (os.path.basename(engine) + f" ({size(engine):,} B)")
+                             if engine and os.path.exists(engine) else "missing"},
+        "loop_adapter": {"ok": os.path.exists(loop_a),
+                         "detail": f"{size(loop_a):,} B" if os.path.exists(loop_a) else "missing"},
+        "harness_adapter": {"ok": os.path.exists(harness),
+                            "detail": f"{size(harness):,} B" if os.path.exists(harness) else "missing"},
+    }
+    return {"bundle": bundle, "family": fam, "quants": quants, "components": got,
+            "complete": all(got[k]["ok"] for k in REQUIRED)}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args()
+
+    bundles = [b for b in sorted(FAMILY) if os.path.isdir(os.path.join(PUBLISH, b))]
+    if not bundles:
+        print(f"no packs built under {PUBLISH}")
+        return 1
+    rows = [inspect(b) for b in bundles]
+
+    if a.json:
+        print(json.dumps({"contract": "references/turbofit-pack-contract.json",
+                          "required": list(REQUIRED), "packs": rows}, indent=2))
+        return 0 if all(r["complete"] for r in rows) else 1
+
+    print(f"{'pack':34s} {'quants':18s} {'engine':22s} {'loop':10s} {'harness':10s} verdict")
+    print("-" * 118)
+    for r in rows:
+        c = r["components"]
+        print(f"{r['bundle'][:34]:34s} "
+              f"{(c['quants']['detail'] if c['quants']['ok'] else 'MISSING'):18s} "
+              f"{(c['engine']['detail'] if c['engine']['ok'] else 'MISSING'):22s} "
+              f"{('yes' if c['loop_adapter']['ok'] else 'MISSING'):10s} "
+              f"{('yes' if c['harness_adapter']['ok'] else 'MISSING'):10s} "
+              f"{'COMPLETE' if r['complete'] else 'incomplete'}")
+    missing = [(r["bundle"], k) for r in rows for k in REQUIRED if not r["components"][k]["ok"]]
+    if missing:
+        print(f"\n{len(missing)} component(s) still missing - the name promises four:")
+        for b, k in missing:
+            print(f"  - {b}: {k}")
+    return 0 if all(r["complete"] for r in rows) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -23,6 +23,12 @@ REQ = os.path.join(ROOT, "references", "context-requirements.json")
 
 # Everything the runtime needs beside the KV cache: weights are accounted for by the tier plan, but
 # KV competes with the compute graph, the CUDA context and the OS, so the usable share is not 100%.
+# A rung that fits is not automatically a rung worth serving. Measured on this fleet: 262,144 decodes
+# at 102 tok/s on one 24 GB card, while 1,048,576 on two cards decodes at 0.64 tok/s. Both "fit"; only
+# one of them is a working assistant. So a rung also has to clear a speed floor before it is chosen,
+# unless the operator asks for it explicitly.
+MIN_DECODE_TPS = float(os.environ.get("TURBOFIT_MIN_TPS", "20"))
+LADDER_MEASURED = os.path.join(ROOT, "references", "tier-context-ladder.json")
 KV_HEADROOM = 0.70          # share of remaining memory the KV may claim
 OS_RESERVE_MIB = 2048
 AUX_RESERVE_MIB = 6400      # Maple lives in RAM by design (~5.9 GiB measured)
@@ -67,6 +73,23 @@ def device_budgets():
     return {"vram_total_mib": vram_total, "vram_free_mib": vram_free, "ram_avail_mib": ram_avail}
 
 
+def measured_speed(ctx):
+    """Measured decode tok/s at this rung on this fleet, or None if nobody has measured it."""
+    try:
+        with open(LADDER_MEASURED) as f:
+            d = json.load(f)
+    except Exception:
+        return None
+    best = None
+    for tier in (d.get("tiers") or {}).values():
+        for probe in tier.get("probes") or []:
+            if int(probe.get("ctx") or 0) == int(ctx) and probe.get("result") == "FITS":
+                tps = probe.get("decode_tps")
+                if isinstance(tps, (int, float)):
+                    best = max(best or 0.0, float(tps))
+    return best
+
+
 def pick():
     with open(REQ) as f:
         req = json.load(f)
@@ -90,8 +113,23 @@ def pick():
         need_mib = rung * kv_kib / 1024
         if need_mib <= usable_mib:
             fits.append((rung, need_mib))
-    chosen = fits[-1][0] if fits else None
-    return (chosen or 0), floor, b, [(r, round(n)) for r, n in fits], name, usable_mib
+    # Walk the fitting rungs from the top and take the first one that is also fast enough to use.
+    chosen, rejected = None, []
+    for rung, _need in reversed(fits):
+        forced = os.environ.get("TURBOFIT_CTX")
+        if forced and int(forced) == rung:
+            chosen = rung
+            break
+        tps = measured_speed(rung)
+        if tps is None or tps >= MIN_DECODE_TPS:
+            chosen = rung
+            break
+        rejected.append((rung, tps))
+    if chosen is None and fits:
+        # everything measurable was too slow: take the fastest rather than nothing
+        chosen = max(fits, key=lambda r: measured_speed(r[0]) or 0)[0]
+        rejected = [r for r in rejected if r[0] != chosen]
+    return (chosen or 0), floor, b, [(r, round(n)) for r, n in fits], name, usable_mib, rejected
 
 
 def main():
@@ -106,15 +144,16 @@ def main():
     if env:
         print(f"TURBOFIT_CTX={chosen}")
         return 0
-    fits, pool_name, usable = rest
+    fits, pool_name, usable, rejected = rest
     print(f"context rung: {chosen:,} tokens")
     if explain:
         print(f"  pool used: {pool_name} ({usable:,} MiB usable for KV after reserves)")
         print(f"  KV cost measured at 25.28 KiB/token, only on Qwen4's 10 full-attention layers")
         print(f"  rungs that fit: {', '.join(f'{r:,} ({n:,} MiB)' for r, n in fits)}")
         print(f"  floor: {floor:,} - never served below it, on any device")
-        if chosen < max(r for r, _ in fits) if fits else False:
-            print("  NOTE: a higher rung fits; this is a bug, not a decision")
+        for rung, tps in rejected:
+            print(f"  declined {rung:,}: fits, but measures {tps:.2f} tok/s "
+                  f"(speed floor is {MIN_DECODE_TPS:.0f} tok/s; set TURBOFIT_CTX={rung} to force it)")
     return 0
 
 
