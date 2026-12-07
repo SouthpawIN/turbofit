@@ -9,13 +9,60 @@
   },
   "method": "scripts/spec-sweep: each arm gets a free port, asserts /health 200 AND absence of \"couldn't bind\" AND that the drafter logged initialisation, runs two greedy 200-token requests, then reads draft acceptance from the log before shutdown.",
   "arms": [
-    {"arm": "baseline", "spec": "none", "decode_best": 109.03, "acceptance": null},
-    {"arm": "mtp-n1", "spec": "draft-mtp", "n_max": 1, "decode_best": 127.11, "acceptance": 0.73684, "vs_baseline": 1.166},
-    {"arm": "mtp-n2", "spec": "draft-mtp", "n_max": 2, "decode_best": 116.68, "acceptance": 0.46117, "vs_baseline": 1.070},
-    {"arm": "mtp-n3", "spec": "draft-mtp", "n_max": 3, "decode_best": 122.24, "acceptance": 0.44882, "vs_baseline": 1.121},
-    {"arm": "mtp-n4", "spec": "draft-mtp", "n_max": 4, "decode_best": 113.21, "acceptance": 0.36449, "vs_baseline": 1.038},
-    {"arm": "dflash2-n3", "spec": "draft-dflash2", "n_max": 3, "decode_best": 103.49, "acceptance": 0.28173, "vs_baseline": 0.949},
-    {"arm": "dflash2-n7", "spec": "draft-dflash2", "n_max": 7, "decode_best": 90.24, "acceptance": 0.15442, "vs_baseline": 0.828}
+    {
+      "arm": "baseline",
+      "spec": "none",
+      "decode_best": 109.03,
+      "acceptance": null
+    },
+    {
+      "arm": "mtp-n1",
+      "spec": "draft-mtp",
+      "n_max": 1,
+      "decode_best": 127.11,
+      "acceptance": 0.73684,
+      "vs_baseline": 1.166
+    },
+    {
+      "arm": "mtp-n2",
+      "spec": "draft-mtp",
+      "n_max": 2,
+      "decode_best": 116.68,
+      "acceptance": 0.46117,
+      "vs_baseline": 1.07
+    },
+    {
+      "arm": "mtp-n3",
+      "spec": "draft-mtp",
+      "n_max": 3,
+      "decode_best": 122.24,
+      "acceptance": 0.44882,
+      "vs_baseline": 1.121
+    },
+    {
+      "arm": "mtp-n4",
+      "spec": "draft-mtp",
+      "n_max": 4,
+      "decode_best": 113.21,
+      "acceptance": 0.36449,
+      "vs_baseline": 1.038
+    },
+    {
+      "arm": "dflash2-n3",
+      "spec": "draft-dflash2",
+      "n_max": 3,
+      "decode_best": 103.49,
+      "acceptance": 0.28173,
+      "vs_baseline": 0.949
+    },
+    {
+      "arm": "dflash2-n7",
+      "spec": "draft-dflash2",
+      "n_max": 7,
+      "decode_best": 90.24,
+      "acceptance": 0.15442,
+      "vs_baseline": 0.828
+    }
   ],
   "verdict": {
     "default": "--spec-type draft-mtp --spec-draft-n-max 1 with the matched MTP head: 127.11 tok/s vs 109.03 without, +16.6%, acceptance 73.7%",
@@ -28,5 +75,17 @@
     "A head from an abliterated sibling model loads without error and just accepts less - acceptance is the only signal that it is the wrong head.",
     "Reusing a port across arms produces a full table of plausible, wrong numbers: start each arm on a free port and assert the bind.",
     "Reading acceptance after killing the server loses the line; grep before shutdown."
-  ]
+  ],
+  "tier_interaction": {
+    "8gb_tier_mc32": {
+      "baseline_tps": 21.56,
+      "with_mtp_n1_tps": 21.84,
+      "ratio": 1.013,
+      "acceptance": 0.66387,
+      "peak_mib": 7482,
+      "budget_mib": 8192,
+      "verdict": "neutral - the drafter still fits (7,482 of 8,192 MiB) and accepts 66%, but decode at this tier is limited by streaming experts from system RAM, so drafting tokens does not reduce the weight traffic that actually costs the time",
+      "rule": "enable MTP where the target is compute-bound (resident GPU tiers); leave it off where decode is bandwidth-bound (expert-offloaded tiers)"
+    }
+  }
 }

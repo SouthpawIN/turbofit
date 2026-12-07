@@ -197,6 +197,22 @@ Two traps, both measured:
 
 Full evidence, including the arm-by-arm method: `references/speculative-decoding.json`.
 
+### Where MTP pays and where it does not
+
+| tier | without MTP | with MTP (depth 1) | ratio | acceptance |
+|---|---|---|---|---|
+| 24 GB, resident | 109.03 tok/s | **127.11 tok/s** | **+16.6%** | 73.7% |
+| 8 GB, experts in RAM | 21.56 tok/s | 21.84 tok/s | +1.3% (neutral) | 66.4% |
+
+It is the same head and the same 66–74% acceptance, and the gain still disappears at the low tier,
+because that tier's decode is waiting on experts streaming out of system RAM, not on the GPU doing
+token-by-token work. Drafting tokens faster does not move bytes faster.
+
+So TurboFit enables speculative decoding on resident-GPU tiers and leaves it off on expert-offloaded
+tiers. It is not a universal speed switch, and shipping it as one would make low-end users slower.
+
+
+
 ## What we stack on top of the base model (Hermes-specific)
 
 A base model knows how to chat. Hermes needs a model that knows how to *be an agent*: call tools,
