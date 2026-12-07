@@ -100,6 +100,66 @@
       },
       "denominator": "n_predict=128, temperature=0, cache_prompt=false",
       "when": "2026-12-07 16:14"
+    },
+    {
+      "engine": "llama.cpp (cuda) + MTP",
+      "tier": "48 GB",
+      "ok": true,
+      "endpoint": "http://127.0.0.1:8095",
+      "ctx": 1048576,
+      "model": "",
+      "label": "Qwen4 IQ3_XXS, warm-then-measure",
+      "decode_tps": 104.58,
+      "cold_tps": 22.56,
+      "sample_tps": [
+        6.75,
+        104.58,
+        105.41
+      ],
+      "warmup_requests": 2,
+      "prefill_tps": 278.67,
+      "prompt_tokens": 30,
+      "completion_tokens": 96,
+      "wall_s": 1.02,
+      "denominator": "n_predict=96, temperature=0, cache_prompt=false; median of 3 samples after 2 warmups",
+      "when": "2026-12-07 16:52"
+    },
+    {
+      "engine": "llama.cpp (cuda, n-cpu-moe 999, load-mode none)",
+      "tier": "ram-tier",
+      "ok": true,
+      "endpoint": "http://127.0.0.1:8096",
+      "ctx": 65536,
+      "model": "",
+      "label": "DeepSeek-V4.1-Flash-1017 UD-IQ1_S, warm median",
+      "decode_tps": 5.07,
+      "cold_tps": 2.47,
+      "sample_tps": [
+        2.99,
+        5.07,
+        5.31
+      ],
+      "warmup_requests": 2,
+      "prefill_tps": 10.11,
+      "prompt_tokens": 30,
+      "completion_tokens": 96,
+      "wall_s": 21.73,
+      "denominator": "n_predict=96, temperature=0, cache_prompt=false; median of 3 samples after 2 warmups",
+      "when": "2026-12-07 17:15"
+    },
+    {
+      "engine": "llama.cpp (cuda, n-cpu-moe 999, load-mode none)",
+      "tier": "ram-tier",
+      "ok": true,
+      "endpoint": "http://127.0.0.1:8096",
+      "ctx": 65536,
+      "model": "DeepSeek-V4.1-Flash-1017 UD-IQ1_S",
+      "label": "warm median, supersedes the 1.82 cold reading",
+      "decode_tps": 5.07,
+      "cold_tps": 1.82,
+      "prefill_tps": 10.11,
+      "denominator": "n_predict=96, median of 3 samples after 2 warmups",
+      "when": "2026-12-07 17:12"
     }
   ],
   "detected": {
@@ -154,6 +214,7 @@
   "findings": [
     "llama.cpp cannot serve Qwen4-35B-A3B on CPU with this build: -ngl 0 crashes during startup. The colibri C engine is therefore the only working CPU path for this model on this box - which is precisely why the pack ships it.",
     "DeepSeek-V4.1-Flash-1017 at IQ1_S runs at 1.82 tok/s on this box when the model is resident in RAM (-load-mode none) and every routed expert is on CPU. The same configuration with mmap over the 7200 rpm HDD did 0.03 tok/s prefill - 8 tokens in 261 s - so residency, not the model, decides whether the lane is usable. A model this size is a RAM-tier flagship on 384 GB, not a daily driver: Qwen4 IQ3_XXS does 105 tok/s at 1M context on the same cards.",
-    "A healthy lane is not a warm lane. First request after start: 17.44 tok/s; second 94.35; third 99.96. The 27 GB GGUF is still coming off the 7200 rpm HDD, and the user's first prompt pays the difference. turbofit-stack now issues an 8-token warm request after health (TURBOFIT_WARM=0 disables)."
+    "A healthy lane is not a warm lane. First request after start: 17.44 tok/s; second 94.35; third 99.96. The 27 GB GGUF is still coming off the 7200 rpm HDD, and the user's first prompt pays the difference. turbofit-stack now issues an 8-token warm request after health (TURBOFIT_WARM=0 disables).",
+    "First-request numbers are not measurements. DeepSeek-V4.1 UD-IQ1_S read 1.82 tok/s on the first request after a 690 s load and 5.07 tok/s once warm - 2.8x. The earlier record was a cold-read artifact. Every audition now warms (2 discarded requests) and reports the median of 3 samples, keeping cold_tps beside it."
   ]
 }
