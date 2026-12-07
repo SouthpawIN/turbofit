@@ -124,6 +124,31 @@ and both cost real time to learn: `--fit off` is mandatory — llama.cpp's `--fi
 VRAM silently and leaves layers on the CPU — and the first request after idle is ~3× slower, so
 discard one prompt before timing anything.
 
+### Best for the tier, not the biggest that fits
+
+Ranking candidates by size picks the wrong file. Qwen4 has 256 routed experts per layer that compress
+cheaply and a dense path (attention, output head, shared experts) where bits actually buy accuracy, so
+ISTA's GSQ-RCO allocates precision per tensor by gradient search — 161 choices per build. Result:
+
+| build | bits/weight | total | task average | of BF16 |
+|---|---|---|---|---|
+| **IQ3_XXS** | 3.25 | **15.54 GB** | **76.08** | **100.2%** |
+| IQ3_S | 3.50 | 16.61 GB | 74.67 | 98.4% |
+| Q2_K_XL | 3.00 | 14.46 GB | 72.88 | 96.0% |
+| IQ2_S | 2.75 | 13.39 GB | 72.31 | 95.3% |
+| BF16 | 16.0 | 69.06 GB | 75.91 | 100.0% |
+
+A 3.25 bpw build matches BF16 and beats every larger uniform quant — **53.5 GB smaller than BF16**.
+So the winner is the *smallest* artifact at the quality ceiling a tier can hold, and a uniform Q4_K_M
+19 GB larger buys nothing. Gaps under ~2 points are noise on this benchmark (AIME25 and GPQA carry
+~2 point standard errors; two tasks ran one seed), so ties break on size and speed.
+
+One catch, proven rather than assumed: ISTA's files ship as part 1 of 2 and the second part is the
+**PLE table** (`per_layer_token_embd.weight`) the architecture requires — `--ple` is just an alias for
+`--shard`. So that 100.2% build needs `ngram/…-Q8_0.gguf` (21.76 GB) alongside it. Without it, run
+`bartowski/Qwen4-35B-A3B-IQ3_XXS.gguf` — one file, 26.00 GB, measured **105.0 tok/s at 15.4 GB VRAM**
+on a 24 GB card. Full per-tier policy: `references/quant-selection.json`.
+
 **KV cache: 25.3 KiB per token, measured** (context swept 512 → 32k at fixed offload; three
 intervals agree within 1%). That is 0.79 GiB at 32k and 3.16 GiB at 128k, because 30 of these 40
 layers are Gated DeltaNet with a constant-size state and only the 10 Qwen Sparse Attention layers
