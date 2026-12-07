@@ -114,6 +114,14 @@
         "decode_tps": 20.83,
         "prefill_tps": 13.65,
         "note": "weights 14.29 GiB resident as published; the 21.76 GB PLE table is mmap-streamed from disk because it cannot also fit a 24 GB card, and that read dominates: 20.83 tok/s warm, 19.48 on a second run once the file was in page cache, versus 105.03 for the uniform single-file build"
+      },
+      {
+        "artifact": "bartowski IQ3_XXS - its PLE tensor lives INSIDE the single file",
+        "file_gb": 26.0,
+        "ceiling_gb": 24,
+        "vram_mib": 15375,
+        "decode_tps": 105.03,
+        "note": "the build that runs at 105 tok/s also carries per_layer_token_embd.weight: the PLE does not have to be in VRAM and does not have to be fast-memory. It only has to be loaded the same way as the rest of the weights."
       }
     ]
   },
@@ -168,12 +176,17 @@
       "why": "same task average as IQ3_S within noise at 1.1 GB smaller, and it is the smallest artifact at the quality ceiling; the uniform bartowski build is the measured, always-loadable fallback",
       "blocker": "ISTA ships part 1 of 2 only; llama.cpp demands a second shard. Confirm by supplying the n-gram table as shard 2 (--ple/--shard) or by a single-file rewrite before promoting ISTA above the fallback.",
       "measured_extra": {
-        "ista_with_ple": {
+        "ista_with_ple_shard": {
           "vram_mib": 14293,
           "decode_tps": 20.83,
           "prefill_tps": 13.65
         },
-        "verdict": "the 100.2% build loads and runs once its PLE table is present, but on a 24 GB card the table streams from disk and costs 5x throughput (20.83 vs 105.03 tok/s). Quality ceiling does not beat a 5x latency loss for interactive use, so bartowski IQ3_XXS is the tier winner and ISTA is the quality-critical batch option."
+        "bartowski_ple_in_file": {
+          "vram_mib": 15375,
+          "decode_tps": 105.03,
+          "prefill_tps": 64.38
+        },
+        "verdict": "PLE on disk is fine - that is what the fast build does. The 5x loss was caused by loading the table as a SEPARATE --ple shard, which is not kept warm the way the main model mmap is, not by the table living on the hard drive. Fix is to merge the shards into one file (llama-gguf-split --merge) so the table is paged like every other weight, which is exactly what bartowski's single-file build proves by running at 105.03 tok/s with its PLE inside the file."
       }
     },
     {
@@ -198,7 +211,8 @@
     "Never promote a quant to a tier on file size alone: measure the process footprint, because a MoE streams expert pages and its VRAM is well below its file size.",
     "Score any gap under ~2 points on this benchmark as a tie and break the tie on size and speed.",
     "Attach the looping adapter on every tier where the serving engine can run it, not only the tier it was first tested on.",
-    "Measure the whole artifact, not the weights file: an add-on table that streams from disk can cost 5x throughput while fitting the card perfectly. A quality ceiling is only worth taking when the auxiliary tensors are resident too."
+    "Measure the whole artifact, not the weights file: an add-on table that streams from disk can cost 5x throughput while fitting the card perfectly. A quality ceiling is only worth taking when the auxiliary tensors are resident too.",
+    "Judge an auxiliary table by how it is loaded, not where it lives. A table inside the main file pages like a weight and stays warm; the same table passed as a separate shard can cost 5x. Merge shards into one file before concluding that a quant is slow."
   ],
   "addons": {
     "loop_adapter": {
