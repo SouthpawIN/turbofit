@@ -101,12 +101,23 @@ with the measured evidence in [`references/hardware-lanes.md`](references/hardwa
 | `stream-gguf` | any card ≥ 4 GB, RAM ≥ weights + 4 GB | llama.cpp | quant larger than VRAM, experts from page cache |
 | `unified` | shared memory (Apple silicon, Strix Halo) | mlx / Metal / ROCm | largest quant with headroom |
 
-Measured on one RTX 3090 with Qwen4-35B-A3B (both shards hash-verified against the Hub):
+Measured on one RTX 3090 with Qwen4-35B-A3B, varying only how many MoE layers stay on the CPU:
 
-| Lane | Config | VRAM | decode |
+| Emulated card | Config | VRAM | decode |
 |---|---|---|---|
-| `resident-gguf` | `-ngl 999 --fit off` | 11.3 GB | **113.5 tok/s** |
-| `stream-gguf` | `--n-cpu-moe 12 --fit off` | **8.8 GB** | **46.5 tok/s** |
+| 24 GB | `-ngl 999 --fit off` | 11.3 GB | **114.7 tok/s** |
+| 8 GB | `--n-cpu-moe 12 --fit off` | 8.8 GB | **44.2 tok/s** |
+| 4 GB | `--n-cpu-moe 30 --fit off` | **5.0 GB** | **25.8 tok/s** |
+
+Under 5 GiB of VRAM decoding a 35B-class MoE at 25.8 tok/s is the whole argument for the stream
+lane. GPU utilisation falls with the offload (90 → 33 → 16%) because the work moves to the CPU —
+the honest trade, not a defect.
+
+One artifact is **known-loadable-blocked**: `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` ships every
+quant as part 1 of 2 with no part 2 published, and llama.cpp refuses both the missing split and a
+rename (`invalid split file name` — `split.count=2` is in the GGUF header). Per that repo's README
+the n-gram table *is* file 2 of 2, so on llama.cpp it is required, not optional. Use a complete
+single-file build instead: `bartowski/Qwen4-35B-A3B-IQ3_XXS.gguf`, 26.00 GB, no split.
 
 An 8 GB card running a 35B-class MoE is the point of the stream lane. Two rules are load-bearing
 and both cost real time to learn: `--fit off` is mandatory — llama.cpp's `--fit on` default caps
