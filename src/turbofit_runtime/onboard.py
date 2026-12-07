@@ -206,6 +206,11 @@ def scan_host(
         if fingerprint.devices
         else float(tier)
     )
+    if tier_source == "explicit":
+        # --tier emulates a machine, so the per-card budget has to follow the
+        # emulation. Leaving it at the host's real device size is how an 8 GB
+        # request came back recommending a rung that needs 17.0 GB per card.
+        per_device = min(per_device, float(tier))
     return HostScan(
         hardware=fingerprint,
         tier_gb=tier,

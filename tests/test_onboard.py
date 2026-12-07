@@ -117,6 +117,24 @@ def test_scan_lets_an_explicit_tier_win() -> None:
     assert (scan.tier_gb, scan.tier_source) == (24, "explicit")
 
 
+def test_explicit_tier_caps_the_per_card_budget() -> None:
+    """--tier emulates a machine, so the per-card budget shrinks with it.
+
+    Regression: tier_gb was honoured for the label only, while per_device_gb
+    kept the host's real device size. On a 48 GB box, `--tier 8` then
+    recommended the very same rung as `--tier 24` and justified it as "10.9 GB
+    per card" -- a download that could never load on the machine being emulated.
+    """
+    scan = scan_host(_host(), ram_bytes=8 * GIB, flags=AVX512, tier_gb=8)
+    assert (scan.tier_gb, scan.tier_source) == (8, "explicit")
+    assert scan.per_device_gb == 8
+
+    # The host's own tier is not an emulation and must keep its real device size.
+    host = scan_host(_host(), ram_bytes=128 * GIB, flags=AVX512)
+    assert host.tier_source == "host"
+    assert host.per_device_gb == 48
+
+
 def test_plan_downloads_only_the_recommendation_with_its_sizes(tmp_path) -> None:
     plan = _plan(tmp_path)
 
