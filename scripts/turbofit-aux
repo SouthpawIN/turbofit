@@ -62,12 +62,12 @@ cmd_up() {
   # engine is built with a CUDA backend later. The aux lane is RAM-only by construction.
   export CUDA_VISIBLE_DEVICES="" COLI_CUDA=0
   case "$engine" in
-    c)    ( cd "$C_ENGINE" && COLI_RAM_GB="${COLI_RAM_GB:-200}" exec python3 c/coli serve --model "$MODEL" --port "$PORT" ) >"$LOG" 2>&1 &
+    c)    ( cd "$C_ENGINE" && COLI_RAM_GB="${COLI_RAM_GB:-200}" exec setsid python3 c/coli serve --model "$MODEL" --port "$PORT" ) >"$LOG" 2>&1 &
           echo $! > "$PIDFILE";;
     rust) echo "WARN: C engine cannot load this container; falling back to the Rust port." >&2
           echo "WARN: the Rust port ships SCALAR reference kernels - expect ~0.1-0.2 tok/s on x86." >&2
           ( cd "$RUST_ENGINE" && COLI_RAM_GB="${COLI_RAM_GB:-200}" COLI_CTX="${COLI_CTX:-8192}" \
-              exec ./target/release/coli serve "$MODEL" "$PORT" ) >"$LOG" 2>&1 &
+              exec setsid ./target/release/coli serve "$MODEL" "$PORT" ) >"$LOG" 2>&1 &
           echo $! > "$PIDFILE";;
     *)    echo "FAIL: no colibri engine found (looked for $C_ENGINE/c/coli and $RUST_ENGINE/target/release/coli)"; return 1;;
   esac
