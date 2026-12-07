@@ -150,8 +150,8 @@ moves untouched experts to system RAM; the PLE stays on SSD in every row. Every 
 | tier | `--n-cpu-moe` | peak VRAM | decode @ 64K | fits? |
 |---|---|---|---|---|
 | **4 GB** | 40 (+`-ctk q8_0 -ctv q8_0`) | 3,659 MiB | **18.36 tok/s** | ✅ |
-| 8 GB | 32 | 5,582 MiB | 21.56 tok/s — *pre-floor, pending re-measure* | ✅ |
-| 16 GB | 8 | 12,651 MiB | 44.71 tok/s — *pre-floor, pending re-measure* | ✅ |
+| 8 GB | 32 | 6,211 MiB | **19.51 tok/s** | ✅ |
+| 16 GB | 8 | 13,383 MiB | **48.10 tok/s** | ✅ |
 | **24 GB** | resident | 16,753 MiB | **109.59 tok/s** | ✅ |
 
 **The floor is affordable.** Going from 4k to 64K the 4 GB tier moved 18.86 → 18.36 tok/s and the
@@ -160,7 +160,8 @@ moves untouched experts to system RAM; the PLE stays on SSD in every row. Every 
 25.28 KiB/token and only its 10 full-attention layers hold one — 30 of 40 carry fixed-size recurrent
 state instead. A 4 GB card serves 64K with the KV cache quantised rather than the context cut.
 
-Rows still marked *pre-floor* were measured at 4,096 tokens before the rule existed. They are kept and
+Every row on that ladder is now measured at 65,536 tokens. Rows measured at 4,096 before the rule
+existed are labelled *pre-floor* rather than deleted. They are kept and
 labelled, not deleted, and are superseded in `references/tier-sandbox-results.json` where a floor run
 exists — a number whose context is unknown is not comparable to one whose context is 32,768.
 
