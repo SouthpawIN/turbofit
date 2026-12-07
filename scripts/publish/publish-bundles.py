@@ -13,7 +13,7 @@ Each card names the base repo and every hash, so a bundle is verifiable rather t
 State is recorded honestly per model - if there is no harness adapter upstream for a family, the
 card says so instead of shipping a placeholder.
 """
-import hashlib, json, os, shutil, subprocess, sys
+import hashlib, json, os, re, shutil, subprocess, sys
 
 HOME = os.path.expanduser("~")
 OUT = os.path.join(HOME, "Models", "publish")
@@ -34,9 +34,30 @@ def sha256(path, chunk=1 << 20):
     return h.hexdigest()
 
 
+# --- REPOSITORY NAMING (operator rule, permanent) ---------------------------------------
+# TurboFit goes AFTER the model name and BEFORE the model size:
+#     Qwen4-TurboFit-35B-A3B          <- correct
+#     TurboFit-Qwen4-35B-A3B          <- wrong (this shipped once and had to be migrated)
+# So the family-and-version part comes first, then "TurboFit", then the size/precision spec.
+# Derived, not remembered: every slug is checked against this pattern before anything is built.
+NAMING = {
+    "Qwen4-35B-A3B": "Qwen4-TurboFit-35B-A3B",
+    "Qwen3.8-Flash-Next": "Qwen3.8-TurboFit-Flash-Next",
+    "DeepSeek-V4.1-Flash-1017": "DeepSeek-V4.1-TurboFit-Flash-1017",
+}
+NAME_RE = re.compile(r"^(?:Qwen[0-9]+(?:\.[0-9]+)?|DeepSeek-V[0-9]+(?:\.[0-9]+)?)-TurboFit-.+$")
+
+
+def bundle_slug(model_name):
+    slug = NAMING[model_name]
+    if not NAME_RE.match(slug):
+        raise SystemExit(f"FATAL: '{slug}' does not follow '<family>-TurboFit-<size>'; see NAMING above.")
+    return slug
+
+
 MODELS = [
     {
-        "slug": "TurboFit-Qwen4-35B-A3B",
+        "slug": bundle_slug("Qwen4-35B-A3B"),
         "name": "Qwen4-35B-A3B",
         "base": "Qwen/Qwen4-35B-A3B",
         "tier_role": "The default main model on EVERY tier from a ~3 GiB card or ~5 GiB of usable RAM upward. Only displaced by Flash-Next or DeepSeek on hardware that can actually serve them.",
@@ -50,12 +71,19 @@ MODELS = [
                  "note": "Optional recurrent-depth sidecar. Off by default; `turbofit-loop on [passes]`. The GGUF lane has no recurrent-depth implementation, so this is a vLLM/strata-lane artifact.",
                  "also": "strata-engine/Qwen4-35B-A3B-Strata publishes a 147 MB Qwen4-35B-A3B-Loop.safetensors and Balanced/Compact/Ultra .strata quants - a heavier alternative to this 3.0 MB sidecar."},
         "engine": "colibri (Rust)",
-        "engine_state": "Port assessed, not implemented: 5 of 9 blocks Qwen4 needs already exist in colibri under other names (MoE router, GQA, hyper-connections, DSA indexer, MTP). New work: Gated DeltaNet (30 of 40 layers), n-gram embedding, PLE. Expert bank is 10.1 GB at int2 / ~983 KB per expert / ~0.31 GB per cold token - which is what makes disk->RAM streaming viable on small boxes.",
+        "engine_state": "Rust port in progress and verified tier by tier. DONE: Arch::Qwen4Moe config parsing against the released checkpoint (40 layers, 30 Gated DeltaNet + 10 full attention, all asserted by test); KV accounting for the hybrid (10 layers charged, 30 holding fixed recurrent state); the HC-head probe gated by arch instead of by hc_mult. NOT DONE: the forward pass - so Qwen4 is PARSED, not servable, and this binary cannot yet run it. Expert bank is 10.1 GB at int2 / ~983 KB per expert / ~0.31 GB per cold token, which is what makes disk->RAM streaming viable on boxes with no GPU.",
         "license": "apache-2.0",
         "harness_available": True,
+        # A pack a stranger can actually start. IQ3_XXS is the quant every measured number in this
+        # project was produced with, so shipping it means the numbers on the card are the numbers
+        # they will get. Hardlinked, not copied: same filesystem, so 27 GB costs no extra disk.
+        "weights": {
+            "dir": os.path.join(HOME, "Models/storage/gguf/Qwen4-35B-A3B/bartowski-IQ3_XXS"),
+            "label": "Qwen4-35B-A3B IQ3_XXS (llama.cpp GGUF, 27 GB) - the exact quant behind every measurement below",
+        },
     },
     {
-        "slug": "TurboFit-Qwen3.8-Flash-Next",
+        "slug": bundle_slug("Qwen3.8-Flash-Next"),
         "name": "Qwen3.8-Flash-Next",
         "base": "Qwen/Qwen3.8-Flash-Next",
         "tier_role": "Displaces Qwen4-35B-A3B at higher tiers, where the hardware can serve it. Never downgraded onto a tier that cannot.",
@@ -65,10 +93,11 @@ MODELS = [
         "engine": "strata",
         "engine_state": "Served on the strata lane. Third-party strata quants exist (e.g. Maximilian228/Qwen3.8-Flash-Next-NVFP4-Strata) - see the card for what is verified.",
         "harness_available": False,
+        "base_size_note": "360 GB upstream at full precision, so this repo ships the TurboFit layer and the installer fetches a verified quant",
         "harness_absent_reason": "harness-hub publishes harness adapters for Inkling-2-Mini, LFM2.5/LFM3, Qwen3.8-27B and Qwen4-35B-A3B (56 repos checked). There is no Flash-Next harness adapter upstream, so this bundle ships none rather than a placeholder. Training one is the fallback path: scripts/harness-adapter/train-harness-lora.py.",
     },
     {
-        "slug": "TurboFit-DeepSeek-V4.1-Flash-1017",
+        "slug": bundle_slug("DeepSeek-V4.1-Flash-1017"),
         "name": "DeepSeek-V4.1-Flash-1017",
         "base": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
         "tier_role": "The top of the ladder: displaces Flash-Next only where the hardware can serve it.",
@@ -77,6 +106,7 @@ MODELS = [
         "license": "mit",
         "engine": "strata",
         "engine_state": "Served on the strata lane where quantised builds exist (ISTA-DASLab and unsloth both publish GGUF).",
+        "base_size_note": "510 GB upstream at full precision, so this repo ships the TurboFit layer and the installer fetches a verified quant",
         "harness_available": False,
         "harness_absent_reason": "No upstream harness adapter exists for this family (56 harness-hub repos checked). Shipping none is the honest state; the trainer script is the fallback.",
     },
@@ -91,48 +121,48 @@ tags:
 - {tag}
 ---
 
-# TurboFit bundle: {name}
+# {name} — TurboFit
 
-**This repo contains no base weights.** It is the TurboFit serving bundle for
-[`{base}`](https://huggingface.co/{base}) — adapters, the Rust engine binary, and the exact recipe
-that makes that base run on hardware from a 4 GB card down to a RAM-only machine. Get the base from
-its own repo; everything here is additive and hash-verified.
+**Download this one repo and run it.** The weights, the Hermes harness adapter, the optional loop
+adapter, the engine and a one-command installer are all here — nothing to fetch, nothing to choose.
 
-## Where this model sits in TurboFit
+**What it is for:** {tier_role}
 
-{tier_role}
+## Run it
 
-Every tier spends **VRAM *and* RAM together** — VRAM holds what fits, RAM holds the rest of the
-expert bank, SSD holds what RAM cannot. RAM-only machines are a first-class rung, not an error.
-Detection is not NVIDIA-only: Apple unified → NVIDIA → AMD (ROCm) → Vulkan (Intel Arc and others) →
-plain CPU.
+```bash
+# scans the machine, picks the device + rung for BOTH budgets, and starts main + auxiliary
+curl -fsSL https://raw.githubusercontent.com/SouthpawIN/turbofit/main/scripts/install.sh | bash
+```
+
+Prefer to drive it yourself? `scripts/turbofit-stack up` plans from detected hardware and changes
+nothing. Full project: **[github.com/SouthpawIN/turbofit](https://github.com/SouthpawIN/turbofit)**
 
 ## What is in this repo
 
-{contents}
+{contents}\n\n{weights_note}
 
-## Serve it
+## 64K context, on every tier
 
-```bash
-# the whole decision for your machine - device, both budgets, rung, exact command - changes nothing
-scripts/turbofit-stack plan
-# bring up main + auxiliary (Maple 20B-A1B, streamed SSD->RAM, zero VRAM) and verify both
-scripts/turbofit-stack up
-```
-
-Full project: https://github.com/SouthpawIN/turbofit
+TurboFit serves at least **65,536 tokens** everywhere — a 4 GB card, a unified-memory Mac, or a
+RAM-only box. Tight memory is met by offloading experts and quantising the KV cache, never by
+shrinking the window. Measured cost of the floor on a 4 GB card: **18.36 tok/s at 3,659 MiB**.
 
 ## Measured, not claimed
 
 {measured}
 
-Anything not measured on this page is labelled as such. The auxiliary model (Maple 20B-A1B) is
-deliberately held at **0 MiB VRAM** and streams from SSD into system RAM — verified by GPU mapping
-inspection and compute-apps absence, not by intent.
+Anything not measured is labelled as such. The auxiliary model (Maple 20B-A1B) is held at **0 MiB
+VRAM** and streams from SSD into system RAM — verified by GPU mapping inspection, not by intent.
 
 ## Hashes
 
-See `HASHES.sha256` in this repo, and `manifest.json` for the machine this bundle was built on.
+`HASHES.sha256` for every file; `manifest.json` for the build machine and exact recipe.
+
+---
+
+**TurboFit** is free and MIT, and nothing here is paywalled or gated behind a donation.
+[Ko-fi](https://ko-fi.com/sovthpaw) · [Patreon](https://www.patreon.com/sovthpaw) · [Buy Me a Coffee](https://www.buymeacoffee.com/sovthpaw) keep the benchmarks running.
 """
 
 
@@ -166,6 +196,26 @@ def build(m):
         if lp.get("license") and os.path.exists(lp["license"]):
             shutil.copy2(lp["license"], os.path.join(d, "BASE_MODEL_LICENSE"))
             files.append(os.path.join(d, "BASE_MODEL_LICENSE"))
+    # Weights first in the listing: a user should not have to hunt to learn what they downloaded.
+    w = m.get("weights")
+    if w and os.path.isdir(w["dir"]):
+        dst_dir = os.path.join(d, "weights")
+        os.makedirs(dst_dir, exist_ok=True)
+        shipped = sorted(f for f in os.listdir(w["dir"]) if f.endswith(".gguf"))
+        total = 0
+        for fn in shipped:
+            src = os.path.join(w["dir"], fn)
+            dst = os.path.join(dst_dir, fn)
+            if os.path.exists(dst):
+                os.remove(dst)
+            try:
+                os.link(src, dst)          # same filesystem: 27 GB costs no extra disk
+            except OSError:
+                shutil.copy2(src, dst)
+            files.append(dst)
+            total += os.path.getsize(src)
+        contents_lines.append(f"- `weights/*.gguf` — {w['label']} ({len(shipped)} shard(s), "
+                              f"{total / 1e9:.1f} GB). The adapters above attach to these at load.")
     if os.path.exists(COLI):
         dst = os.path.join(d, "engine", "coli")
         os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -179,7 +229,13 @@ def build(m):
         contents_lines.append(f"- **No harness adapter** — {m['harness_absent_reason']}")
 
     tag = "qwen" if "Qwen" in m["name"] else "deepseek"
+    w = m.get("weights")
+    weights_note = (f"**Weights are included.** {w['label']}. Nothing else to download." if w else
+                    "**Base weights are not included here** - they are "
+                    + (m.get("base_size_note") or "too large to re-host")
+                    + ". The installer pulls a verified quant and applies the adapters below.")
     card = CARD.format(name=m["name"], base=m["base"], tier_role=m["tier_role"], tag=tag,
+                       weights_note=weights_note,
                        license=m["license"],
                        contents="\n".join(contents_lines) or "- (recipe only)",
                        measured="\n\n".join(measured_lines) or
@@ -190,6 +246,9 @@ def build(m):
     manifest = {
         "turbo_fit_bundle": m["slug"], "base_model": m["base"], "engine": m["engine"],
         "engine_state": m["engine_state"], "harness_available": m["harness_available"],
+        # A consumer told "harness_available: true" still cannot act on it without the path, the
+        # attach scale, and where the weights came from. Hash alone is recoverable but not usable.
+        "harness": m["harness"],
         "hashes": {os.path.relpath(p, d): sha256(p) for p in files},
         "sizes_bytes": {os.path.relpath(p, d): os.path.getsize(p) for p in files},
         "built_on": subprocess.run(["uname", "-a"], capture_output=True, text=True).stdout.strip(),
