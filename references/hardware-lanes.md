@@ -74,8 +74,12 @@ training job, not a config change, and it is the one item on this list TurboFit 
 VRAM**, and it is a passive lookup table — one row read per token, never an operand of a
 matrix product. It changes neither speed nor VRAM. llama.cpp loads the model without it:
 ISTA's own usage example passes only the `-00001` file. TurboFit does not ship it, does not
-require it, and does not count it in any lane budget. What looks like a "second shard"
-(`-00002-of-00002`) is this table, which is why two different quants served an identical file.
+require it, and does not count it in any lane budget.
+
+Naming trap worth knowing per publisher: in the **ISTA** builds the `-00002-of-00002` file is
+this n-gram table (one table serves every build, hence identical across quants). In the
+**unsloth** builds shard 2 is real weight data — a genuine second shard that must be
+hash-checked independently, which is exactly how the bad IQ2_XXS shard was caught.
 
 ### Loop adapter — available and togglable
 

@@ -86,6 +86,49 @@ Auto keeps picking the wrong model for my card — fix it.
 
 ---
 
+## Lanes — one codebase, every device
+
+TurboFit is not tuned for one workstation. A **lane** is the pairing of a hardware gate, an
+engine, and an artifact shape; TurboFit picks a lane from measured free VRAM and falls back up
+the list until one fits. Machine-readable in [`references/serve-lanes.json`](references/serve-lanes.json),
+with the measured evidence in [`references/hardware-lanes.md`](references/hardware-lanes.md).
+
+| Lane | Gate | Engine | Artifact |
+|---|---|---|---|
+| `resident-nvfp4` | Blackwell `sm_120a`, ≥32 GB, driver ≥580 | qwengine | NVFP4 safetensors |
+| `resident-gguf` | free VRAM ≥ weights + 1.5 GB | llama.cpp ≥ 5bc3f57 | any GGUF quant that fits whole |
+| `split-gguf` | 2+ cards, sum ≥ weights + 2 GB | llama.cpp | larger quant across cards |
+| `stream-gguf` | any card ≥ 4 GB, RAM ≥ weights + 4 GB | llama.cpp | quant larger than VRAM, experts from page cache |
+| `unified` | shared memory (Apple silicon, Strix Halo) | mlx / Metal / ROCm | largest quant with headroom |
+
+Measured on one RTX 3090 with Qwen4-35B-A3B (both shards hash-verified against the Hub):
+
+| Lane | Config | VRAM | decode |
+|---|---|---|---|
+| `resident-gguf` | `-ngl 999 --fit off` | 11.3 GB | **113.5 tok/s** |
+| `stream-gguf` | `--n-cpu-moe 12 --fit off` | **8.8 GB** | **46.5 tok/s** |
+
+An 8 GB card running a 35B-class MoE is the point of the stream lane. Two rules are load-bearing
+and both cost real time to learn: `--fit off` is mandatory — llama.cpp's `--fit on` default caps
+VRAM silently and leaves layers on the CPU — and the first request after idle is ~3× slower, so
+discard one prompt before timing anything.
+
+**Add-ons, per lane.** `scripts/lane-sandbox.py` emulates any VRAM ceiling and measures KV per
+token from a context sweep, so a tier is measured rather than extrapolated.
+
+- **Loop adapter — togglable.** [`halofx/Qwen4-35B-A3B-Looping-Adapter`](https://huggingface.co/halofx/Qwen4-35B-A3B-Looping-Adapter)
+  (3 MiB, runtime sidecar; base weights stay frozen). `serve.sh stock` / `serve.sh loop`,
+  `QWEN4_LOOP_PASSES`, `QWEN4_LOOP_STRENGTH`, `VLLM_PLUGINS=qwen4_looping`. vLLM and qwengine
+  lanes only — llama.cpp has no recurrent-depth path, so no GGUF lane can loop.
+- **Harness adapter.** `harness-hub` publishes Hermes-adapted models (`Qwen3.8-27B-hermes-adapted`
+  and others) but **none for Qwen4**; the nearest is an opencode-target LoRA that loads via `--lora`.
+  A Hermes adapter for Qwen4 is a GRPO training job, not a download.
+- **N-gram table — excluded.** 40.96 GB BF16 / 21.76 GB Q8_0 of system RAM for a passive lookup
+  table that changes neither speed nor VRAM. Not shipped, not required, not in any budget.
+- **Vision.** `mmproj-Qwen4-35B-A3B-BF16.gguf` (861 MiB) via `--mmproj`.
+
+---
+
 ## What it does at runtime
 
 | Dial | Meaning |
