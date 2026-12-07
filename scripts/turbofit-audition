@@ -66,32 +66,61 @@ def detect() -> dict:
     return found
 
 
-def measure(engine: str, endpoint: str, tier: str, ctx: int, label: str, model_hint: str) -> dict:
-    body = json.dumps({"prompt": PROMPT, "n_predict": 96, "temperature": 0,
+def _once(url: str, n_predict: int) -> tuple:
+    """One request. Returns (tps, wall, n_out, n_in, prefill_tps) or raises."""
+    body = json.dumps({"prompt": PROMPT, "n_predict": n_predict, "temperature": 0,
                        "cache_prompt": False}).encode()
-    url = endpoint.rstrip("/") + "/v1/completions"
     req = urllib.request.Request(url, data=body,
                                  headers={"Content-Type": "application/json"}, method="POST")
     t0 = time.time()
-    try:
-        with urllib.request.urlopen(req, timeout=1800) as fh:
-            d = json.load(fh)
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-        return {"engine": engine, "tier": tier, "ok": False, "error": str(exc)[:200],
-                "endpoint": endpoint, "when": time.strftime("%Y-%m-%d %H:%M")}
+    with urllib.request.urlopen(req, timeout=1800) as fh:
+        d = json.load(fh)
     wall = time.time() - t0
     usage = d.get("usage") or {}
     timings = d.get("timings") or {}
     n_out = timings.get("predicted_n") or usage.get("completion_tokens") or 0
     n_in = timings.get("prompt_n") or usage.get("prompt_tokens") or 0
     tps = timings.get("predicted_per_second") or (n_out / wall if wall and n_out else 0.0)
+    return float(tps), wall, n_out, n_in, float(timings.get("prompt_per_second") or 0.0)
+
+
+def measure(engine: str, endpoint: str, tier: str, ctx: int, label: str, model_hint: str) -> dict:
+    """Measure a lane after warming it, and keep the cold number as evidence, not as the result.
+
+    The first request after a start or a model load is not the machine's speed: weights and expert pages
+    are still arriving from storage. Measured on this box, three consecutive requests of 128 tokens came
+    back at 17.44, 94.35 and 99.96 tok/s - so a single-shot benchmark under-reports a 7200 rpm HDD lane by
+    ~6x and would have made us reject hardware that is fine.
+
+    Procedure: one cold request (recorded separately as cold_tps), WARMUP further requests discarded, then
+    SAMPLES timed requests, and the median of the samples is the headline number.
+    """
+    url = endpoint.rstrip("/") + "/v1/completions"
+    warmup = int(os.environ.get("TURBOFIT_AUDITION_WARMUP", "2"))
+    samples = max(1, int(os.environ.get("TURBOFIT_AUDITION_SAMPLES", "3")))
+    stamp = time.strftime("%Y-%m-%d %H:%M")
+    try:
+        cold, _, _, _, _ = _once(url, 24)
+        for _ in range(warmup):
+            _once(url, 24)
+        xs = [_once(url, 96) for _ in range(samples)]
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+        return {"engine": engine, "tier": tier, "ok": False, "error": str(exc)[:200],
+                "endpoint": endpoint, "when": stamp}
+    tps_list = sorted(round(x[0], 2) for x in xs)
+    mid = tps_list[len(tps_list) // 2]
+    warm = min(xs, key=lambda x: abs(x[0] - mid))
     return {
         "engine": engine, "tier": tier, "ok": True, "endpoint": endpoint,
         "ctx": ctx, "model": model_hint, "label": label,
-        "decode_tps": round(float(tps), 2),
-        "prefill_tps": round(float(timings.get("prompt_per_second") or 0.0), 2),
-        "prompt_tokens": n_in, "completion_tokens": n_out, "wall_s": round(wall, 2),
-        "denominator": DENOM, "when": time.strftime("%Y-%m-%d %H:%M"),
+        "decode_tps": round(mid, 2),
+        "cold_tps": round(cold, 2),
+        "sample_tps": tps_list,
+        "warmup_requests": warmup,
+        "prefill_tps": round(warm[4], 2),
+        "prompt_tokens": warm[3], "completion_tokens": warm[2], "wall_s": round(warm[1], 2),
+        "denominator": DENOM + f"; median of {samples} samples after {warmup} warmups",
+        "when": stamp,
     }
 
 
