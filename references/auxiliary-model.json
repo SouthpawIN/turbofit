@@ -1,0 +1,112 @@
+{
+  "schema": "turbofit.auxiliary-model/v1",
+  "role": "auxiliary",
+  "objective": "One auxiliary model for every hardware tier. It runs on every tier because it is small enough to fit the smallest lane and it streams experts from disk to system RAM, so its cost is bounded by RAM and page cache, not by VRAM. The main model answers; this answers everything else - titling, summarising, compaction, tool-argument repair, sub-agent work - so those calls stop billing against the primary model.",
+  "selection_rationale": [
+    "Auxiliary work is high-frequency and low-difficulty. Paying primary-model rates for it is the largest avoidable token cost in the system.",
+    "It must never compete with the main model for VRAM. A streaming-expert engine keeps resident weights near 1-2 GiB and pages the rest, so it coexists with a 15 GiB main lane on a single 24 GiB card.",
+    "Ternary int2 experts with a bit-exact container are acceptable here because auxiliary output is short, checked by the caller, and retried cheaply; they would not be acceptable for the main answer.",
+    "It must be the same artifact on every tier. A per-tier auxiliary model means per-tier prompts, evals and surprises."
+  ],
+  "model": {
+    "id": "maple-preview-speedy-colibri-int2",
+    "hf_repo": "Kanposer/maple-preview-speedy-colibri-int2",
+    "upstream": "deepgrove/maple-preview",
+    "license": "mit",
+    "container_format": "colibri",
+    "engine": "SpeedyColibri",
+    "engine_repo": "https://github.com/GriffinPilz/SpeedyColibri",
+    "engine_language": "rust",
+    "api": "openai-compatible",
+    "measured": {
+      "total_bytes": 6282065039,
+      "total_gib": 5.851,
+      "weights_bytes": 6270582564,
+      "shard_count": 9,
+      "largest_shard_mib": 1686.8,
+      "tokenizer_bytes": 11422654,
+      "source": "summed from the Hub tree API, not from the card"
+    },
+    "architecture": {
+      "params": "20B total / 1B active",
+      "layers": 24,
+      "attention": "GQA 16 query / 4 KV heads, head_dim 128, partial rope 64, per-layer QK-norm",
+      "experts": "256 per layer, top-8, softmax router, no shared expert",
+      "activation": "clamped SwiGLU, limit 7.0",
+      "attention_pattern": "3:1 sliding-window 512 / full, NoPE on the 6 global layers",
+      "expert_quant": "int2 ternary, bit-exact container"
+    },
+    "why_it_streams": "SpeedyColibri is a single-box streaming-expert engine: expert blobs are read from the container on disk into system RAM as needed, so a 20B model serves from a lane far smaller than 20B of VRAM. That is the property the fleet wants - the auxiliary tier should never hold VRAM the main model could use."
+  },
+  "tiers": {
+    "4gb": {
+      "enabled": true,
+      "note": "streaming lane; resident weights fit inside the smallest tier"
+    },
+    "6gb": {
+      "enabled": true,
+      "note": "streaming lane"
+    },
+    "8gb": {
+      "enabled": true,
+      "note": "streaming lane"
+    },
+    "12gb": {
+      "enabled": true,
+      "note": "streaming lane"
+    },
+    "16gb": {
+      "enabled": true,
+      "note": "streaming lane"
+    },
+    "24gb": {
+      "enabled": true,
+      "note": "coexists with a ~15 GiB main lane on the same card"
+    },
+    "unified": {
+      "enabled": true,
+      "note": "unified memory only makes it cheaper; no per-tier artifact change"
+    },
+    "blackwell": {
+      "enabled": true,
+      "note": "no sm_120 specific path required"
+    }
+  },
+  "serving": {
+    "default_port": 8090,
+    "fetch": "scripts/fetch.sh maple-preview",
+    "serve": "scripts/serve.sh maple-preview 8090",
+    "oneshot": "coli gen maple-preview-container \"<prompt tokens>\"",
+    "idempotent": "both scripts verify a complete directory and finish an interrupted one",
+    "build_requirement": "build SpeedyColibri from main; the bf16 IO tier used by this container landed in PR #63"
+  },
+  "hermes_wiring": {
+    "knob": "aux_model",
+    "resolution": "ProviderProfile.resolve_aux_model() -> ProviderProfile.default_aux_model -> curated default_aux_model",
+    "target": "point aux_model at this lane's OpenAI-compatible base URL so titling, summarisation, compaction and sub-agent work resolve here",
+    "verified_in_tree": "agent/auxiliary_client.py::_get_aux_model_for_provider (aux_model appears 124 times in the installed checkout)"
+  },
+  "status": {
+    "registered": true,
+    "container_downloaded": false,
+    "engine_built": false,
+    "served_here": false,
+    "blockers": [
+      "no Rust toolchain on the omarchy host at registration time (cargo absent from PATH and ~/.cargo absent); rustup install started user-level, no sudo required",
+      "the container has not been fetched yet: 6,282,065,039 bytes across 9 shards (6,270,582,564 of them weights)"
+    ]
+  },
+  "provenance": {
+    "repo_created": "2026-08-08T16:34:56.000Z",
+    "downloads_at_registration": 50,
+    "likes": 3,
+    "card_claims": "saves the upstream 40.4 GB BF16 fetch and the conversion step",
+    "caveat": "the card's quality claims are the author's; no eval of this container exists in this repo yet"
+  },
+  "next_actions": [
+    "finish the rustup install, build SpeedyColibri from main, and record `coli --version` plus build duration",
+    "fetch the container and verify all 9 shards against Hub LFS sizes and sha256 before marking container_downloaded",
+    "serve on 8090 and measure decode tok/s and RSS, then record whether resident VRAM stays under 2 GiB",
+    "set aux_model at the lane's base URL only after that measurement, never before"
+  ]
+}
