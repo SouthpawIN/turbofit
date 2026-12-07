@@ -18,6 +18,11 @@ MODEL="${TURBOFIT_AUX_MODEL:-$HOME/Models/coli/maple-preview-container}"
 PORT="${TURBOFIT_AUX_PORT:-8090}"
 C_ENGINE="${TURBOFIT_COLIBRI:-$HOME/Projects/colibri}"
 RUST_ENGINE="${TURBOFIT_SPEEDY:-$HOME/Projects/SpeedyColibri}"
+# The fastest zero-VRAM path measured so far: a GGUF of the same model on llama.cpp's CPU backend.
+# Measured on omarchy 2026-12-08: 22-24 tok/s decode at 65,536 ctx, +0 MiB VRAM, 6.48 GB RSS.
+MAPLE_GGUF="${TURBOFIT_AUX_GGUF:-$HOME/Models/coli/maple-preview-gguf/maple-preview-TQ2_0-head-Q4_K.gguf}"
+LLAMA_SERVER="${TURBOFIT_LLAMA_SERVER:-$HOME/Projects/llama.cpp-qwen4/build-cuda/bin/llama-server}"
+CTX="${COLI_CTX:-65536}"
 STATE="${XDG_CACHE_HOME:-$HOME/.cache}/turbofit/aux"
 mkdir -p "$STATE"
 PIDFILE="$STATE/aux.pid"
@@ -45,7 +50,12 @@ assert_no_gpu() {
 }
 
 pick_engine() {
-  if [ -x "$C_ENGINE/c/coli" ] && python3 "$C_ENGINE/c/coli" doctor --model "$MODEL" >/dev/null 2>&1; then
+  # Order is by MEASURED aux speed, not by which engine is more interesting:
+  #   gguf  ~24 tok/s at 64K, 0 MiB VRAM  (measured)
+  #   c     unknown; the driver is built, the family registration is the open question
+  #   rust  scalar reference kernels, ~0.1-0.2 tok/s on x86 (measured) - a correctness path, not a serving path
+  if [ -f "$MAPLE_GGUF" ] && [ -x "$LLAMA_SERVER" ]; then echo "gguf"; return; fi
+  if python3 "$C_ENGINE/c/coli" doctor --model "$MODEL" >/dev/null 2>&1; then
     echo "c"; return
   fi
   if [ -x "$RUST_ENGINE/target/release/coli" ]; then echo "rust"; return; fi
@@ -62,11 +72,14 @@ cmd_up() {
   # engine is built with a CUDA backend later. The aux lane is RAM-only by construction.
   export CUDA_VISIBLE_DEVICES="" COLI_CUDA=0
   case "$engine" in
+    gguf) ( exec setsid "$LLAMA_SERVER" -m "$MAPLE_GGUF" -ngl 0 -c "$CTX" --parallel 1 \
+              --host 127.0.0.1 --port "$PORT" ) >"$LOG" 2>&1 &
+          echo $! > "$PIDFILE";;
     c)    ( cd "$C_ENGINE" && COLI_RAM_GB="${COLI_RAM_GB:-200}" exec setsid python3 c/coli serve --model "$MODEL" --port "$PORT" ) >"$LOG" 2>&1 &
           echo $! > "$PIDFILE";;
     rust) echo "WARN: C engine cannot load this container; falling back to the Rust port." >&2
           echo "WARN: the Rust port ships SCALAR reference kernels - expect ~0.1-0.2 tok/s on x86." >&2
-          ( cd "$RUST_ENGINE" && COLI_RAM_GB="${COLI_RAM_GB:-200}" COLI_CTX="${COLI_CTX:-8192}" \
+          ( cd "$RUST_ENGINE" && COLI_RAM_GB="${COLI_RAM_GB:-200}" COLI_CTX="${COLI_CTX:-65536}" \
               exec setsid ./target/release/coli serve "$MODEL" "$PORT" ) >"$LOG" 2>&1 &
           echo $! > "$PIDFILE";;
     *)    echo "FAIL: no colibri engine found (looked for $C_ENGINE/c/coli and $RUST_ENGINE/target/release/coli)"; return 1;;

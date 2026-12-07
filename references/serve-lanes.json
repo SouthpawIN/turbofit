@@ -36,7 +36,7 @@
         "min_vram_gb": "model_size + 1.5 (KV at the 32768 floor; halve the KV with -ctk q8_0 -ctv q8_0 if the card is tight)"
       },
       "artifact": "GGUF quant whose VRAM footprint fits the card whole",
-      "command": "llama-server -m <shard1> -c 32768 --parallel 1 -ngl 999 --fit off --jinja",
+      "command": "llama-server -m <shard1> -c 65536 --parallel 1 -ngl 999 --fit off --jinja",
       "why_gate": "--fit off is mandatory. llama.cpp's default --fit on silently caps VRAM and leaves layers on the CPU; the symptom is a slow model on an idle GPU.",
       "measured": {
         "device": "RTX 3090 sm_86 single card",
@@ -59,7 +59,7 @@
           {
             "emulated_card_gb": 24,
             "n_cpu_moe": 0,
-            "ctx": 32768,
+            "ctx": 65536,
             "vram_mib": 11305,
             "decode_tps": 114.66,
             "prefill_tps": 61.5,
@@ -78,7 +78,7 @@
         "total_vram_gb": "model_size + 2"
       },
       "artifact": "larger quant (Q4_K_M / Q4_K_XL) that does not fit one card",
-      "command": "llama-server -m <shard1> -c 32768 --parallel 1 -ngl 999 --fit off --split-mode layer",
+      "command": "llama-server -m <shard1> -c 65536 --parallel 1 -ngl 999 --fit off --split-mode layer",
       "why_gate": "Only worth it when more than one card is actually free; on this box GPU 0 is held by strata, so the lane is unreachable today.",
       "loop_adapter": "not supported on GGUF"
     },
@@ -91,7 +91,7 @@
         "vram_gb": "any (>= 4 preferred)"
       },
       "artifact": "GGUF quant larger than VRAM; experts paged from page cache",
-      "command": "llama-server -m <shard1> -c 32768 --parallel 1 -ngl 999 --n-cpu-moe <N> --fit off -ctk q8_0 -ctv q8_0  # tight devices halve the KV cache; the context stays at the floor",
+      "command": "llama-server -m <shard1> -c 65536 --parallel 1 -ngl 999 --n-cpu-moe <N> --fit off -ctk q8_0 -ctv q8_0  # tight devices halve the KV cache; the context stays at the floor",
       "why_gate": "MoE expert matmuls on CPU become a memory-bandwidth job. Viable only when active parameters per token are small and the quant is lean; it is a capacity lane, never a speed lane.",
       "measured": {
         "verified_at": "2026-12-07",
@@ -242,5 +242,19 @@
     "port": 8090,
     "why": "resident weights stay small so the aux lane never competes with the main model for VRAM",
     "rejected": "ternary GGUF on llama.cpp: measured 0.46-0.53 tok/s because TQ1_0/TQ2_0 have no CUDA kernels in this build"
+  },
+  "aux_lane": {
+    "engine_order_by_measured_speed": [
+      "gguf_cpu",
+      "colibri_c",
+      "speedycolibri_rust_scalar"
+    ],
+    "default": "gguf_cpu",
+    "measured": {
+      "decode_tps": 24.02,
+      "ctx": 65536,
+      "vram_mib": 0,
+      "rss_gb": 6.48
+    }
   }
 }

@@ -12,5 +12,35 @@
     "Expert-read cost on this box includes dm-crypt decryption and btrfs page lookup, so it does not transfer directly to a bare ext4 NVMe - the design must be measured per device, not assumed.",
     "A quiet-window rule: record loadavg + dirty-page state next to every throughput number, or the number is not evidence."
   ],
-  "gate_status": "2.20 tok/s best recorded under light load; 0.90 under load 47.88. Gate is 20. FAIL either way, but the gap must be re-measured on a quiet box before attributing it to the kernel."
+  "gate_status": "2.20 tok/s best recorded under light load; 0.90 under load 47.88. Gate is 20. FAIL either way, but the gap must be re-measured on a quiet box before attributing it to the kernel.",
+  "measured_2026_12_08": {
+    "model": "maple-preview 20B-A1B, deepgrove/maple-preview-TQ2_0-head-Q4_K.gguf (5.9 GB, ternary + Q4_K head)",
+    "engine": "llama.cpp CPU backend, CUDA_VISIBLE_DEVICES unset entirely (-ngl 0), --parallel 1",
+    "context_tokens": 65536,
+    "decode_tps": [
+      22.28,
+      24.11,
+      24.02
+    ],
+    "decode_tps_median": 24.02,
+    "prefill_tps": [
+      89.1,
+      52.5,
+      40.4
+    ],
+    "vram_before_mib": [
+      976,
+      15647
+    ],
+    "vram_after_mib": [
+      976,
+      15647
+    ],
+    "vram_delta_mib": 0,
+    "compute_apps_include_aux_pid": false,
+    "rss_gb": 6.48,
+    "verified_by": "ss -ltnp shows our pid on the port; nvidia-smi memory.used identical before and after; aux pid absent from --query-compute-apps",
+    "note": "This is the first aux number above 1 tok/s. It supersedes the 0.90 tok/s sample, which was the Rust scalar-kernel fallback, not Maple's ceiling.",
+    "port_note": "measured on :8089 after :8091 returned a false 200 - that port is held by an unrelated service, so the first health check was answering for someone else. Always confirm the listening pid before trusting a health code."
+  }
 }
