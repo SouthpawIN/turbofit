@@ -40,6 +40,46 @@
           "seconds": 4.6
         }
       ]
+    },
+    {
+      "tier_gb": 16,
+      "flags_capped": "experts to RAM (mc=8)",
+      "decode_tps": 48.09,
+      "prefill_tps": 59.72,
+      "peak_vram_mib_sample": 12732,
+      "fits_tier": true,
+      "runs": [
+        {
+          "decode_tps": 27.19,
+          "prefill_tps": 59.72,
+          "seconds": 4.1
+        },
+        {
+          "decode_tps": 48.09,
+          "prefill_tps": 44.85,
+          "seconds": 2.1
+        }
+      ]
+    },
+    {
+      "tier_gb": 24,
+      "flags_capped": "resident, PLE on SSD",
+      "decode_tps": 108.16,
+      "prefill_tps": 101.82,
+      "peak_vram_mib_sample": 14914,
+      "fits_tier": true,
+      "runs": [
+        {
+          "decode_tps": 83.74,
+          "prefill_tps": 101.82,
+          "seconds": 1.5
+        },
+        {
+          "decode_tps": 108.16,
+          "prefill_tps": 76.9,
+          "seconds": 1.0
+        }
+      ]
     }
   ],
   "note": "The 4 GB record measuring 15,848 MiB was a sampler bug (it counted other GPUs on the host, including the main model). Removed rather than published. Measurement is a delta from baseline now."

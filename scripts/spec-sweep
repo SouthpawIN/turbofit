@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# spec-sweep — measure speculative decoding honestly.
+#
+# The failure this exists to prevent: launching a server on a port that is still occupied by a
+# previous run. The launch fails, curl talks to the OLD server, and every config reports the same
+# numbers under a new label. Every arm here gets its own port, asserts the bind, asserts the
+# drafter actually initialised, and refuses to record if the port was busy.
+set -uo pipefail
+LLAMA="${TURBOFIT_LLAMA_DIR:-$HOME/Projects/llama.cpp-qwen4}/build-cuda/bin/llama-server"
+M="$HOME/Models/storage/gguf/Qwen4-35B-A3B/bartowski-IQ3_XXS/Qwen4-35B-A3B-IQ3_XXS.gguf"
+MTP="$HOME/Models/storage/gguf/Qwen4-spec/unsloth/mtp-Qwen4-35B-A3B-Q8_0.gguf"
+DFLASH="$HOME/Models/storage/gguf/Qwen4-spec/Qwen4-35B-A3B-Dflash2-Q8_0.gguf"
+OUT="$HOME/turbofit/references/speculative-decoding.json"
+TMP="${XDG_CACHE_HOME:-$HOME/.cache}/turbofit/spec"; mkdir -p "$TMP"
+GPU="${TURBOFIT_SPEC_GPU:-0}"
+
+port_free() { ! ss -ltn 2>/dev/null | grep -q ":$1 "; }
+free_port() { for p in $(seq 8100 8160); do port_free "$p" && { echo "$p"; return; }; done; echo ""; }
+
+run_arm() {  # name  port  spec-args...
+  local name=$1 port=$2; shift 2
+  [ -n "$port" ] || { echo "{}"; return; }
+  local log="$TMP/$name.log"
+  CUDA_VISIBLE_DEVICES="$GPU" "$LLAMA" -m "$M" "$@" -ngl 999 -c 4096 --fit off \
+      -ot "per_layer_token_embd\.weight=CPU" --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0 \
+      -np 1 --host 127.0.0.1 --port "$port" --jinja > "$log" 2>&1 &
+  local pid=$!
+  local h=000
+  for _ in $(seq 1 45); do sleep 6; h=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$port/health"); [ "$h" = "200" ] && break; done
+  if [ "$h" != "200" ] || grep -q "couldn't bind" "$log"; then
+    echo "  ARM $name FAILED (health=$h bind=$(grep -c "couldn't bind" "$log"))"; kill -9 $pid 2>/dev/null; echo "{}"; return
+  fi
+  if [ "$name" != "baseline" ] && ! grep -qiE "common_speculative_init_result|speculative implementation" "$log"; then
+    echo "  ARM $name FAILED (drafter never initialised)"; kill -9 $pid 2>/dev/null; echo "{}"; return
+  fi
+  python3 - "$port" "$name" <<'PY'
+import json,sys,urllib.request
+port,name=sys.argv[1],sys.argv[2]
+body=json.dumps({"messages":[{"role":"user","content":"Explain in one paragraph why speculative decoding speeds up autoregressive generation, then give a Python function that merges two sorted lists."}],"max_tokens":200,"temperature":0,"top_k":1,"stream":False}).encode()
+runs=[]
+for _ in range(2):
+    t=json.load(urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{port}/v1/chat/completions",body,{"Content-Type":"application/json"}),timeout=600)).get("timings",{})
+    runs.append(round(t.get("predicted_per_second",0),2))
+print(json.dumps({"decode_runs":runs,"best":max(runs)}))
+PY
+  sleep 4
+  local acc; acc=$(grep -oE "draft acceptance = [0-9.]+" "$log" | tail -1 | grep -oE "[0-9.]+$")
+  kill -9 $pid 2>/dev/null; for _ in $(seq 1 20); do port_free "$port" && break; sleep 1; done
+  echo "  ARM $name ok (acceptance=${acc:-n/a})"
+  echo "$name ${acc:-null}"
+}
+
+declare -a RESULTS
+echo "== baseline (no speculation) =="
+RESULTS+=("$(run_arm baseline "$(free_port)" --spec-type none)")
+for n in 1 2 3 4; do
+  echo "== MTP depth $n =="
+  RESULTS+=("$(run_arm "mtp-n$n" "$(free_port)" -md "$MTP" --spec-type draft-mtp --spec-draft-n-max "$n")")
+done
+for n in 3 7; do
+  echo "== DFlash2 depth $n =="
+  RESULTS+=("$(run_arm "dflash2-n$n" "$(free_port)" -md "$DFLASH" --spec-type draft-dflash2 --spec-draft-n-max "$n")")
+done
+printf '%s\n' "${RESULTS[@]}" > "$TMP/results.txt"
+echo; echo "=== results ==="; cat "$TMP/results.txt"

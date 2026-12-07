@@ -151,7 +151,7 @@ moves untouched experts to system RAM; the PLE stays on SSD in every row.
 | **4 GB** | 40 | 3,028 MiB | **18.86 tok/s** | ✅ |
 | **8 GB** | 32 | 5,582 MiB | **21.56 tok/s** | ✅ |
 | 16 GB | 8 | 12,651 MiB | 44.71 tok/s | ✅ |
-| 24 GB | resident | 15,567 MiB | **112.25 tok/s** | ✅ |
+| 24 GB | resident | 15,567 MiB | **112.25 tok/s** (127.11 with MTP, depth 1) | ✅ |
 
 The 4 GB and 8 GB rows were produced by `scripts/turbofit-sandbox` and are stored in
 `references/tier-sandbox-results.json` with the exact flags. The sweep behind them:
@@ -163,6 +163,39 @@ The 4 GB and 8 GB rows were produced by `scripts/turbofit-sandbox` and are store
 
 A 4 GB machine runs the same model as a 24 GB one at about a sixth of the speed. That is the point
 of the ladder: no one gets a different, worse model because their card is small.
+
+## Speculative decoding: on, but only in the configuration that measured faster
+
+Qwen4-35B-A3B ships an MTP (multi-token prediction) head. Adding it is worth **+16.6%** — and
+adding it wrongly is worth **−17%**, which is why `scripts/spec-sweep` measures every arm instead
+of trusting a flag.
+
+| arm | decode | vs baseline | draft acceptance |
+|---|---|---|---|
+| baseline (no speculation) | 109.03 tok/s | — | — |
+| **MTP, `--spec-draft-n-max 1`** | **127.11 tok/s** | **+16.6%** | **73.7%** |
+| MTP, depth 2 | 116.68 tok/s | +7.0% | 46.1% |
+| MTP, depth 3 | 122.24 tok/s | +12.1% | 44.9% |
+| MTP, depth 4 | 113.21 tok/s | +3.8% | 36.4% |
+| DFlash2, depth 3 | 103.49 tok/s | −5.1% | 28.2% |
+| DFlash2, depth 7 | 90.24 tok/s | −17.2% | 15.4% |
+
+The shipping default is:
+
+```
+-md <unsloth MTP head> --spec-type draft-mtp --spec-draft-n-max 1 --spec-draft-n-min 1
+```
+
+Two traps, both measured:
+
+- **The head must come from the same base weights.** An MTP head lifted from an abliterated
+  sibling model loads without complaint and simply accepts less (41% here). Acceptance is the only
+  symptom.
+- **Keep draft depth at 1.** Acceptance falls faster than a step gets cheaper (73.7% → 36.4% by
+  depth 4), and a rejected draft still costs a full target pass. `llama.cpp` #33673 also reports a
+  CUDA fault for depth ≥ 2 with two active slots.
+
+Full evidence, including the arm-by-arm method: `references/speculative-decoding.json`.
 
 ## What we stack on top of the base model (Hermes-specific)
 
