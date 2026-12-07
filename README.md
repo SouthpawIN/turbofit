@@ -113,6 +113,12 @@ and both cost real time to learn: `--fit off` is mandatory — llama.cpp's `--fi
 VRAM silently and leaves layers on the CPU — and the first request after idle is ~3× slower, so
 discard one prompt before timing anything.
 
+**KV cache: 25.3 KiB per token, measured** (context swept 512 → 32k at fixed offload; three
+intervals agree within 1%). That is 0.79 GiB at 32k and 3.16 GiB at 128k, because 30 of these 40
+layers are Gated DeltaNet with a constant-size state and only the 10 Qwen Sparse Attention layers
+grow a KV. Decode stays flat across context (114.7 → 113.9 tok/s). **The weights pick the lane,
+not the context** — an 8 GB card can hold 32k of context on this model; it cannot hold the weights.
+
 **Add-ons, per lane.** `scripts/lane-sandbox.py` emulates any VRAM ceiling and measures KV per
 token from a context sweep, so a tier is measured rather than extrapolated.
 
