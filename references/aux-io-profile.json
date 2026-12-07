@@ -1,0 +1,16 @@
+{
+  "measured_on": "omarchy, /dev/mapper/root (dm-crypt over btrfs), 17 TB",
+  "observation": "Load average sat at 23-29 while only 4 threads were runnable. The rest were D-state, so the aux lane's ceiling was I/O and writeback, not CPU - which is why thread-count A/B arms were noise (0.96 serial vs 0.66 threaded).",
+  "d_state_evidence": {
+    "dmcrypt_write/2": "the volume is LUKS/dm-crypt: every streamed expert page is decrypted on the read path",
+    "coli @ filemap_get_pages": "expert reads are page-cache misses - the SSD path is genuinely being taken, not RAM",
+    "balance_dirty_pages x3 (tokio)": "writeback throttling while a 2.5 GB torch download was extracting; this is a measurement contaminant, not a model property",
+    "btrfs_sync_log / wait_log_commit": "btrfs log commits under the same write load"
+  },
+  "consequences": [
+    "Never benchmark the aux while anything large is writing to the same filesystem.",
+    "Expert-read cost on this box includes dm-crypt decryption and btrfs page lookup, so it does not transfer directly to a bare ext4 NVMe - the design must be measured per device, not assumed.",
+    "A quiet-window rule: record loadavg + dirty-page state next to every throughput number, or the number is not evidence."
+  ],
+  "gate_status": "2.20 tok/s best recorded under light load; 0.90 under load 47.88. Gate is 20. FAIL either way, but the gap must be re-measured on a quiet box before attributing it to the kernel."
+}
