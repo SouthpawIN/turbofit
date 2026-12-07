@@ -86,6 +86,30 @@ Auto keeps picking the wrong model for my card — fix it.
 
 ---
 
+## Lineup: which model serves which rung
+
+`references/serve-lineup.json` is authoritative here; the lane numbers live in
+`references/serve-lanes.json`.
+
+| rung | main model | measured |
+|---|---|---|
+| every rung Qwen4 can run (4–48 GB) | **Qwen4-35B-A3B IQ3_XXS** (per-tensor, 100.2% of BF16) | 105.03 tok/s @ 15.4 GiB · 44.71 @ 12.7 GiB · 33.55 @ 10.2 GiB |
+| higher tiers | **Qwen Flash Next** (71 GB lane, strata) | 20,554 + 22,534 MiB resident across two cards, 262k ctx |
+| highest tiers | **DeepSeek V4.1 Flash** (strata) | 179 GB on disk across quants; per-quant totals not yet summed |
+
+**Auxiliary, every rung:** Maple 20B-A1B (ternary int2, bit-exact), streamed by SpeedyColibri from
+disk into system RAM, so it never competes with the main model for VRAM. The ternary GGUF route was
+measured and rejected: `TQ1_0`/`TQ2_0` have no CUDA kernels in this build, so it ran at 0.53 tok/s
+on CPU. Registered in `references/auxiliary-model.json`.
+
+Two adapters ride the Qwen4 lane, both toggled per request rather than by restarting anything:
+
+- **Looping adapter** — on wherever the engine has recurrent depth (vLLM), off on llama.cpp, which
+  has no such path.
+- **Hermes harness adapter** — converts to a valid 620-tensor LoRA but cannot bind: the adapter
+  targets `blk.N.attn_gate` while every Qwen4 GGUF carries a fused `attn_qkv_gate`. Needs either an
+  offline merge (loses the toggle) or a loader that can target a column slice (keeps it).
+
 ## Lanes — one codebase, every device
 
 TurboFit is not tuned for one workstation. A **lane** is the pairing of a hardware gate, an

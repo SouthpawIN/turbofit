@@ -182,7 +182,8 @@
         "harness-hub/Qwen3.8-27B-hermes-adapted-GGUF": "GGUF build, loads via --lora"
       },
       "to_build": "GRPO over real Hermes sessions with harness-hub recipe (harness-hub/harness-adapters, scale800-harbor, termgrade-train-harbor)",
-      "closest_now": "krisclarkdev/qwen4-35b-a3b-harness-lora (opencode schema; loads in llama.cpp via --lora)"
+      "closest_now": "krisclarkdev/qwen4-35b-a3b-harness-lora (opencode schema; loads in llama.cpp via --lora)",
+      "blocker": "fused blk.N.attn_qkv_gate [2048,12288] vs LoRA target attn_gate [2048 x 32 x 4096]; llama.cpp cannot target a column slice"
     },
     "mmproj": {
       "status": "available",
@@ -233,5 +234,17 @@
       "removed_bytes": 15537914144
     }
   ],
-  "quant_selection": "references/quant-selection.json"
+  "quant_selection": "references/quant-selection.json",
+  "lineup": "references/serve-lineup.json",
+  "lineup_note": "serve-lineup.json is authoritative for WHICH model serves a rung; this file stays authoritative for measured lane numbers, KV and blocked artifacts.",
+  "auxiliary": {
+    "role": "default auxiliary on every rung",
+    "model": "maple-preview 20B-A1B ternary int2",
+    "served_by": "SpeedyColibri (streaming experts disk -> system RAM)",
+    "container": "Kanposer/maple-preview-speedy-colibri-int2",
+    "reference": "references/auxiliary-model.json",
+    "port": 8090,
+    "why": "resident weights stay small so the aux lane never competes with the main model for VRAM",
+    "rejected": "ternary GGUF on llama.cpp: measured 0.46-0.53 tok/s because TQ1_0/TQ2_0 have no CUDA kernels in this build"
+  }
 }

@@ -1,0 +1,79 @@
+{
+  "schema": "turbofit.serve-lineup/v1",
+  "updated": "2026-12-07",
+  "objective": "One main model per rung, one auxiliary model for every rung. The main model is the largest that still runs at an interactive rate on that rung; the auxiliary model is the same artifact everywhere so prompts, evals and behaviour do not fork by device.",
+  "main_ladder": [
+    {
+      "rung": "every rung Qwen 4 35B A3B can run",
+      "model": "Qwen4-35B-A3B",
+      "artifact": "bartowski/Qwen4-35B-A3B-IQ3_XXS.gguf",
+      "bytes": 27919951168,
+      "sha256": "acae4d8c665486f639bea9dcc43f57a889d8a9c4f1a8b8f0b82cdfb7be005739",
+      "quant_note": "per-tensor allocation; 100.2% of BF16 task average at 3.25 bpw",
+      "engine": "llama.cpp (CUDA)",
+      "measured": [
+        {"tier": "24gb", "vram_mib": 15375, "decode_tps": 105.03, "prefill_tps": 64.38, "gpu_util_pct": 91, "flags": "-ngl 999 --fit off"},
+        {"tier": "16gb", "vram_mib": 12651, "decode_tps": 44.71, "prefill_tps": 42.15, "flags": "--n-cpu-moe 8"},
+        {"tier": "8gb", "vram_mib": 10221, "decode_tps": 33.55, "prefill_tps": 33.68, "flags": "--n-cpu-moe 16"}
+      ],
+      "addons": ["looping_adapter", "harness_adapter"]
+    },
+    {
+      "rung": "higher tiers that can hold a 71 GB lane",
+      "model": "Qwen Flash Next",
+      "engine": "strata",
+      "evidence": "on disk: shard1.gguf 47.0 GB + shard2.gguf 28.8 GB = 71 GB; fallback-chain d0 records 20554 + 22534 MiB resident across two cards at 262144 context",
+      "promotion": "after Qwen4 and before DeepSeek"
+    },
+    {
+      "rung": "highest tiers",
+      "model": "DeepSeek V4.1 Flash",
+      "engine": "strata",
+      "evidence": "on disk 179 GB across quant variants; Q2_K shard 7 measured at 27.9 GB, Q3_K_M shard 1 at 8.0 GB (per-quant totals not yet summed)",
+      "promotion": "only when the rung holds the chosen quant plus KV; never as a default over the Qwen4 lane"
+    }
+  ],
+  "auxiliary": {
+    "model": "maple-preview (Maple 20B-A1B, ternary int2)",
+    "role": "default auxiliary on every rung: titling, summarising, compaction, tool-argument repair, sub-agent turns",
+    "reference": "references/auxiliary-model.json",
+    "engine_of_record": "SpeedyColibri (Rust, streaming experts disk -> system RAM)",
+    "container": "Kanposer/maple-preview-speedy-colibri-int2",
+    "claims_streaming": true,
+    "why_every_rung": "resident weights stay small, experts page from disk into RAM, so the aux lane does not compete with the main model for VRAM",
+    "rejected_path": {
+      "what": "ternary GGUF on llama.cpp (deepgrove_maple-preview-GGUF TQ1_0/TQ2_0, 5.0-6.3 GB on disk)",
+      "why_rejected": "measured: served at 1,388 MiB VRAM and 0.46-0.53 tok/s decode / 1.51 tok/s prefill, because TQ1_0/TQ2_0 have no CUDA kernels in this build (grep of ggml/src/ggml-cuda returns nothing) so the whole model runs on CPU",
+      "verdict": "the GGUF route is real but CPU-bound; the streaming Rust engine is the only path that makes the aux lane fast"
+    }
+  },
+  "addons": {
+    "looping_adapter": {
+      "state": "on by default wherever the engine supports recurrent depth",
+      "toggle": "per-request; never by restarting the server",
+      "llama_cpp": "unsupported - no recurrent-depth path",
+      "vllm": "supported; carrier repos are GPTQ/INT8 Qwen4 builds (halofx INT8-W8A16-GPTQ, palmfuture GPTQ-Int4), usable size not yet summed",
+      "size_bytes": 3146514
+    },
+    "harness_adapter": {
+      "state": "converted and loadable as a GGUF, but cannot bind to any Qwen4 GGUF",
+      "artifact": "harness-lora-qwen4-f16.gguf, 620 tensors, 84708512 bytes",
+      "source": "krisclarkdev/qwen4-35b-a3b-harness-lora, r=32 alpha=64, GRPO on harness rollouts",
+      "blocker": "the adapter targets blk.N.attn_gate.weight (2048 x 32 lora_a, 32 x 4096 lora_b) while every Qwen4 GGUF carries a FUSED blk.N.attn_qkv_gate.weight (2048 x 12288); llama.cpp cannot address a column slice of a fused tensor",
+      "paths_out": ["offline merge into the base (loses the toggle)", "loader support for column-range LoRA targets (keeps a per-request toggle)"],
+      "do_not_repeat": "the loader's 'maybe wrong base model?' hint is wrong - all three candidate bases were checked and none carries attn_gate"
+    }
+  },
+  "blockers": [
+    "harness adapter cannot bind to llama.cpp (fused attn_qkv_gate); needs a merge or a loader patch",
+    "looping adapter needs a vLLM-served Qwen4; no such artifact is installed here yet",
+    "SpeedyColibri container download in progress; aux lane not yet measured on the streaming engine",
+    "48 GB tier promotion of the ISTA 100.2% build is a hypothesis: weights + PLE table both resident has not been measured"
+  ],
+  "rules": [
+    "A rung is promoted only on measured numbers from that rung, never by extrapolation.",
+    "The auxiliary model is identical on every rung; only its port and process count vary.",
+    "An add-on is toggled per request, never by restarting the server.",
+    "A quality ceiling that costs 5x throughput is a batch option, not a serving lane."
+  ]
+}
