@@ -466,6 +466,21 @@ policy can never disagree. `--dry-run` prints every decision and changes nothing
 
 Then, if you want the shell shims: `scripts/install.sh`.
 
+### Make it a service, not a session
+
+A lane started by hand dies with the terminal — and, on a machine where another tool launched it, it
+inherits that tool's memory limit. On this fleet those worker cgroups cap at 4 GiB, so a model read into
+RAM is killed by the kernel with nothing in the log but exit code `-9`. The lane belongs in its own unit:
+
+```bash
+scripts/turbofit-unit install     # ~/.config/systemd/user/turbofit.service, MemoryMax=infinity
+scripts/turbofit-unit enable      # comes up at login: no decisions, no terminal left open
+scripts/turbofit-unit status      # or: logs
+```
+
+`Restart=on-failure` with a 15 s backoff means a lane that trips over a driver hiccup returns by itself,
+and `ExecStop` brings main and auxiliary down together so no orphaned process keeps 20 GB of VRAM.
+
 ## Context floor: 64K, on every device, permanently
 
 **TurboFit serves at least 65,536 tokens (64K) of context on every lane, every tier, every engine — discrete
