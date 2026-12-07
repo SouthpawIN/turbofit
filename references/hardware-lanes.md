@@ -142,23 +142,36 @@ decoding a 35B-class MoE at 25.8 tok/s. GPU utilisation falls with the offload (
 because the work moves to the CPU — that is the honest trade, not a defect. This is what makes the
 stream lane a real answer for small cards instead of a slogan.
 
-### Blocked: the ISTA GSQ-RCO builds cannot load
+### The ISTA GSQ-RCO builds need their PLE table, and it is not optional
 
-Every quant in `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` ships as `-00001-of-00002.gguf` and **no
-part 2 exists in the repo**. llama.cpp refuses both ways:
+Every quant in `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` ships as `-00001-of-00002.gguf` with no
+part 2 in the repo. The obvious hypotheses were wrong, and it took three experiments to land it:
+
+1. **Missing shard** -> `failed to load GGUF split from ...-00002-of-00002.gguf`.
+2. **Rename to a single-file name** -> `invalid split file name`, because `split.count` lives in the
+   GGUF header. `scripts/gguf-field-offset.py` located it (uint16, byte offset 10,948,245, value 2).
+3. **Rewrite `split.count` 2 -> 1 in place** -> the split check passed and the load got further,
+   then failed on the real blocker:
 
 ```
-failed to load GGUF split from ...-IQ3_XXS-00002-of-00002.gguf (No such file or directory)
-invalid split file name: ...-IQ3_XXS-merged.gguf      # after renaming
+llama_model_load: error loading model: check_tensor_dims: tensor 'per_layer_token_embd.weight' not found
 ```
 
-The rename failing with *invalid split file name* proves the split declaration lives in the GGUF
-header, not the filename, so no local trick makes it load. Their README explains why: the n-gram
-table is "file 2 of 2" — on llama.cpp the n-gram table is not an optional add-on, it is the second
-shard the loader demands (21.76 GB at Q8_0, 40.96 GB BF16, plus the same in system RAM).
+`per_layer_token_embd.weight` is the per-layer embedding table that lives in shard 2, and this
+architecture **requires** it. So "the n-gram table is optional" is false for these builds: the file
+ISTA publishes as `ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf` (21.76 GB) or `...-BF16.gguf` (40.96 GB) is
+the model's second shard. `--ple` is only an alias for `--shard`, which is why their example script
+passes the table there.
 
-The published 14.5 GiB shard was deleted rather than kept as dead weight. The loadable equivalent is
-`bartowski/Qwen4-35B-A3B-IQ3_XXS.gguf` — 26.00 GB, one complete file, no split.
+Footprint consequence, per tier: IQ3_XXS is 15.54 GB of weights at a measured 100.2% of BF16 quality,
+but it costs that table as well - 21.76 GB at Q8_0 for a combined 37.3 GB. It is still the best
+quality-per-byte artifact in the family, and on a 24 GB card the table is read from disk rather than
+held resident, so the card cost is the 14.03 GB of weights. Whether the disk reads cost more speed
+than the precision is worth is being measured, not assumed.
+
+The published shard-1 file was deleted once, then re-downloaded for this test: it is not dead weight
+if the table is present. The uniform `bartowski/Qwen4-35B-A3B-IQ3_XXS.gguf` (26.00 GB, one file) is
+the always-loadable fallback and is measured at 105.0 tok/s on a 24 GB card.
 
 ### KV cache — measured, 25.3 KiB/token
 

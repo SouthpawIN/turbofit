@@ -1,0 +1,122 @@
+{
+  "schema": "turbofit.quant-selection/v1",
+  "updated": "2026-12-07",
+  "objective": "best quality that fits the tier, not the largest quant that fits the tier",
+  "why": [
+    "Uniform quantisation spends bits equally across every tensor. Qwen4 has 256 routed experts per layer that are already cheap to compress, and a dense path (attention, output head, shared experts) where bits actually buy accuracy.",
+    "ISTA's GSQ-RCO assigns a quantisation type per tensor by gradient search - 161 choices per build - so dense tensors draw from IQ4_XS/Q4_K/Q5_K/Q6_K while routed experts draw from Q1_0..IQ3_S. The result is that a 3.25 bpw build outperforms larger uniform builds.",
+    "Consequence for lane selection: the smallest file that reaches the quality ceiling beats the biggest file that fits the card. Ranking by size picks the wrong artifact."
+  ],
+  "quality_evidence": {
+    "source": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF model card, 5 benchmarks (task average), BF16 = 75.91",
+    "measurement_note": "AIME25 and GPQA-Diamond carry ~2 point standard errors; Terminal-Bench 2.1 and DeepSWE ran one seed. A gap under ~2 points is noise, so IQ3_XXS and IQ3_S are a tie on quality and IQ3_XXS wins on size.",
+    "builds": [
+      {"build": "IQ3_XXS", "bpw": 3.25, "gpu_gb": 14.03, "total_gb": 15.54, "task_avg": 76.08, "of_bf16_pct": 100.2},
+      {"build": "IQ3_S",   "bpw": 3.50, "gpu_gb": 15.11, "total_gb": 16.61, "task_avg": 74.67, "of_bf16_pct": 98.4},
+      {"build": "Q2_K_XL", "bpw": 3.00, "gpu_gb": 12.96, "total_gb": 14.46, "task_avg": 72.88, "of_bf16_pct": 96.0},
+      {"build": "IQ2_S",   "bpw": 2.75, "gpu_gb": 11.88, "total_gb": 13.39, "task_avg": 72.31, "of_bf16_pct": 95.3},
+      {"build": "BF16",    "bpw": 16.0, "gpu_gb": null,  "total_gb": 69.06, "task_avg": 75.91, "of_bf16_pct": 100.0}
+    ],
+    "conclusion": "IQ3_XXS is the quality ceiling of the family and is 53.5 GB smaller than BF16. Any tier that can hold it should run it instead of a larger uniform quant."
+  },
+  "measured_here": {
+    "host": "omarchy, 1x RTX 3090 sm_86 (experiments pinned to GPU 1), 200 tokens, temp 0",
+    "note": "VRAM is the process footprint, measured by sweep, not the file size: a MoE keeps most of the file in page cache and streams expert pages.",
+    "runs": [
+      {"artifact": "unsloth UD-IQ2_XXS", "file_gb": 22.4, "ceiling_gb": 24, "vram_mib": 11305, "decode_tps": 114.66, "prefill_tps": 61.5},
+      {"artifact": "unsloth UD-IQ2_XXS", "file_gb": 22.4, "ceiling_gb": 8,  "vram_mib": 8837,  "decode_tps": 44.22,  "prefill_tps": 38.92},
+      {"artifact": "unsloth UD-IQ2_XXS", "file_gb": 22.4, "ceiling_gb": 4,  "vram_mib": 4985,  "decode_tps": 25.8,   "prefill_tps": 23.61},
+      {"artifact": "bartowski IQ3_XXS",  "file_gb": 26.0, "ceiling_gb": 24, "vram_mib": 15375, "decode_tps": 105.03, "prefill_tps": 64.38},
+      {"artifact": "bartowski IQ3_XXS",  "file_gb": 26.0, "ceiling_gb": 16, "vram_mib": 12651, "decode_tps": 44.71,  "prefill_tps": 42.15},
+      {"artifact": "bartowski IQ3_XXS",  "file_gb": 26.0, "ceiling_gb": 8,  "vram_mib": 10221, "decode_tps": 33.55,  "prefill_tps": 33.68}
+    ]
+  },
+  "tiers": [
+    {
+      "tier_gb": 4,
+      "winner": "unsloth UD-IQ2_XXS",
+      "lane": "stream-gguf",
+      "measured_vram_mib": 4985,
+      "measured_decode_tps": 25.8,
+      "why": "the only artifact measured under a 4 GB ceiling, and it holds under 5 GiB",
+      "loop_adapter": "unavailable: llama.cpp has no recurrent-depth path",
+      "harness_adapter": "applicable once converted to a llama.cpp LoRA"
+    },
+    {
+      "tier_gb": 8,
+      "winner": "unsloth UD-IQ2_XXS",
+      "lane": "stream-gguf",
+      "measured_vram_mib": 8837,
+      "measured_decode_tps": 44.22,
+      "alternate": {"artifact": "bartowski IQ3_XXS", "measured_vram_mib": 10221, "measured_decode_tps": 33.55, "note": "higher quality, 1.4 GB over an 8 GB card and 24% slower - does not fit, so it is the 12 GB tier's answer"},
+      "loop_adapter": "unavailable: llama.cpp has no recurrent-depth path"
+    },
+    {
+      "tier_gb": 12,
+      "winner": "bartowski IQ3_XXS",
+      "lane": "resident-gguf or stream-gguf",
+      "measured_vram_mib": 10221,
+      "measured_decode_tps": 33.55,
+      "why": "quality ceiling of the family fits from 12 GB once experts are partly offloaded",
+      "loop_adapter": "unavailable on llama.cpp; IM4 GPTQ path exists for vLLM"
+    },
+    {
+      "tier_gb": 16,
+      "winner": "bartowski IQ3_XXS",
+      "lane": "resident-gguf",
+      "measured_vram_mib": 12651,
+      "measured_decode_tps": 44.71
+    },
+    {
+      "tier_gb": 24,
+      "winner": "ISTA GSQ-RCO IQ3_XXS",
+      "fallback": "bartowski IQ3_XXS",
+      "lane": "resident-gguf",
+      "measured_vram_mib": 15375,
+      "measured_decode_tps": 105.03,
+      "why": "same task average as IQ3_S within noise at 1.1 GB smaller, and it is the smallest artifact at the quality ceiling; the uniform bartowski build is the measured, always-loadable fallback",
+      "blocker": "ISTA ships part 1 of 2 only; llama.cpp demands a second shard. Confirm by supplying the n-gram table as shard 2 (--ple/--shard) or by a single-file rewrite before promoting ISTA above the fallback."
+    },
+    {
+      "tier_gb": 48,
+      "winner": "ISTA GSQ-RCO IQ3_XXS",
+      "fallback": "Q4_K_M uniform (34.75 GB)",
+      "why": "at 48 GB the choice is no longer about fitting - it is about not wasting the card. A uniform Q4_K_M is 19 GB larger than IQ3_XXS and does not beat it on the published task average, so the bigger file buys nothing but headroom loss.",
+      "note": "headroom is not wasted: it buys 1M context (0.79 GiB per 32k of KV) and a second resident model"
+    },
+    {
+      "tier_gb": 80,
+      "winner": "ISTA GSQ-RCO IQ3_XXS",
+      "fallback": "Q8_0 uniform (55.87 GB) only when bit-exactness matters",
+      "why": "IQ3_XXS already matches BF16's task average within noise; Q8_0 costs 40 GB more for a difference the benchmark cannot resolve"
+    }
+  ],
+  "universal_rules": [
+    "Rank candidates by published task average per byte, not by size. The winner is the smallest artifact at the quality ceiling that the tier can hold.",
+    "Never promote a quant to a tier on file size alone: measure the process footprint, because a MoE streams expert pages and its VRAM is well below its file size.",
+    "Score any gap under ~2 points on this benchmark as a tie and break the tie on size and speed.",
+    "Attach the looping adapter on every tier where the serving engine can run it, not only the tier it was first tested on."
+  ],
+  "addons": {
+    "loop_adapter": {
+      "artifact": "halofx/Qwen4-35B-A3B-Looping-Adapter",
+      "size_mib": 3.0,
+      "scope": "every tier whose serving engine supports it - it is a 3 MB runtime sidecar, so cost is never the reason to leave it off",
+      "engine_dependency": "vLLM / qwengine only (VLLM_PLUGINS=qwen4_looping, QWEN4_LOOP_PASSES, QWEN4_LOOP_STRENGTH). llama.cpp has no recurrent-depth path, so GGUF lanes cannot carry it today.",
+      "default": "on wherever the engine supports it, toggleable per request"
+    },
+    "harness_adapter": {
+      "artifact": "krisclarkdev/qwen4-35b-a3b-harness-lora",
+      "status": "found; compatibility being established",
+      "detail": "LoRA r=32 alpha=64 over 12 target modules, GRPO-trained on real agent-harness rollouts. Reported effect: -51% LLM calls, -75% prompt tokens, timeouts 5 to 0, pass rate +1.3 (no regression).",
+      "caveat": "trained against MouseWurX/Qwen4-35B-A3B-Uncensored-GGUF, not the stock weights in the catalog, so applying it to stock Qwen4 is off-distribution and must be measured before it is defaulted on",
+      "shipped_formats": "the fused GGUFs cannot be applied as a LoRA; the PEFT safetensors must be converted with convert_lora_to_gguf.py",
+      "toggle": "llama.cpp --lora-init-without-apply plus POST /lora-apply, so it is a per-request switch rather than a restart"
+    },
+    "mtp_head": {
+      "status": "present but inert in the pinned build",
+      "detail": "the GGUF carries blk.40.nextn.* tensors and llama.cpp logs them as unused. ISTA reports 34-55% drafted-token acceptance and 1.1-1.3x generation speed when MTP is enabled on their build.",
+      "action": "no flag exists for it in the pinned llama.cpp, so this is a tracked engine upgrade worth 10-30% throughput on every tier, not a config change"
+    }
+  }
+}

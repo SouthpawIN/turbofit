@@ -226,11 +226,12 @@
   "blocked_artifacts": [
     {
       "artifact": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF (all four quants)",
-      "status": "NOT LOADABLE on llama.cpp",
-      "evidence": "llama-server: 'failed to load GGUF split from ...-IQ3_XXS-00002-of-00002.gguf (No such file or directory)'; renaming to a single-file name gives 'invalid split file name', so the GGUF header itself declares split.count=2. Every quant in that repo ships part 1 of 2 and no part 2 exists on the Hub.",
-      "why": "Per the repo README the n-gram table is 'file 2 of 2', so on llama.cpp the n-gram table is not optional - it is the second shard the loader demands. That is a 21.76 GB (Q8_0) / 40.96 GB (BF16) download plus the same in system RAM.",
-      "resolution": "use a complete single-file build instead; bartowski/Qwen4-35B-A3B-IQ3_XXS.gguf is 26.00 GB, single file, no split",
+      "status": "CONDITIONAL: loadable only with the PLE table present",
+      "evidence": "proven by three experiments: (1) missing split shard, (2) rename -> 'invalid split file name' because split.count=2 is in the GGUF header, (3) split.count rewritten 2->1 in place -> load proceeds, then fails on \"check_tensor_dims: tensor 'per_layer_token_embd.weight' not found\"",
+      "why": "per_layer_token_embd.weight is the per-layer embedding (PLE) table carried by shard 2, and this architecture requires it. The 'ngram' file IS the second shard: Q8_0 is 21.76 GB, BF16 40.96 GB. --ple is only an alias for --shard.",
+      "resolution": "supply ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf via --ple/--shard to run the 100.2%-quality build (37.3 GB total), or use bartowski IQ3_XXS (26.00 GB, single file, measured 105.0 tok/s) with no PLE dependency",
       "removed_bytes": 15537914144
     }
-  ]
+  ],
+  "quant_selection": "references/quant-selection.json"
 }
