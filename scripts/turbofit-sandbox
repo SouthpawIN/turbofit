@@ -52,13 +52,13 @@ LOG="$BOX/server.log"
 PLE=(-ot "per_layer_token_embd\.weight=CPU")
 ADAPTER=()
 case "$VRAM_GB" in
-  4)  MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 40 -c 4096 --fit off "${PLE[@]}"); CAPPED="experts to RAM (mc=40)";;
-  8)  MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 32 -c 4096 --fit off "${PLE[@]}"); CAPPED="experts to RAM (mc=32)";;
-  16) MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 8  -c 4096 --fit off "${PLE[@]}"); CAPPED="experts to RAM (mc=8)";;
-  24) MODEL="$QWEN4"; FLAGS=(-ngl 999 -c 4096 --fit off "${PLE[@]}"); CAPPED="resident, PLE on SSD";;
+  4)  MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 40 -c 32768 -ctk q8_0 -ctv q8_0 --fit off "${PLE[@]}"); CAPPED="experts to RAM (mc=40)";;
+  8)  MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 32 -c 32768 -ctk q8_0 -ctv q8_0 --fit off "${PLE[@]}"); CAPPED="experts to RAM (mc=32)";;
+  16) MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 8  -c 32768 -ctk q8_0 -ctv q8_0 --fit off "${PLE[@]}"); CAPPED="experts to RAM (mc=8)";;
+  24) MODEL="$QWEN4"; FLAGS=(-ngl 999 -c 32768 --fit off "${PLE[@]}"); CAPPED="resident, PLE on SSD";;
   0)  # RAM-only user: no CUDA device is exposed at all, so nothing can silently land on a card.
-      MODEL="$QWEN4"; FLAGS=(-ngl 0 -c 4096 --fit off); CAPPED="RAM only, no GPU exposed";;
-  lfm3) MODEL="$LFM3"; FLAGS=(-ngl 0 -c 4096); ADAPTER=(--lora "$HERMES_LORA"); CAPPED="cpu only, Hermes LoRA";;
+      MODEL="$QWEN4"; FLAGS=(-ngl 0 -c 32768 --fit off); CAPPED="RAM only, no GPU exposed";;
+  lfm3) MODEL="$LFM3"; FLAGS=(-ngl 0 -c 32768); ADAPTER=(--lora "$HERMES_LORA"); CAPPED="cpu only, Hermes LoRA";;
   *)  echo "unknown VRAM tier '$VRAM_GB' (0|4|8|16|24|lfm3)"; exit 2;;
 esac
 [ -f "$MODEL" ] || { echo "FAIL: missing model $MODEL"; exit 1; }

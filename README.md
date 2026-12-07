@@ -426,6 +426,31 @@ hermes → Turbofit gateway :8091 → route state → local runtime
               adaptive controller ┘  probe → policy → reconcile → publish
 ```
 
+## Context floor: 32k, on every device, permanently
+
+**TurboFit serves at least 32,768 tokens of context on every lane, every tier, every engine — discrete
+GPU, unified memory, and RAM-only alike.** Context is a requirement of the product, not a fit knob.
+When a device cannot hold 32k the answer is to free memory, offload experts, or stream the expert bank
+from SSD to RAM. It is never to shrink the window.
+
+That is a rule with teeth, not a slogan: `references/context-requirements.json` holds the floor,
+`scripts/turbofit-check-context` scans the lanes, the rungs, the served commands and these examples,
+and `scripts/release-check` runs it on **every** release — not only the measured ones. It ships with
+the reasons the rule exists, because a rule whose rationale is lost gets negotiated away:
+
+- An agent's working set is not a chat turn. System prompt, tool schemas, file contents and tool
+  results accumulate across a loop, so a 4–8k window truncates the thing that makes the agent useful.
+- A shrunk context is invisible in a benchmark and obvious in use — it reads as a model that "forgot"
+  rather than a lane that was misconfigured, which is how it survives review without a hard floor.
+- The floor is what makes tiers comparable: a 4 GB card and a 48 GB box run the *same* conversation,
+  just slower.
+
+It is affordable because of arithmetic, not optimism. Qwen4's KV is 25.28 KiB/token measured, and only
+on its 10 full-attention layers (the 30 DeltaNet layers hold fixed-size recurrent state): 32,768 tokens
+is **808 MiB**. Where a card is tight, the cache is quantised (`-ctk q8_0 -ctv q8_0`) and the experts
+are offloaded — the context stays at the floor. Maple proves the principle at the hard end: it serves
+32,768 with **zero VRAM**, streaming from SSD into system RAM.
+
 ## Publishing the bundles
 
 `scripts/publish/publish-bundles.py` builds one Hub repo per rung of the model ladder. A TurboFit

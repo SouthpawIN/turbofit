@@ -135,6 +135,7 @@ def get_active_main():
             "port": 0,
             "gpu": -1,
             "size_gb": 0,
+            # context-floor-exempt: an API fallback has no served context to configure
             "ctx": 0,
         }
 
@@ -146,6 +147,7 @@ def get_active_main():
         "port": 11500,
         "gpu": 0,
         "size_gb": 0,
+        # context-floor-exempt: lane is not responding, so it serves nothing at all
         "ctx": 0,
         "status": "not_responding",
     }

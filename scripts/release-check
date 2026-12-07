@@ -66,6 +66,11 @@ PY
 
 python3 scripts/adaptive-acceptance --output /tmp/turbofit-simulated-acceptance.json >/dev/null
 
+# The context floor is a permanent product requirement (references/context-requirements.json).
+# It runs on EVERY release-check, not just --real: a lane that serves less than 32k is wrong even
+# when nothing is measured, and catching it here is cheaper than catching it in a user's agent loop.
+./scripts/turbofit-check-context
+
 if [[ "${1:-}" == "--real" ]]; then
   python3 scripts/adaptive-acceptance --real
   python3 scripts/turbofit-completion-check

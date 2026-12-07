@@ -1,0 +1,34 @@
+{
+  "schema": "turbofit.context-requirements/v1",
+  "status": "PERMANENT - operator requirement, not a tunable default",
+  "updated": "2026-12-08",
+  "context_floor_tokens": 32768,
+  "rule": "TurboFit serves AT LEAST 32768 tokens of context on every lane, every rung, every engine, on every device - discrete GPU, unified memory, and RAM-only alike. Context is a quality requirement of the product, not a fit knob. When a device cannot hold 32k, the answer is to free memory, offload experts, or stream the expert bank from SSD to RAM. It is NEVER to shrink the context window.",
+  "why": [
+    "An agent's working set is not a chat turn: system prompt, tool schemas, file contents, and tool results accumulate across a loop, and a 4-8k window truncates the very thing that makes the agent useful.",
+    "Shrinking context to fit is invisible in a benchmark and catastrophic in use - the failure looks like a model that 'forgot' rather than a lane that was misconfigured, so it survives review unless it is a hard floor.",
+    "The floor is what makes tiers comparable: a 4 GB card and a 48 GB box must run the SAME conversation, just slower. Without it, 'it fits' quietly changes the question."
+  ],
+  "applies_to": [
+    "every lane in references/serve-lanes.json",
+    "every rung in references/tier-matrix.json",
+    "every served command in scripts/ that a user actually runs",
+    "the auxiliary lane (Maple streams from SSD to system RAM and serves 32768)"
+  ],
+  "does_not_apply_to": [
+    "unit-test fixtures and tiny synthetic containers, which use small contexts for speed - those must carry a 'context-floor-exempt' marker saying why"
+  ],
+  "kv_cost_at_floor": {
+    "qwen4_35b_a3b": "25.28 KiB/token measured -> 32768 tokens = 828,375 KiB = 808 MiB, and only on the 10 full-attention layers (the 30 DeltaNet layers hold fixed-size recurrent state)",
+    "implication": "808 MiB is affordable on a 4 GB card once experts are offloaded to RAM or streamed from SSD - which is exactly why the floor is enforceable rather than aspirational"
+  },
+  "worked_example": {
+    "maple_20b_a1b_aux": "serves 32768 while holding ZERO VRAM - the KV and weights live in system RAM, the expert bank streams from SSD. This is the proof that '32k everywhere' is a design constraint we can actually meet on small devices."
+  },
+  "enforcement": {
+    "validator": "scripts/turbofit-check-context",
+    "what_it_does": "scans the lanes, the rungs, the served commands and the README examples for a context size below the floor and exits non-zero, so a low-context lane cannot ship quietly",
+    "verify": "./scripts/turbofit-check-context"
+  },
+  "how_to_change": "Only the operator changes this floor. It is a requirement of the product; if a number here is wrong, the number is wrong, not the rule."
+}

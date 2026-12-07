@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Fail if anything TurboFit serves is configured below the context floor.
+
+The floor lives in references/context-requirements.json and is PERMANENT: 32768 tokens. Shrinking
+context is not a fit strategy - the remedy for a tight device is to offload or stream, never to hand
+the user a 4k window and call the lane viable.
+
+A test fixture may legitimately use a tiny context for speed. Such a line must say so on the line
+that uses it:
+
+    # context-floor-exempt: single-token smoke test
+
+Exit codes: 0 = everything at or above the floor, 1 = at least one violation.
+"""
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REQ = os.path.join(ROOT, "references", "context-requirements.json")
+EXEMPT = "context-floor-exempt"
+
+# What a served command actually looks like across the engines TurboFit drives.
+PATTERNS = [
+    re.compile(r"-c\s+(\d+)"),                       # llama.cpp
+    re.compile(r"--ctx-size\s+(\d+)"),
+    re.compile(r"--context-length\s+(\d+)"),         # sglang
+    re.compile(r"--max-model-len\s+(\d+)"),          # vllm
+    re.compile(r"--ctx\s+(\d+)"),                    # our own wrappers
+    re.compile(r'"ctx"\s*:\s*(\d+)'),
+    re.compile(r'"ctx_tokens"\s*:\s*(\d+)'),
+]
+
+SCAN = [
+    "references/serve-lanes.json",
+    "references/tier-matrix.json",
+    "references/context-requirements.json",
+    "README.md",
+]
+SCAN_DIR = "scripts"
+
+
+def load_floor():
+    with open(REQ) as f:
+        req = json.load(f)
+    floor = req.get("context_floor_tokens")
+    if not isinstance(floor, int) or floor <= 0:
+        sys.exit(f"FATAL: no usable context_floor_tokens in {REQ}")
+    return floor
+
+
+def files_to_scan():
+    out = [os.path.join(ROOT, p) for p in SCAN if os.path.exists(os.path.join(ROOT, p))]
+    d = os.path.join(ROOT, SCAN_DIR)
+    for dirpath, _dirnames, filenames in os.walk(d):
+        for fn in filenames:
+            if fn.endswith((".py", ".sh")) or fn.startswith("turbofit-") or fn == "serve":
+                out.append(os.path.join(dirpath, fn))
+    return out
+
+
+def main():
+    floor = load_floor()
+    violations = []
+    checked = 0
+    for path in files_to_scan():
+        try:
+            with open(path, errors="replace") as f:
+                lines = f.readlines()
+        except OSError:
+            continue
+        for n, line in enumerate(lines, 1):
+            # The marker may sit on the line above a dict literal, where a trailing comment is
+            # awkward. A fixture that uses a small context is fine; an unmarked one is a violation.
+            if EXEMPT in line or (n > 1 and EXEMPT in lines[n - 2]):
+                continue
+            # A documentation sentence quoting a number is not a served setting; only lines that
+            # look like a flag/value are treated as configuration.
+            for pat in PATTERNS:
+                m = pat.search(line)
+                if not m:
+                    continue
+                val = int(m.group(1))
+                checked += 1
+                if val < floor:
+                    rel = os.path.relpath(path, ROOT)
+                    violations.append((rel, n, val, line.strip()[:110]))
+
+    print(f"context floor: {floor:,} tokens  ({os.path.relpath(REQ, ROOT)})")
+    print(f"values checked: {checked} across {len(files_to_scan())} files")
+    if not violations:
+        print("OK - nothing served is below the floor")
+        return 0
+    print(f"\n{len(violations)} VIOLATION(S):")
+    for rel, n, val, snippet in violations:
+        print(f"  {rel}:{n}  {val:,} < {floor:,}   {snippet}")
+    print("\nRemedy is never to accept the smaller number: free memory, offload experts, or stream the")
+    print("expert bank from SSD to RAM. If the line is a test fixture, mark it '{EXEMPT}: <reason>'.")
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
