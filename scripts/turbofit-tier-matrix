@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""turbofit-tier-matrix — every hardware tier, both budgets, and whether it has been simulated.
+
+The tier list is the product's contract with a stranger's machine: 4, 8, 12, 16, 24, 32 or 48 GB of
+VRAM, or no card at all with 8 to 128 GB of RAM, and every combination of the two. This prints the whole
+matrix with what each rung would serve and whether a sandbox has actually measured it.
+
+    scripts/turbofit-tier-matrix              # every tier, simulated or not
+    scripts/turbofit-tier-matrix --unmeasured  # only the rungs with no measurement on record
+    scripts/turbofit-tier-matrix --run-missing # print the exact commands to close the gaps
+
+A tier is a pair of budgets, never one. A 64 GB laptop with no card is tier ram:64, not "a broken 4 GB
+GPU", and it must be listed on equal footing with the cards.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+RESULTS = os.path.join(ROOT, "references", "tier-sandbox-results.json")
+BOXES = os.path.expanduser("~/.cache/turbofit/sandboxes")
+
+VRAM_TIERS = [4, 8, 12, 16, 24, 32, 48]
+RAM_ONLY = [8, 16, 32, 64, 128]
+COMBOS = [(24, 64), (24, 128), (8, 32), (16, 64)]
+
+# Measured expert-offload values (mc) and the VRAM they hold, from scripts/turbofit-sandbox.
+MC = {4: 40, 8: 32, 12: 16, 16: 8, 24: 0, 32: 0, 48: 0}
+FLOOR = 65536
+
+
+def load_results() -> dict:
+    """Index the sandbox record by tier spec: 'vram:0/ram:32' -> 'ram:32', 'vram:24/ram:0' -> '24'."""
+    if not os.path.exists(RESULTS):
+        return {}
+    try:
+        with open(RESULTS) as fh:
+            data = json.load(fh)
+    except json.JSONDecodeError:
+        return {}
+    rows = data.get("tiers", []) if isinstance(data, dict) else data
+    best: dict[str, dict] = {}
+    for r in rows:
+        vram = r.get("tier_gb", 0) or 0
+        ram = r.get("ram_gb", 0) or 0
+        spec = f"ram:{ram}" if not vram else (f"{vram}" if not ram else f"{vram}:{ram}")
+        row = dict(r)
+        row["spec_key"] = spec
+        if spec not in best or (row.get("decode_tps") or 0) > (best[spec].get("decode_tps") or 0):
+            best[spec] = row
+    return best
+
+
+def describe(spec: str) -> tuple[str, str]:
+    """Return (what runs, why) for a tier spec string."""
+    if spec.startswith("ram:"):
+        ram = int(spec.split(":")[1])
+        if ram >= 32:
+            return ("Qwen4 IQ3_XXS, CPU only", f"no card exposed; {ram} GB RAM holds the model with room for KV")
+        return ("Qwen4 IQ2_XXS or LFM3", f"{ram} GB RAM: only the smallest quant leaves room to run")
+    vram = int(spec.split(":")[0]) if ":" in spec else int(spec)
+    mc = MC.get(vram, 0)
+    if mc:
+        return ("Qwen4 IQ3_XXS", f"{vram} GB VRAM, experts to RAM (mc={mc}); floor {FLOOR:,} ctx")
+    return ("Qwen4 IQ3_XXS", f"{vram} GB VRAM: weights resident, PLE table on disk")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--unmeasured", action="store_true")
+    ap.add_argument("--run-missing", action="store_true")
+    a = ap.parse_args()
+
+    results = load_results()
+    specs = [str(v) for v in VRAM_TIERS] + [f"ram:{r}" for r in RAM_ONLY] + \
+            [f"{v}:{r}" for v, r in COMBOS]
+
+    print(f"{'tier':10s} {'what runs':30s} {'measured':>26s}  sandbox")
+    print("-" * 92)
+    missing = []
+    for spec in specs:
+        what, why = describe(spec)
+        tag = spec.replace(":", "r")
+        row = results.get(spec)
+        box = os.path.join(BOXES, f"tier{tag}gb")
+        sim = "dir" if os.path.isdir(box) else "-"
+        if row:
+            got = f"{row.get('decode_tps', 0):6.2f} tok/s @ {row.get('ctx', 0):>9,}"
+        else:
+            got = "not measured"
+            missing.append(spec)
+        if a.unmeasured and row:
+            continue
+        print(f"{spec:10s} {what:30s} {got:>26s}  {sim}")
+        if a.unmeasured:
+            print(f"{'':10s} {why}")
+
+    print(f"\n{len(specs) - len(missing)}/{len(specs)} tiers simulated")
+    if missing:
+        print(f"gaps: {', '.join(missing)}")
+        if a.run_missing:
+            print("\nclose them with:")
+            for spec in missing:
+                print(f"  ./scripts/turbofit-sandbox {spec}")
+    print(f"\nresults: {os.path.relpath(RESULTS, ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

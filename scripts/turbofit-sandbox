@@ -19,7 +19,7 @@
 # and the measured VRAM *and* RSS so a claim can be re-derived without trusting this script.
 set -uo pipefail
 
-SPEC="${1:?usage: turbofit-sandbox <24|8|ram:32|24:64|lfm3>}"
+SPEC="${1:?usage: turbofit-sandbox <24|8|12|ram:32|24:64|lfm3>  (all tiers: scripts/turbofit-tier-matrix)}"
 SMOKE="${TURBOFIT_SANDBOX_SMOKE:-0}"
 # Context is NOT a constant. 65536 is the MINIMUM TurboFit will ever serve; the window should climb
 # to 128K, 256K or the model's native 1M when the device can hold it. Override per run:
@@ -58,6 +58,7 @@ ADAPTER=()
 case "$VRAM_GB" in
   4)  MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 40 -c ${CTX} --parallel 1 -ctk q8_0 -ctv q8_0 --fit off "${PLE[@]}"); CAPPED="experts to RAM (mc=40)";;
   8)  MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 32 -c ${CTX} --parallel 1 -ctk q8_0 -ctv q8_0 --fit off "${PLE[@]}"); CAPPED="experts to RAM (mc=32)";;
+  12) MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 16 -c ${CTX} --parallel 1 -ctk q8_0 -ctv q8_0 --fit off "${PLE[@]}"); CAPPED="experts to RAM (mc=16, 10,930 MiB measured)";;
   16) MODEL="$QWEN4"; FLAGS=(-ngl 999 --n-cpu-moe 8  -c ${CTX} --parallel 1 -ctk q8_0 -ctv q8_0 --fit off "${PLE[@]}"); CAPPED="experts to RAM (mc=8)";;
   24) MODEL="$QWEN4"; FLAGS=(-ngl 999 -c ${CTX} --parallel 1 --fit off "${PLE[@]}"); CAPPED="resident, PLE on SSD";;
   32|48) # two cards. 1M of context needs a quantised KV to fit at all: 12.64 GiB instead of 25.28,
@@ -76,7 +77,7 @@ case "$VRAM_GB" in
   0)  # RAM-only user: no CUDA device is exposed at all, so nothing can silently land on a card.
       MODEL="$QWEN4"; FLAGS=(-ngl 0 -c ${CTX} --parallel 1 --fit off); CAPPED="RAM only, no GPU exposed";;
   lfm3) MODEL="$LFM3"; FLAGS=(-ngl 0 -c ${CTX} --parallel 1); ADAPTER=(--lora "$HERMES_LORA"); CAPPED="cpu only, Hermes LoRA";;
-  *)  echo "unknown VRAM tier '$VRAM_GB' (0|4|8|16|24|lfm3)"; exit 2;;
+  *)  echo "unknown VRAM tier '$VRAM_GB' (0|4|8|12|16|24|32|48|lfm3, or ram:<GB> or <vram>:<ram>)"; exit 2;;
 esac
 [ -f "$MODEL" ] || { echo "FAIL: missing model $MODEL"; exit 1; }
 
