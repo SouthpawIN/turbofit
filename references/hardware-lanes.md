@@ -127,6 +127,39 @@ A Hermes Harness adapter for Qwen4 needs GRPO over real Hermes sessions using th
 recipe. That is a training job, not a config change, and it is the one item TurboFit cannot
 download its way to.
 
+### The tier ladder, measured
+
+All on the same hash-verified UD-IQ2_XXS weights, varying only how many MoE layers stay on the CPU:
+
+| Emulated card | `--n-cpu-moe` | VRAM | decode | prefill | GPU util |
+|---|---|---|---|---|---|
+| 24 GB | 0 | 11,305 MiB | **114.7 tok/s** | 61.5 | 90% |
+| 8 GB | 12 | 8,837 MiB | **44.2 tok/s** | 38.9 | 33% |
+| 4 GB | 30 | **4,985 MiB** | **25.8 tok/s** | 23.6 | 16% |
+
+A 4 GB ceiling is measured rather than extrapolated, and it holds: under 5 GiB of VRAM while
+decoding a 35B-class MoE at 25.8 tok/s. GPU utilisation falls with the offload (90 → 33 → 16%)
+because the work moves to the CPU — that is the honest trade, not a defect. This is what makes the
+stream lane a real answer for small cards instead of a slogan.
+
+### Blocked: the ISTA GSQ-RCO builds cannot load
+
+Every quant in `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` ships as `-00001-of-00002.gguf` and **no
+part 2 exists in the repo**. llama.cpp refuses both ways:
+
+```
+failed to load GGUF split from ...-IQ3_XXS-00002-of-00002.gguf (No such file or directory)
+invalid split file name: ...-IQ3_XXS-merged.gguf      # after renaming
+```
+
+The rename failing with *invalid split file name* proves the split declaration lives in the GGUF
+header, not the filename, so no local trick makes it load. Their README explains why: the n-gram
+table is "file 2 of 2" — on llama.cpp the n-gram table is not an optional add-on, it is the second
+shard the loader demands (21.76 GB at Q8_0, 40.96 GB BF16, plus the same in system RAM).
+
+The published 14.5 GiB shard was deleted rather than kept as dead weight. The loadable equivalent is
+`bartowski/Qwen4-35B-A3B-IQ3_XXS.gguf` — 26.00 GB, one complete file, no split.
+
 ### KV cache — measured, 25.3 KiB/token
 
 Emulated ceiling sweep on one RTX 3090, same weights, `--n-cpu-moe 0`, context alone varied:

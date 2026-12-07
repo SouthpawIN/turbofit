@@ -54,7 +54,18 @@
           87,
           88
         ],
-        "note": "warm runs; first request after idle ~35 tok/s"
+        "note": "warm runs; first request after idle ~35 tok/s",
+        "tiers": [
+          {
+            "emulated_card_gb": 24,
+            "n_cpu_moe": 0,
+            "ctx": 4096,
+            "vram_mib": 11305,
+            "decode_tps": 114.66,
+            "prefill_tps": 61.5,
+            "gpu_util_pct": 90
+          }
+        ]
       },
       "loop_adapter": "not supported on GGUF; use vllm lane for looping"
     },
@@ -83,22 +94,27 @@
       "command": "llama-server -m <shard1> -c 4096 -ngl 999 --n-cpu-moe <N> --fit off --mlock",
       "why_gate": "MoE expert matmuls on CPU become a memory-bandwidth job. Viable only when active parameters per token are small and the quant is lean; it is a capacity lane, never a speed lane.",
       "measured": {
-        "device": "RTX 3090 sm_86 single card",
-        "config": "IQ2_XXS -ngl 999 --n-cpu-moe 12 --fit off",
-        "vram_gb": 8.8,
-        "decode_tps": [
-          46.5,
-          43.1
+        "verified_at": "2026-12-07",
+        "artifact": "Qwen4-35B-A3B UD-IQ2_XXS (sha256 verified)",
+        "tiers": [
+          {
+            "emulated_card_gb": 8,
+            "n_cpu_moe": 12,
+            "vram_mib": 8837,
+            "decode_tps": 44.22,
+            "prefill_tps": 38.92,
+            "gpu_util_pct": 33
+          },
+          {
+            "emulated_card_gb": 4,
+            "n_cpu_moe": 30,
+            "vram_mib": 4985,
+            "decode_tps": 25.8,
+            "prefill_tps": 23.61,
+            "gpu_util_pct": 16
+          }
         ],
-        "prefill_tps": [
-          47.2,
-          35.8
-        ],
-        "gpu_util_pct": [
-          33,
-          40
-        ],
-        "note": "8.8 GB footprint fits 8 GB cards; the earlier 0.25 tok/s figure was --fit on poisoning, not streaming"
+        "note": "A 4 GB ceiling is measured, not extrapolated: 4,985 MiB resident, 25.8 tok/s decode."
       },
       "loop_adapter": "not supported on GGUF"
     },
@@ -206,5 +222,15 @@
     "why_so_small": "hybrid attention: 30 of 40 layers are Gated DeltaNet with a constant-size recurrent state; only the 10 Qwen Sparse Attention layers grow a KV.",
     "side_effect_on_speed": "decode is flat across context (114.7 @4k, 113.9 @32k); prefill falls 61.9 -> 55.1 tok/s by 32k.",
     "note": "This is why an 8 GB card can hold this model: the KV is not what limits context, the weights are."
-  }
+  },
+  "blocked_artifacts": [
+    {
+      "artifact": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF (all four quants)",
+      "status": "NOT LOADABLE on llama.cpp",
+      "evidence": "llama-server: 'failed to load GGUF split from ...-IQ3_XXS-00002-of-00002.gguf (No such file or directory)'; renaming to a single-file name gives 'invalid split file name', so the GGUF header itself declares split.count=2. Every quant in that repo ships part 1 of 2 and no part 2 exists on the Hub.",
+      "why": "Per the repo README the n-gram table is 'file 2 of 2', so on llama.cpp the n-gram table is not optional - it is the second shard the loader demands. That is a 21.76 GB (Q8_0) / 40.96 GB (BF16) download plus the same in system RAM.",
+      "resolution": "use a complete single-file build instead; bartowski/Qwen4-35B-A3B-IQ3_XXS.gguf is 26.00 GB, single file, no split",
+      "removed_bytes": 15537914144
+    }
+  ]
 }
