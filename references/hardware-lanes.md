@@ -127,6 +127,28 @@ A Hermes Harness adapter for Qwen4 needs GRPO over real Hermes sessions using th
 recipe. That is a training job, not a config change, and it is the one item TurboFit cannot
 download its way to.
 
+### KV cache — measured, 25.3 KiB/token
+
+Emulated ceiling sweep on one RTX 3090, same weights, `--n-cpu-moe 0`, context alone varied:
+
+| ctx | VRAM | decode | prefill |
+|---|---|---|---|
+| 512 | 11,217 MiB | 114.4 | 61.9 |
+| 4,096 | 11,305 MiB | 114.7 | 61.5 |
+| 32,768 | 12,013 MiB | 113.9 | 55.1 |
+
+That is **25.28 KiB per token**, and three independent intervals agree (25.14 / 25.27 / 25.29),
+so it is a measurement rather than a fit. Budget **0.79 GiB at 32k, 3.16 GiB at 128k, ~25 GiB at
+1M** — the last being the only context length that makes this model's KV the binding constraint.
+
+It is this small because 30 of the 40 layers are Gated DeltaNet: a constant-size recurrent state
+that does not grow with context. Only the 10 Qwen Sparse Attention layers carry a KV. Decode is
+flat across context (114.7 → 113.9 tok/s); only prefill degrades as the window fills.
+
+Practical consequence for lanes: **the weights decide the lane, not the context.** An 8 GB card
+fits 32k of context on this model with room to spare — it is the 11.3 GB of weights that must be
+split or streamed.
+
 ### Footprint formula
 
 `weights_on_gpu + KV(ctx) + loop_cache(T) + mmproj_if_vision <= free_vram`

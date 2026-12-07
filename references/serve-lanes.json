@@ -176,5 +176,35 @@
       "local_path": "~/Models/storage/gguf/Qwen4-35B-A3B/GSQ-RCO/mmproj-Qwen4-35B-A3B-BF16.gguf"
     }
   },
-  "footprint_formula": "weights_on_gpu + KV(ctx) + mmproj_if_vision <= free_vram; ram = weights_not_on_gpu + embedding_size; adapters: loop 3 MiB on engine, harness LoRA 58-112 MiB on GPU"
+  "footprint_formula": "weights_on_gpu + KV(ctx) + mmproj_if_vision <= free_vram; ram = weights_not_on_gpu + embedding_size; adapters: loop 3 MiB on engine, harness LoRA 58-112 MiB on GPU",
+  "kv_cache": {
+    "measured_at": "2026-12-07",
+    "model": "Qwen4-35B-A3B UD-IQ2_XXS",
+    "gpu": "RTX 3090 sm_86",
+    "kib_per_token": 25.28,
+    "method": "VRAM delta across a context sweep at fixed --n-cpu-moe 0 (three independent intervals agree: 25.14 / 25.27 / 25.29)",
+    "intervals": [
+      {
+        "ctx_lo": 512,
+        "vram_mib": 11217
+      },
+      {
+        "ctx_lo": 4096,
+        "vram_mib": 11305
+      },
+      {
+        "ctx_lo": 32768,
+        "vram_mib": 12013
+      }
+    ],
+    "budget": {
+      "8k_gib": 0.2,
+      "32k_gib": 0.79,
+      "128k_gib": 3.16,
+      "1m_gib": 25.3
+    },
+    "why_so_small": "hybrid attention: 30 of 40 layers are Gated DeltaNet with a constant-size recurrent state; only the 10 Qwen Sparse Attention layers grow a KV.",
+    "side_effect_on_speed": "decode is flat across context (114.7 @4k, 113.9 @32k); prefill falls 61.9 -> 55.1 tok/s by 32k.",
+    "note": "This is why an 8 GB card can hold this model: the KV is not what limits context, the weights are."
+  }
 }

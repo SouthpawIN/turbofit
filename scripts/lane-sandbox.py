@@ -97,7 +97,9 @@ def run_one(binary: str, model: str, gpu: int, port: int, ctx: int, ncmoe: int) 
     args = [binary, "-m", model, "-c", str(ctx), "-ngl", "999", "--fit", "off",
             "--host", "127.0.0.1", "--port", str(port), "-np", "1", "--jinja"]
     if ncmoe > 0:
-        args += ["--n-cpu-moe", str(ncmoe), "--mlock"]
+        # No --mlock: llama-server in this build rejects it ("invalid argument"), and
+        # the stream lane wants the OS free to reclaim expert pages under pressure anyway.
+        args += ["--n-cpu-moe", str(ncmoe)]
 
     env = dict(os.environ, CUDA_VISIBLE_DEVICES=str(gpu))
     t0 = time.time()
