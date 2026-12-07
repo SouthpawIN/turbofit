@@ -105,6 +105,12 @@ plan_stack() {
   esac
 
   MAIN_EXTRA=()
+  # KV stays on disk between sessions. A resumed conversation restores its KV instead of paying the
+  # prefill again - the one half of MiniMax's MFlashKV claim that is true for a single user (see
+  # docs/kv-offload.md). Measured on this box: -ub 2048 is also 1.17x the prefill of the -ub 512 default.
+  local kv_dir="${TURBOFIT_KV_DIR:-$HOME/.cache/turbofit/kv}"
+  mkdir -p "$kv_dir"
+  MAIN_EXTRA+=(--slot-save-path "$kv_dir" -ub 2048 -b 2048)
   if [ "$MODEL_KIND" = "qwen4" ]; then
     [ "$TV_UNIFIED" = "0" ] && args+=(-ot "per_layer_token_embd\.weight=CPU")  # passive table stays on SSD
     args+=(--fit off)

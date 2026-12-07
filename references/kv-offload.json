@@ -1,0 +1,44 @@
+{
+  "prefill_sweep": [
+    {
+      "ctx": 65536,
+      "prompt_tokens_target": 8192,
+      "rows": [
+        {
+          "ubatch": 512,
+          "load_s": 6.0,
+          "prompt_tokens": 6260,
+          "prefill_tps": 3013.27,
+          "decode_tps": 0
+        },
+        {
+          "ubatch": 1024,
+          "load_s": 6.0,
+          "prompt_tokens": 6260,
+          "prefill_tps": 3457.5,
+          "decode_tps": 0
+        },
+        {
+          "ubatch": 2048,
+          "load_s": 6.0,
+          "prompt_tokens": 6260,
+          "prefill_tps": 3518.37,
+          "decode_tps": 0
+        },
+        {
+          "ubatch": 4096,
+          "error": "server exited during load (code 1)"
+        }
+      ],
+      "best": {
+        "ubatch": 2048,
+        "load_s": 6.0,
+        "prompt_tokens": 6260,
+        "prefill_tps": 3518.37,
+        "decode_tps": 0
+      },
+      "when": "2026-12-07 14:30"
+    }
+  ],
+  "what": "KV cache on SSD and prefill throughput, measured on this box. Motivated by MiniMax MFlashKV (NVMe KV engine, SSD-backed KV matched all-HBM at 14.2 ms/token on a 768-session replay) and arXiv 2608.03893 (cross-model KV transfer)."
+}

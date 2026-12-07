@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+"""turbofit-kv — put the KV cache on the SSD, and make prefill fast.
+
+Two questions, both measured rather than argued:
+
+  1. Can the KV cache live on the hard drive without slowing decoding down?
+     For an agent, the workflow is "same conversation, resumed later". Its KV is written to disk once
+     and restored instead of re-prefilled. This measures that round trip against re-prefilling the
+     same tokens, and reports the file size so the cost is in GB, not in adjectives.
+
+  2. Can prefill be fixed?
+     llama.cpp defaults to -ub 512 (physical micro-batch). On a 24-48 GB card that leaves most of the
+     vocabulary of the problem unused. This sweeps -ub and records prompt-eval tok/s per setting.
+
+    scripts/turbofit-kv prefill-sweep --prompt-tokens 8192
+    scripts/turbofit-kv disk-kv       --prompt-tokens 8192
+    scripts/turbofit-kv report
+
+Results append to references/kv-offload.json - a measurement, not a claim.
+"""
+import argparse
+import json
+import os
+import shutil
+import signal
+import socket
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "references", "kv-offload.json")
+LLAMA = os.path.expanduser(
+    os.environ.get("TURBOFIT_LLAMA_SERVER", "~/Projects/llama.cpp-qwen4/build-cuda/bin/llama-server"))
+MODEL = os.path.expanduser(
+    os.environ.get("TURBOFIT_KV_MODEL",
+                   "~/Models/storage/gguf/Qwen4-35B-A3B/bartowski-IQ3_XXS/Qwen4-35B-A3B-IQ3_XXS.gguf"))
+KV_DIR = os.path.expanduser("~/.cache/turbofit/kv")
+
+
+def free_port(start=8300):
+    for p in range(start, start + 60):
+        with socket.socket() as s:
+            if s.connect_ex(("127.0.0.1", p)) != 0:
+                return p
+    raise RuntimeError("no free port")
+
+
+def post(url, payload, timeout=1800):
+    req = urllib.request.Request(url, data=json.dumps(payload).encode(),
+                                 headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.load(r)
+
+
+def get(url, timeout=60):
+    with urllib.request.urlopen(url, timeout=timeout) as r:
+        return json.load(r)
+
+
+def wait_health(port, proc, limit=900):
+    t0 = time.time()
+    while time.time() - t0 < limit:
+        if proc.poll() is not None:
+            raise RuntimeError(f"server exited during load (code {proc.returncode})")
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=3) as r:
+                if r.status == 200:
+                    return True
+        except Exception:
+            pass
+        time.sleep(2)
+    raise RuntimeError("server never became healthy")
+
+
+def start(port, ctx, ub, slot_path=None, extra=None):
+    args = [LLAMA, "-m", MODEL, "-ngl", "999", "--n-cpu-moe", "0",
+            "-ot", r"per_layer_token_embd\.weight=CPU", "--fit", "off",
+            "-c", str(ctx), "--parallel", "1", "-ub", str(ub), "-b", str(max(2048, ub)),
+            "--port", str(port), "--jinja"]
+    if slot_path:
+        args += ["--slot-save-path", slot_path]
+    if extra:
+        args += extra
+    log = open(f"/tmp/turbofit-kv-{port}.log", "w")
+    p = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT, preexec_fn=os.setsid)
+    wait_health(port, p)
+    return p
+
+
+def stop(p):
+    if not p:
+        return
+    try:
+        os.killpg(os.getpgid(p.pid), signal.SIGTERM)
+        p.wait(timeout=60)
+    except Exception:
+        try:
+            os.killpg(os.getpgid(p.pid), signal.SIGKILL)
+        except Exception:
+            pass
+
+
+def make_prompt(tokens):
+    # ~4 chars/token: a deterministic prompt, so every run prefills the same work
+    chunk = "The quick brown fox jumps over the lazy dog while the archivist records the measurement. "
+    return (chunk * (tokens * 4 // len(chunk) + 1))[: tokens * 4]
+
+
+def record(section, entry):
+    d = {}
+    if os.path.exists(OUT):
+        try:
+            d = json.load(open(OUT))
+        except Exception:
+            d = {}
+    d.setdefault(section, []).append(entry)
+    d["what"] = ("KV cache on SSD and prefill throughput, measured on this box. "
+                 "Motivated by MiniMax MFlashKV (NVMe KV engine, SSD-backed KV matched all-HBM at "
+                 "14.2 ms/token on a 768-session replay) and arXiv 2608.03893 (cross-model KV transfer).")
+    json.dump(d, open(OUT, "w"), indent=2)
+
+
+def cmd_prefill_sweep(a):
+    prompt = make_prompt(a.prompt_tokens)
+    rows = []
+    for ub in a.ubatch:
+        port = free_port()
+        p = None
+        try:
+            t0 = time.time()
+            p = start(port, a.ctx, ub)
+            load_s = time.time() - t0
+            r = post(f"http://127.0.0.1:{port}/completion",
+                     {"prompt": prompt, "n_predict": 1, "temperature": 0, "cache_prompt": False})
+            t = r.get("timings", {})
+            rows.append({"ubatch": ub, "load_s": round(load_s, 1),
+                         "prompt_tokens": t.get("prompt_n"),
+                         "prefill_tps": round(t.get("prompt_per_second") or 0, 2),
+                         "decode_tps": round(t.get("predicted_per_second") or 0, 2)})
+            print(f"  -ub {ub:<5} prefill {rows[-1]['prefill_tps']:>8.2f} tok/s   "
+                  f"decode {rows[-1]['decode_tps']:>6.2f} tok/s   ({rows[-1]['prompt_tokens']} prompt tokens)")
+        except Exception as e:
+            rows.append({"ubatch": ub, "error": str(e)[:200]})
+            print(f"  -ub {ub:<5} FAILED: {str(e)[:120]}")
+        finally:
+            stop(p)
+    best = max((r for r in rows if r.get("prefill_tps")), key=lambda r: r["prefill_tps"], default=None)
+    if best:
+        base = next((r for r in rows if r.get("ubatch") == 512), None)
+        gain = (f"{best['prefill_tps'] / base['prefill_tps']:.2f}x vs the -ub 512 default"
+                if base and base.get("prefill_tps") else "no 512 baseline")
+        print(f"\nbest ubatch: {best['ubatch']} -> {best['prefill_tps']} tok/s prefill ({gain})")
+    record("prefill_sweep", {"ctx": a.ctx, "prompt_tokens_target": a.prompt_tokens,
+                             "rows": rows, "best": best, "when": time.strftime("%Y-%m-%d %H:%M")})
+    print(f"recorded in {os.path.relpath(OUT, ROOT)}")
+    return 0 if best else 1
+
+
+def cmd_disk_kv(a):
+    os.makedirs(KV_DIR, exist_ok=True)
+    prompt = make_prompt(a.prompt_tokens)
+    port = free_port()
+    p = None
+    try:
+        p = start(port, a.ctx, a.ubatch, slot_path=KV_DIR)
+        base = f"http://127.0.0.1:{port}"
+        # 1. cold prefill: the thing we are trying to avoid paying twice
+        t0 = time.time()
+        r = post(f"{base}/completion", {"prompt": prompt, "n_predict": 1, "temperature": 0, "cache_prompt": True})
+        cold_s = time.time() - t0
+        cold_prompt_tps = (r.get("timings") or {}).get("prompt_per_second") or 0
+        n_prompt = (r.get("timings") or {}).get("prompt_n") or 0
+
+        # 2. write the KV to SSD
+        post(f"{base}/slots/0?action=save", {})
+        files = sorted(os.listdir(KV_DIR))
+        kv_bytes = sum(os.path.getsize(os.path.join(KV_DIR, f)) for f in files)
+
+        # 3. drop it from RAM/VRAM, then restore from SSD
+        post(f"{base}/slots/0?action=erase", {})
+        t1 = time.time()
+        post(f"{base}/slots/0?action=restore", {})
+        restore_s = time.time() - t1
+
+        # 4. same prompt again: prefill should be skipped
+        t2 = time.time()
+        r2 = post(f"{base}/completion", {"prompt": prompt, "n_predict": 1, "temperature": 0, "cache_prompt": True})
+        warm_s = time.time() - t2
+        warm_prompt_n = (r2.get("timings") or {}).get("prompt_n") or 0
+        warm_prompt_tps = (r2.get("timings") or {}).get("prompt_per_second") or 0
+
+        row = {
+            "ctx": a.ctx, "ubatch": a.ubatch, "prompt_tokens": n_prompt,
+            "kv_files": files, "kv_bytes": kv_bytes, "kv_mib": round(kv_bytes / 1048576, 1),
+            "cold_prefill_s": round(cold_s, 2), "cold_prefill_tps": round(cold_prompt_tps, 2),
+            "restore_s": round(restore_s, 2),
+            "warm_total_s": round(warm_s, 2), "warm_prompt_tokens_recomputed": warm_prompt_n,
+            "warm_prompt_tps": round(warm_prompt_tps, 2),
+            "prefill_skipped": n_prompt > 0 and warm_prompt_n < n_prompt,
+            "speedup_vs_cold": round(cold_s / warm_s, 2) if warm_s else None,
+            "when": time.strftime("%Y-%m-%d %H:%M"),
+        }
+        record("disk_kv", row)
+        print(f"  KV written to SSD: {row['kv_mib']} MiB in {len(files)} file(s)")
+        print(f"  cold prefill: {row['cold_prefill_s']}s ({row['cold_prefill_tps']} tok/s over {n_prompt} tokens)")
+        print(f"  restore from SSD: {row['restore_s']}s")
+        print(f"  same prompt after restore: {row['warm_total_s']}s, "
+              f"{warm_prompt_n} tokens recomputed (was {n_prompt})")
+        print(f"  prefill skipped: {row['prefill_skipped']}   overall: {row['speedup_vs_cold']}x faster")
+        print(f"recorded in {os.path.relpath(OUT, ROOT)}")
+        return 0
+    finally:
+        stop(p)
+
+
+def cmd_report(a):
+    if not os.path.exists(OUT):
+        print("no measurements yet - run prefill-sweep or disk-kv")
+        return 1
+    d = json.load(open(OUT))
+    for sec in ("prefill_sweep", "disk_kv"):
+        for r in d.get(sec, []):
+            if sec == "prefill_sweep":
+                print(f"prefill @ ctx {r['ctx']}: best -ub {r['best']['ubatch']} -> {r['best']['prefill_tps']} tok/s")
+            else:
+                print(f"disk-kv @ ctx {r['ctx']}: {r['kv_mib']} MiB on SSD, {r['speedup_vs_cold']}x vs cold prefill")
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s1 = sub.add_parser("prefill-sweep")
+    s1.add_argument("--ctx", type=int, default=65536)
+    s1.add_argument("--prompt-tokens", type=int, default=8192)
+    s1.add_argument("--ubatch", type=lambda v: [int(x) for x in v.split(",")], default=[512, 1024, 2048, 4096])
+    s1.set_defaults(fn=cmd_prefill_sweep)
+    s2 = sub.add_parser("disk-kv")
+    s2.add_argument("--ctx", type=int, default=65536)
+    s2.add_argument("--prompt-tokens", type=int, default=8192)
+    s2.add_argument("--ubatch", type=int, default=2048)
+    s2.set_defaults(fn=cmd_disk_kv)
+    s3 = sub.add_parser("report")
+    s3.set_defaults(fn=cmd_report)
+    a = ap.parse_args()
+    if not os.path.exists(LLAMA):
+        sys.exit(f"llama-server not found at {LLAMA}")
+    return a.fn(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
