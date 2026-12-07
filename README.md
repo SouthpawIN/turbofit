@@ -426,6 +426,29 @@ hermes → Turbofit gateway :8091 → route state → local runtime
               adaptive controller ┘  probe → policy → reconcile → publish
 ```
 
+## Publishing the bundles
+
+`scripts/publish/publish-bundles.py` builds one Hub repo per rung of the model ladder. A TurboFit
+bundle is **not** new weights — base weights stay with their authors. It is the serving setup that
+makes a base run on hardware from a 4 GB card down to a RAM-only box: the harness LoRA, the optional
+loop sidecar, the `coli` Rust engine binary, the per-tier recipe, and `HASHES.sha256` for every file.
+
+| bundle | ships | harness adapter |
+|---|---|---|
+| `TurboFit-Qwen4-35B-A3B` | harness LoRA, loop sidecar, `coli`, license, hashes | **yes** (measured −55.4% loop tokens) |
+| `TurboFit-Qwen3.8-Flash-Next` | `coli` + recipe | no — none exists upstream |
+| `TurboFit-DeepSeek-V4.1-Flash-1017` | `coli` + recipe | no — none exists upstream |
+
+`harness-hub` publishes adapters for Inkling-2-Mini, LFM2.5/LFM3, Qwen3.8-27B and Qwen4-35B-A3B —
+six Qwen4 variants across 56 repositories. Flash-Next and DeepSeek-V4.1-Flash have none, and their
+cards say so instead of shipping a placeholder; `scripts/harness-adapter/train-harness-lora.py` is
+the documented fallback. Licenses follow the bases: Qwen4 and Flash-Next Apache-2.0, DeepSeek MIT.
+
+Note what the Rust engine is *not*: `coli` is a runtime, so it ships as a binary plus a manifest
+beside the weights, never baked into them. The Qwen4 port is in progress — 5 of the 9 blocks it needs
+already exist in colibri (MoE router, GQA, hyper-connections, DSA indexer, MTP); the new work is
+Gated DeltaNet on 30 of 40 layers, the n-gram embedding and PLE.
+
 ## Engines
 
 Serving paths are dispatched per model by `runtime_flavor` in its recipe. A model names its engine once; the ladder, the pressure policy and the gateway do not care which one answers.

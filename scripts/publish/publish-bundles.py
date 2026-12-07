@@ -51,6 +51,7 @@ MODELS = [
                  "also": "strata-engine/Qwen4-35B-A3B-Strata publishes a 147 MB Qwen4-35B-A3B-Loop.safetensors and Balanced/Compact/Ultra .strata quants - a heavier alternative to this 3.0 MB sidecar."},
         "engine": "colibri (Rust)",
         "engine_state": "Port assessed, not implemented: 5 of 9 blocks Qwen4 needs already exist in colibri under other names (MoE router, GQA, hyper-connections, DSA indexer, MTP). New work: Gated DeltaNet (30 of 40 layers), n-gram embedding, PLE. Expert bank is 10.1 GB at int2 / ~983 KB per expert / ~0.31 GB per cold token - which is what makes disk->RAM streaming viable on small boxes.",
+        "license": "apache-2.0",
         "harness_available": True,
     },
     {
@@ -60,6 +61,7 @@ MODELS = [
         "tier_role": "Displaces Qwen4-35B-A3B at higher tiers, where the hardware can serve it. Never downgraded onto a tier that cannot.",
         "harness": None,
         "loop": None,
+        "license": "apache-2.0",
         "engine": "strata",
         "engine_state": "Served on the strata lane. Third-party strata quants exist (e.g. Maximilian228/Qwen3.8-Flash-Next-NVFP4-Strata) - see the card for what is verified.",
         "harness_available": False,
@@ -72,6 +74,7 @@ MODELS = [
         "tier_role": "The top of the ladder: displaces Flash-Next only where the hardware can serve it.",
         "harness": None,
         "loop": None,
+        "license": "mit",
         "engine": "strata",
         "engine_state": "Served on the strata lane where quantised builds exist (ISTA-DASLab and unsloth both publish GGUF).",
         "harness_available": False,
@@ -80,8 +83,7 @@ MODELS = [
 ]
 
 CARD = """---
-license: other
-license_name: {license_name}
+license: {license}
 base_model: {base}
 tags:
 - turbofit
@@ -178,7 +180,7 @@ def build(m):
 
     tag = "qwen" if "Qwen" in m["name"] else "deepseek"
     card = CARD.format(name=m["name"], base=m["base"], tier_role=m["tier_role"], tag=tag,
-                       license_name="other (follows the base model license)",
+                       license=m["license"],
                        contents="\n".join(contents_lines) or "- (recipe only)",
                        measured="\n\n".join(measured_lines) or
                        "Not measured on this hardware yet. Stated as unknown rather than assumed.")
