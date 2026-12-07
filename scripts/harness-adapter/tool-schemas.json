@@ -1,0 +1,26 @@
+{
+  "_comment": "Compact schemas for the tools Hermes actually exposes, used by synthesize.py to validate generated tool calls. Derived from the live session's tool list; required parameters only, because the point is to reject malformed calls, not to re-specify every optional field.",
+  "tools": {
+    "terminal": {"required": ["command"], "types": {"command": "string"}},
+    "execute_code": {"required": ["code"], "types": {"code": "string"}},
+    "write_file": {"required": ["path", "content"], "types": {"path": "string", "content": "string"}},
+    "read_file": {"required": ["path"], "types": {"path": "string"}},
+    "patch": {"required": ["path", "old_string", "new_string"], "types": {"path": "string", "old_string": "string", "new_string": "string"}},
+    "search_files": {"required": ["pattern"], "types": {"pattern": "string"}},
+    "skill_view": {"required": ["name"], "types": {"name": "string"}},
+    "skill_manage": {"required": ["operations"], "types": {"operations": "array"}},
+    "web_search": {"required": ["query"], "types": {"query": "string"}},
+    "web_extract": {"required": ["urls"], "types": {"urls": "array"}},
+    "browser_exec": {"required": ["code"], "types": {"code": "string"}},
+    "message_agent": {"required": ["target"], "types": {"target": "string"}},
+    "todo_list": {"required": [], "types": {}},
+    "clarify": {"required": ["questions"], "types": {"questions": "array"}}
+  },
+  "task_families": {
+    "inspect": ["find what is using port 8080", "show the largest files under the home directory", "list which git branches are ahead of origin", "check whether the service on 127.0.0.1:8642 answers health checks"],
+    "edit": ["change the retry count in the config from 3 to 5", "add a timeout parameter to the fetch function", "rename the variable tmp_path to scratch_dir everywhere it is declared"],
+    "verify": ["prove the test suite still passes after that edit", "confirm the file on disk actually contains the new value", "check the process is really listening and not just started"],
+    "research": ["summarise the release notes between these two versions", "find the upstream issue that describes this crash", "compare the two candidate quantization formats"],
+    "report": ["write the findings to a markdown file under docs/", "post a one-paragraph summary of what changed"]
+  }
+}
