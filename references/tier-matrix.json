@@ -77,5 +77,28 @@
     "a forced vendor with no vendor tool reported engine=cpu while reporting VRAM, so the plan contradicted its own detection",
     "unified memory printed a rung of '0gb' because Apple reports VRAM as -1 (meaning 'unified', not 'none')"
   ],
-  "measured_so_far": "smoke only: ram:16 vram_peak 0 MiB / rss 4502 MiB; ram:32 0 MiB / 4496 MiB; 8gb vram_peak 5579 MiB. RSS is a FLOOR (mmap), not a peak - see references/aux-io-profile.json."
+  "measured_so_far": "smoke only: ram:16 vram_peak 0 MiB / rss 4502 MiB; ram:32 0 MiB / 4496 MiB; 8gb vram_peak 5579 MiB. RSS is a FLOOR (mmap), not a peak - see references/aux-io-profile.json.",
+  "measured_at_context_floor_32768": {
+    "measured": "2026-12-08 on omarchy, one RTX 3090 (CUDA_VISIBLE_DEVICES=0), --parallel 1, bartowski IQ3_XXS",
+    "4gb": {
+      "decode_tps": 18.28,
+      "prefill_tps": 23.9,
+      "peak_vram_mib": 3225,
+      "rss_mib": 3622,
+      "flags": "-ngl 999 --n-cpu-moe 40 -c 32768 --parallel 1 -ctk q8_0 -ctv q8_0 --fit off"
+    },
+    "24gb": {
+      "decode_tps": 107.07,
+      "prefill_tps": 94.8,
+      "peak_vram_mib": 14911,
+      "rss_mib": 15150,
+      "flags": "-ngl 999 -c 32768 --parallel 1 --fit off (PLE on SSD, -lzm off)"
+    },
+    "delta_vs_4k": {
+      "4gb": "18.86 -> 18.28 (-3.1%)",
+      "24gb": "108.16 -> 107.07 (-1.0%)"
+    },
+    "finding": "The 32k floor costs ~1% of decode: KV is 25.28 KiB/token and only the 10 full-attention layers hold one, while 30 of 40 layers carry fixed-size recurrent state. The 4096 context the repo shipped bought nothing.",
+    "pending": "8 GB (21.56) and 16 GB (44.71) were measured at 4096 and must be re-measured at the floor before being quoted."
+  }
 }
