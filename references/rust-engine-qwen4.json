@@ -148,5 +148,38 @@
       "qwen4_gets_the_gqa_buffers_despite_not_being_is_gqa: is_gqa() false AND allocates_gqa_kv true"
     ],
     "workspace": "440 passed, 0 failed"
+  },
+  "tier_3_forward_pass": {
+    "commit": "94b859f (SpeedyColibri, local - upstream is not ours, so not pushed)",
+    "status": "Qwen4 EXECUTES at tiny scale. Still not servable on the real checkpoint.",
+    "implemented": [
+      "hybrid per-layer dispatch (KDA for 30 linear_attention layers, GQA for 10 full_attention)",
+      "MoE on all 40 layers, 256 experts top-8, gated shared expert",
+      "hyper-connections at both sublayers and at model level",
+      "packed q_proj split with the sigmoid gate APPLIED before o_proj",
+      "partial rotary 0.25"
+    ],
+    "not_implemented_and_not_faked": [
+      "n-gram embedding",
+      "PLE",
+      "MTP",
+      "DSA indexer (tensors differ from GLM, so attention runs dense - same status as V4)"
+    ],
+    "tests": "446 passed / 0 failed workspace-wide, verified by a full run (440 baseline + 6 new)",
+    "hc_tensor_names_qwen4": [
+      "layers.{N}.attn_hyper_connection.hc_norm.weight [8192]",
+      "layers.{N}.attn_hyper_connection.input_mix_weight_down.weight [256,8192]",
+      "layers.{N}.attn_hyper_connection.input_mix_weight_up.weight [8192,256]",
+      "layers.{N}.attn_hyper_connection.block_inject_weight.weight [4,8192]",
+      "layers.{N}.mlp_hyper_connection.* (same four)",
+      "model.hyper_connection_mixer.hc_norm / input_mix_weight_down / input_mix_weight_up"
+    ],
+    "correction": "Qwen4 hyper-connections are NOT DeepSeek-V4's: V4 uses hc_head_fn/hc_head_base/hc_head_scale with Sinkhorn and has no model-level block_inject. Re-enabling the V4-gated probe for Qwen4 would have asked for tensors the checkpoint lacks.",
+    "still_unverified": [
+      "numerical agreement with the reference implementation on real weights",
+      "whether q is scaled by dk^-0.5 inside the recurrence (taken from FLA/K3 convention)",
+      "whether top-k router weights are always renormalised (config says norm_topk false, reference default says yes)",
+      "router activation: config parses Sigmoid, reference router is softmax"
+    ]
   }
 }

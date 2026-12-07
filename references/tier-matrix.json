@@ -120,6 +120,15 @@
       "8gb": 19.51,
       "16gb": 48.1,
       "24gb": 109.59
+    },
+    "ram_only_32gb": {
+      "decode_tps": 4.46,
+      "prefill_tps": 14.0,
+      "peak_vram_mib": 0,
+      "rss_mib": 5775,
+      "spec": "ram:32 - no GPU at all",
+      "flags": "-ngl 0 --n-cpu-moe all -c 65536 --parallel 1",
+      "note": "This is the rung the goal calls out explicitly: a user with only RAM must not fail. 4.46 tok/s is slow but it RUNS at 64K with zero VRAM - and it is the rung where an SSD->RAM streaming engine (Rust/colibri) matters most, since the bottleneck is expert traffic, not compute."
     }
   },
   "superseded_32k_measurements": {

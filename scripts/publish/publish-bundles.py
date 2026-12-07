@@ -77,10 +77,17 @@ MODELS = [
         # A pack a stranger can actually start. IQ3_XXS is the quant every measured number in this
         # project was produced with, so shipping it means the numbers on the card are the numbers
         # they will get. Hardlinked, not copied: same filesystem, so 27 GB costs no extra disk.
-        "weights": {
-            "dir": os.path.join(HOME, "Models/storage/gguf/Qwen4-35B-A3B/bartowski-IQ3_XXS"),
-            "label": "Qwen4-35B-A3B IQ3_XXS (llama.cpp GGUF, 27 GB) - the exact quant behind every measurement below",
-        },
+        # A pack must contain the quants TurboFit actually serves, not one arbitrary build:
+        # a 4 GB card and a 24 GB card are different products and should not each need a different
+        # download. Every quant below is one we run, and the adapters apply to all of them.
+        "quants": [
+            {"dir": os.path.join(HOME, "Models/storage/gguf/Qwen4-35B-A3B/UD-IQ2_XXS"),
+             "label": "IQ2_XXS", "tier": "RAM-only and ~2-3 GB VRAM", "note": "smallest; the RAM-only rung runs this"},
+            {"dir": os.path.join(HOME, "Models/storage/gguf/Qwen4-35B-A3B/bartowski-IQ3_XXS"),
+             "label": "IQ3_XXS", "tier": "4-8 GB VRAM", "note": "the quant every published measurement was produced with"},
+            {"dir": os.path.join(HOME, "Models/storage/gguf/Qwen4-35B-A3B/UD-Q4_K_M"),
+             "label": "UD-Q4_K_M", "tier": "16 GB+ VRAM", "note": "quality headroom when the card allows it"},
+        ],
     },
     {
         "slug": bundle_slug("Qwen3.8-Flash-Next"),
@@ -164,6 +171,20 @@ VRAM** and streams from SSD into system RAM — verified by GPU mapping inspecti
 
 ---
 
+## The other TurboFit packs
+
+TurboFit is one project with three model packs. This card is a backup and a pointer, not the project:
+
+| pack | use it when |
+|---|---|
+| [`Qwen4-TurboFit-35B-A3B`](https://huggingface.co/sovthpaw/Qwen4-TurboFit-35B-A3B) | the default. Runs from 2 GB of VRAM up, or RAM only |
+| [`Qwen3.8-TurboFit-Flash-Next`](https://huggingface.co/sovthpaw/Qwen3.8-TurboFit-Flash-Next) | you have the memory for the next tier up |
+| [`DeepSeek-V4.1-TurboFit-Flash-1017`](https://huggingface.co/sovthpaw/DeepSeek-V4.1-TurboFit-Flash-1017) | the top tier |
+
+**The project itself** — install, tiers, measurements, the engine: https://github.com/SouthpawIN/turbofit
+
+---
+
 **TurboFit** is free and MIT, and nothing here is paywalled or gated behind a donation.
 [Ko-fi](https://ko-fi.com/sovthpaw) · [Patreon](https://www.patreon.com/sovthpaw) · [Buy Me a Coffee](https://www.buymeacoffee.com/sovthpaw) keep the benchmarks running.
 """
@@ -199,26 +220,33 @@ def build(m):
         if lp.get("license") and os.path.exists(lp["license"]):
             shutil.copy2(lp["license"], os.path.join(d, "BASE_MODEL_LICENSE"))
             files.append(os.path.join(d, "BASE_MODEL_LICENSE"))
-    # Weights first in the listing: a user should not have to hunt to learn what they downloaded.
-    w = m.get("weights")
-    if w and os.path.isdir(w["dir"]):
-        dst_dir = os.path.join(d, "weights")
+    # Quants first in the listing: a user should see what they downloaded without hunting.
+    quants = m.get("quants") or []
+    quant_rows = []
+    for q in quants:
+        if not os.path.isdir(q["dir"]):
+            continue
+        dst_dir = os.path.join(d, "weights", q["label"])
         os.makedirs(dst_dir, exist_ok=True)
-        shipped = sorted(f for f in os.listdir(w["dir"]) if f.endswith(".gguf"))
+        shipped = sorted(f for f in os.listdir(q["dir"]) if f.endswith(".gguf"))
         total = 0
         for fn in shipped:
-            src = os.path.join(w["dir"], fn)
+            src = os.path.join(q["dir"], fn)
             dst = os.path.join(dst_dir, fn)
             if os.path.exists(dst):
                 os.remove(dst)
             try:
-                os.link(src, dst)          # same filesystem: 27 GB costs no extra disk
+                os.link(src, dst)          # same filesystem: 82 GB costs no extra disk
             except OSError:
                 shutil.copy2(src, dst)
             files.append(dst)
             total += os.path.getsize(src)
-        contents_lines.append(f"- `weights/*.gguf` — {w['label']} ({len(shipped)} shard(s), "
-                              f"{total / 1e9:.1f} GB). The adapters above attach to these at load.")
+        quant_rows.append(f"| `weights/{q['label']}/` | {q['tier']} | {total / 1e9:.1f} GB | {shipped.__len__()} | {q['note']} |")
+        contents_lines.append(f"- `weights/{q['label']}/` — {q['label']} ({len(shipped)} shard(s), {total / 1e9:.1f} GB), "
+                              f"for {q['tier']}. " + q['note'] + ".")
+    if quant_rows:
+        contents_lines.append("\n| quant | best for | size | shards | notes |\n|---|---|---|---|---|\n"
+                              + "\n".join(quant_rows))
     if os.path.exists(COLI):
         dst = os.path.join(d, "engine", "coli")
         os.makedirs(os.path.dirname(dst), exist_ok=True)
@@ -232,8 +260,9 @@ def build(m):
         contents_lines.append(f"- **No harness adapter** — {m['harness_absent_reason']}")
 
     tag = "qwen" if "Qwen" in m["name"] else "deepseek"
-    w = m.get("weights")
-    weights_note = (f"**Weights are included.** {w['label']}. Nothing else to download." if w else
+    qs = m.get("quants") or []
+    weights_note = (f"**{len(qs)} quantised builds are included**, so one download covers every tier from a "
+                    f"2 GB card to a 24 GB one — the adapters apply to all of them." if qs else
                     "**Base weights are not included here** - they are "
                     + (m.get("base_size_note") or "too large to re-host")
                     + ". The installer pulls a verified quant and applies the adapters below.")

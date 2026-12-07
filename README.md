@@ -153,6 +153,11 @@ moves untouched experts to system RAM; the PLE stays on SSD in every row. Every 
 | 8 GB | 32 | 6,211 MiB | **19.51 tok/s** | ✅ |
 | 16 GB | 8 | 13,383 MiB | **48.10 tok/s** | ✅ |
 | **24 GB** | resident | 16,753 MiB | **109.59 tok/s** | ✅ |
+| **RAM only (32 GB)** | all experts in RAM, `-ngl 0` | **0 MiB** | **4.46 tok/s** | ✅ |
+
+The last row is the case that has to work: **a machine with no GPU at all** still serves 64K, using
+5,775 MiB of system RAM and zero VRAM. It is slow, and it is exactly why the streaming engine
+matters — on RAM-only and 4/8 GB rungs the bottleneck is expert traffic, not arithmetic.
 
 **The floor is affordable.** Going from 4k to 64K the 4 GB tier moved 18.86 → 18.36 tok/s and the
 24 GB tier 108.16 → 109.59 (within run-to-run noise). VRAM rose 3,028 → 3,659 MiB on the 4 GB card and

@@ -1,0 +1,43 @@
+{
+  "what_the_name_means": {
+    "rule": "A pack may only be named <model>-TurboFit-<size> if it carries all four components. Otherwise the name lies, and the publisher refuses to build it.",
+    "components": [
+      {"key": "quants", "what": "the quantised builds TurboFit actually serves for that model - more than one, because a 2 GB card and a 24 GB card are different products", "required": true},
+      {"key": "engine", "what": "the colibri C engine, built portably (-march=x86-64-v2, not native) so it runs on a stranger's CPU", "required": true},
+      {"key": "loop_adapter", "what": "the loop sidecar - optional at runtime, present in the pack, and switchable off without a re-download", "required": true},
+      {"key": "harness_adapter", "what": "the Hermes harness LoRA - the thing that makes the pack a Hermes model rather than a chat model", "required": true}
+    ],
+    "why": "The user's definition, verbatim in intent: TurboFit prefix means the pack has all three adapters and engine work attached. A pack without them is just a quantised model with our name on it."
+  },
+  "card_requirements": {
+    "links_back_to_project": "https://github.com/SouthpawIN/turbofit",
+    "links_to_the_other_packs": ["Qwen4-TurboFit-35B-A3B", "Qwen3.8-TurboFit-Flash-Next", "DeepSeek-V4.1-TurboFit-Flash-1017"],
+    "donations_on_every_card": ["https://ko-fi.com/sovthpaw", "https://www.patreon.com/sovthpaw", "https://www.buymeacoffee.com/sovthpaw"],
+    "donations_free": "nothing in the pack is paywalled or gated behind a donation; the links say so",
+    "card_role": "a pack page is a BACKUP and a pointer - the project lives at the GitHub repo, and the card must say that"
+  },
+  "status_2026_12_08": {
+    "Qwen4-TurboFit-35B-A3B": {
+      "quants": ["IQ2_XXS (22 GB, RAM-only and 2-3 GB VRAM)", "IQ3_XXS (27 GB, the measured default, 4-8 GB VRAM)", "UD-Q4_K_M (33 GB, 16 GB+ VRAM)"],
+      "engine": "present (engine/coli); portable qwen36 variant built at ARCH=x86-64-v2",
+      "loop_adapter": "present (adapters/loop-adapter.safetensors)",
+      "harness_adapter": "present (adapters/harness-lora.gguf)",
+      "verdict": "COMPLETE against the contract"
+    },
+    "Qwen3.8-TurboFit-Flash-Next": {
+      "quants": "IQ1_S 66 GB downloading (smallest real quant; upstream UD-IQ1_S)",
+      "engine": "portable build needed for this family",
+      "loop_adapter": "BLOCKED - needs base weights (360 GB) to train; download started",
+      "harness_adapter": "BLOCKED - same",
+      "verdict": "INCOMPLETE - do not call it TurboFit yet"
+    },
+    "DeepSeek-V4.1-TurboFit-Flash-1017": {
+      "quants": "UD-IQ1_S 233 GB downloading (smallest real quant)",
+      "engine": "portable build needed (deepseek41 family)",
+      "loop_adapter": "BLOCKED - needs base weights (510 GB)",
+      "harness_adapter": "BLOCKED - same",
+      "verdict": "INCOMPLETE - do not call it TurboFit yet"
+    }
+  },
+  "honesty_rule": "An absent component is written down as absent. The failure mode this exists to prevent is a card claiming an adapter the pack does not contain."
+}
