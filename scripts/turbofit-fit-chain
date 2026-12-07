@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# turbofit-fit-chain — turn TurboFit's fallback/streaming engines off and on without
+# hunting for pids.
+#
+# Why this exists: the resilient fit chain starts a streaming engine (strata) that holds
+# VRAM so a larger model can run on a smaller card. It is supervised - a bridge process
+# respawns the engine - so `kill <engine pid>` alone looks like it failed: the engine
+# ignores SIGTERM and comes back. Both processes have to go, and they are usually owned by
+# root because they were started from a root shell. That needs sudo, and that is the only
+# reason this script asks for it.
+#
+# Usage:
+#   turbofit-fit-chain status     # what is running, and what it holds in VRAM
+#   turbofit-fit-chain off        # stop engine + supervisor, verify VRAM is released
+#   turbofit-fit-chain on         # start the engine again the way the repo starts it
+#
+# Exit codes: 0 ok, 1 nothing to do / not found, 2 could not release memory.
+
+set -uo pipefail
+
+ENGINE_PAT="${ENGINE_PAT:-Strata/engine/strata|strata-engine|strata-inkling|strata-hy4}"
+BRIDGE_PAT="${BRIDGE_PAT:-strata_bridge}"
+REPO_DIR="${REPO_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+
+vram_used() {  # total MiB across all GPUs
+    nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null \
+        | awk '{s+=$1} END {print s+0}'
+}
+
+find_pids() {
+    # never match this script or the shell that invoked it
+    { pgrep -f "$ENGINE_PAT"; pgrep -f "$BRIDGE_PAT"; } 2>/dev/null \
+        | grep -v -e "^$$\$" -e "^${PPID}\$" | sort -u
+}
+
+cmd_status() {
+    local pids before
+    before=$(vram_used)
+    pids=$(find_pids || true)
+    echo "VRAM in use: ${before} MiB"
+    if [ -z "$pids" ]; then
+        echo "fit chain: idle (no streaming engine running)"
+        return 1
+    fi
+    echo "fit chain: running"
+    # shellcheck disable=SC2086
+    ps -o pid,ppid,user,etime,rss,cmd -p $pids --no-headers 2>/dev/null | cut -c1-110
+    return 0
+}
+
+cmd_off() {
+    local pids before after
+    pids=$(find_pids || true)
+    if [ -z "$pids" ]; then
+        echo "fit chain already idle"
+        return 1
+    fi
+    before=$(vram_used)
+    echo "stopping: $(echo $pids | tr '\n' ' ')"
+
+    # supervisors first, otherwise the engine is respawned before it can die
+    # order: any root bridge, then root engines, then the rest
+    for pid in $pids; do
+        if ps -o cmd= -p "$pid" 2>/dev/null | grep -q "$BRIDGE_PAT"; then
+            kill -TERM "$pid" 2>/dev/null || sudo -n kill -TERM "$pid" 2>/dev/null
+        fi
+    done
+    sleep 2
+    for pid in $pids; do
+        kill -9 "$pid" 2>/dev/null || sudo -n kill -9 "$pid" 2>/dev/null
+    done
+
+    # wait for the driver to actually release the memory
+    for _ in $(seq 1 15); do
+        sleep 2
+        after=$(vram_used)
+        [ "$after" -lt $(( before / 2 + 500 )) ] && break
+    done
+    after=$(vram_used)
+    echo "VRAM: ${before} MiB -> ${after} MiB"
+    if find_pids >/dev/null 2>&1; then
+        echo "WARNING: a fit-chain process is still alive (probably root-owned; rerun with sudo)" >&2
+        return 2
+    fi
+    echo "fit chain stopped"
+    return 0
+}
+
+cmd_on() {
+    local starter="$REPO_DIR/scripts/turbofit-strata"
+    if [ ! -x "$starter" ]; then
+        echo "no starter at $starter - start the engine the way this host was set up" >&2
+        return 1
+    fi
+    echo "note: the fit chain is normally started by the controller, not this script."
+    echo "running $starter"
+    "$starter" "$@"
+}
+
+action="${1:-status}"; shift || true
+case "$action" in
+    status) cmd_status ;;
+    off|stop) cmd_off ;;
+    on|start) cmd_on "$@" ;;
+    *) echo "usage: $(basename "$0") {status|off|on}" >&2; exit 1 ;;
+esac

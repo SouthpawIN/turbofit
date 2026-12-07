@@ -343,6 +343,10 @@ Engine binaries are PM-pinned and never downloaded at boot. TurboFit tracks upst
 - **"no evidence-backed configuration fits"** — your topology has no measured rung yet. Run `scripts/turbofit-catalog-campaign`, or pick from `compatible_lanes` in the `/turbofit` report.
 - **A model answers from the cloud** — only `auto`/`active` may cross to an API backend, and only with `TURBOFIT_ALLOW_API=true`. Naming a local model returns a retryable `503` instead of a substituted answer.
 - **`vllm flavor needs a checkpoint directory`** — that family is served by vLLM and expects the HF checkpoint directory, not a `.gguf`. Check `references/artifact-manifest.json` for the snapshot digest.
+- **The fit chain will not stop** — the streaming engine is supervised, ignores SIGTERM and is
+  usually root-owned, so killing the engine alone looks like it came back. Stop the supervisor too:
+  `scripts/turbofit-fit-chain off` (then `status` to confirm VRAM is released, `on` to restart).
+  The script never holds a password: it tries `sudo -n` and tells you when it needs a shell.
 - **Strata refuses to start** — run `scripts/turbofit-strata`. It needs AVX2 (not AVX-512), 12 GB VRAM recommended, and system RAM for the experts; the refusal names which of those is short.
 - **Windows specifics** — [`docs/windows-native-install.md`](docs/windows-native-install.md) covers the native install, the 8091 port check and the WinError 10061 path.
 - **Still stuck** — install TurboSouth (above) and describe the symptom; it diagnoses and fixes on the machine.
