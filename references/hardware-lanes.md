@@ -65,3 +65,67 @@ so looping is unavailable by construction, not by omission.
 A Hermes Harness adapter for Qwen4 means GRPO over real Hermes sessions using the harness-hub
 recipe (`harness-hub/harness-adapters`, `scale800-harbor`, `termgrade-train-harbor`). That is a
 training job, not a config change, and it is the one item on this list TurboFit cannot buy.
+
+## Add-ons in the fit (v2 manifest)
+
+### The n-gram table is excluded
+
+`ngram/Qwen4-35B-A3B-ngram-BF16.gguf` is 40.96 GB (21.76 GB at Q8_0) in **system RAM, never
+VRAM**, and it is a passive lookup table — one row read per token, never an operand of a
+matrix product. It changes neither speed nor VRAM. llama.cpp loads the model without it:
+ISTA's own usage example passes only the `-00001` file. TurboFit does not ship it, does not
+require it, and does not count it in any lane budget. What looks like a "second shard"
+(`-00002-of-00002`) is this table, which is why two different quants served an identical file.
+
+### Loop adapter — available and togglable
+
+`halofx/Qwen4-35B-A3B-Looping-Adapter`, 3.0 MiB, 1,572,869 params, on disk at
+`~/Models/adapters/Qwen4-35B-A3B/loop-halofx/adapter.safetensors`.
+
+It is a **runtime sidecar, not a modified model** — the base weights stay frozen and the
+adapter is mounted alongside them. It loops decoder layers 16-23 (two groups of 3 Gated
+DeltaNet + 1 QSA), running T passes over shared weights, carrying state across passes with a
+rank-32 projection and residual mixers over Qwen4's four hyper-connection streams, then
+blending first-pass and final-pass output through a learned gate of 0.274351.
+
+The toggle is first-class upstream, which is exactly the requirement:
+
+| Position | How |
+| --- | --- |
+| off (stock) | `serve.sh stock -- <vllm opts>` |
+| on | `serve.sh loop adapter.safetensors -- <vllm opts>` |
+| passes (T) | `QWEN4_LOOP_PASSES`, default 3; trained at T=2, evaluated at T=3 |
+| blend | `QWEN4_LOOP_STRENGTH` |
+| plugin | `VLLM_PLUGINS=qwen4_looping` |
+
+Honest cost and gain: LiveCodeBench v6 pass@1 **51.7% → 53.3%** (31/60 → 32/60, one problem,
+within noise) for T-1 extra block passes plus a separate Gated DeltaNet state, QSA KV cache
+and indexer cache per repeat. That extra cache is the part that must be added to the lane fit:
+looping multiplies KV by the pass count on the 8 looped layers only.
+
+**Not available on any GGUF lane.** llama.cpp has no recurrent-depth mechanism, so
+`llama-server` cannot apply this adapter at all. Looping is a vLLM/qwengine lane feature.
+
+Coherent runnable stack for this lane: `halofx/Qwen4-35B-A3B-INT8-W8A16-GPTQ` (same author,
+vLLM-ready) with the adapter and plugin, or `palmfuture/Qwen4-35B-A3B-GPTQ-Int4` to fit one
+24 GB card. Untested here — vLLM 0.11.2 on this box rejected the GGUF arch and its
+`transformers` is pinned at 4.57.6, so the plugin path needs a vLLM upgrade first.
+
+### Harness adapter — the class exists, the Qwen4 member does not
+
+`harness-hub` publishes genuine harness-adapted models (Pi/Hermes/opencode/codex targets):
+`Qwen3.8-27B-hermes-adapted` and `-GGUF`, `Inkling-2-Mini-hermes-adapted`, plus
+`LFM2.5-24B-A2B-hermes-v2`. **None of the 44 is Qwen4.** The nearest Qwen4 artifact is
+`krisclarkdev/qwen4-35b-a3b-harness-lora`, trained on the *opencode* tool schema, loadable in
+llama.cpp via `--lora` — a different harness, so it is not a Hermes adapter.
+
+A Hermes Harness adapter for Qwen4 needs GRPO over real Hermes sessions using the harness-hub
+recipe. That is a training job, not a config change, and it is the one item TurboFit cannot
+download its way to.
+
+### Footprint formula
+
+`weights_on_gpu + KV(ctx) + loop_cache(T) + mmproj_if_vision <= free_vram`
+`ram = weights_not_on_gpu + 1.02 GB token embedding + adapters`
+
+Adapters are small enough to ignore in VRAM: loop sidecar 3 MiB, harness LoRA 58-112 MiB.

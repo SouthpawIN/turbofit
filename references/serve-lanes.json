@@ -1,5 +1,5 @@
 {
-  "schema": "turbofit.serve-lanes/v1",
+  "schema": "turbofit.serve-lanes/v2",
   "updated": "2026-12-07",
   "note": "TurboFit is device-agnostic. A lane is chosen from measured hardware, never from a model's reputation. Each lane names the engine, the artifact shape, and the gate that disqualifies a device.",
   "selection_order": [
@@ -25,7 +25,8 @@
         "--loop <loop_adapter> for Open-Channel v4 recurrent depth (sliderforthewin/Looped-Qwen4-35B-A3B)"
       ],
       "why_gate": "NVFP4 decode uses cvt.rn.bf16x2.e2m1x2, an FP4 tensor-core instruction that exists only on Blackwell. Ampere/Ada/Hopper cannot execute it and no build flag creates the instruction.",
-      "measured": "NOT TESTED: no Blackwell GPU on this machine (sm_86). Lane is defined, not verified."
+      "measured": "NOT TESTED: no Blackwell GPU on this machine (sm_86). Lane is defined, not verified.",
+      "loop_adapter": "native (--loop, Looped-Qwen4-35B-A3B)"
     },
     {
       "id": "resident-gguf",
@@ -54,7 +55,8 @@
           88
         ],
         "note": "warm runs; first request after idle ~35 tok/s"
-      }
+      },
+      "loop_adapter": "not supported on GGUF; use vllm lane for looping"
     },
     {
       "id": "split-gguf",
@@ -66,7 +68,8 @@
       },
       "artifact": "larger quant (Q4_K_M / Q4_K_XL) that does not fit one card",
       "command": "llama-server -m <shard1> -c 8192 -ngl 999 --fit off --split-mode layer",
-      "why_gate": "Only worth it when more than one card is actually free; on this box GPU 0 is held by strata, so the lane is unreachable today."
+      "why_gate": "Only worth it when more than one card is actually free; on this box GPU 0 is held by strata, so the lane is unreachable today.",
+      "loop_adapter": "not supported on GGUF"
     },
     {
       "id": "stream-gguf",
@@ -96,7 +99,8 @@
           40
         ],
         "note": "8.8 GB footprint fits 8 GB cards; the earlier 0.25 tok/s figure was --fit on poisoning, not streaming"
-      }
+      },
+      "loop_adapter": "not supported on GGUF"
     },
     {
       "id": "unified",
@@ -107,8 +111,70 @@
       },
       "artifact": "MLX quants or GGUF; whole model resident, no copy across a PCIe bus",
       "command": "mlx_lm.server --model <mlx_dir> --port 8004",
-      "why_gate": "No discrete VRAM wall, so the streaming lane's premise disappears; choose the largest quant that leaves working-set headroom."
+      "why_gate": "No discrete VRAM wall, so the streaming lane's premise disappears; choose the largest quant that leaves working-set headroom.",
+      "loop_adapter": "MLX loop trees exist (sliderforthewin mlx/default_t2, _t3)"
     }
   ],
-  "verified_at": "2026-12-07"
+  "verified_at": "2026-12-07",
+  "addons": {
+    "ngram_table": {
+      "status": "EXCLUDED by operator decision",
+      "why": "It is a passive lookup table (20.5B params: 40.96 GB BF16 / 21.76 GB Q8_0) that occupies disk and system RAM and changes nothing about VRAM or speed. llama.cpp loads the model without it; ISTA's own usage example does exactly that. Not shipped, not required, not in any footprint budget.",
+      "optional_for": [
+        "speculative n-gram decoding"
+      ]
+    },
+    "loop_adapter": {
+      "status": "available, TOGGLABLE",
+      "artifact": "halofx/Qwen4-35B-A3B-Looping-Adapter",
+      "local_path": "~/Models/adapters/Qwen4-35B-A3B/loop-halofx/adapter.safetensors",
+      "size_mib": 3.0,
+      "params": 1572869,
+      "mechanism": "recurrent depth over decoder layers 16-23 (two 4-layer groups: 3 Gated DeltaNet + 1 QSA each); block runs T passes with shared frozen weights, rank-32 carry + residual mixers across Qwen4's 4 hyper-connection streams, learned exit gate 0.274351",
+      "toggle": {
+        "stock": "serve.sh stock -- vLLM baseline, adapter not loaded",
+        "loop": "serve.sh loop <adapter.safetensors> -- adapter loaded",
+        "env": {
+          "QWEN4_LOOP_ADAPTER": "path to adapter.safetensors",
+          "QWEN4_LOOP_PASSES": "T, default 3 (trained at T=2, evaluated at T=3)",
+          "QWEN4_LOOP_STRENGTH": "blend strength",
+          "VLLM_PLUGINS": "qwen4_looping"
+        }
+      },
+      "engines": {
+        "vllm+qwen4_looping": "supported (upstream design)",
+        "qwengine --loop": "different adapter, different runtime",
+        "llama.cpp/GGUF": "NOT supported - no recurrent-depth mechanism"
+      },
+      "requires": [
+        "BF16 Qwen4 snapshot (~69 GB)",
+        "vLLM with the qwen4_looping plugin"
+      ],
+      "measured_gain": "LiveCodeBench v6 pass@1 51.7% -> 53.3% (32/60 vs 31/60) - one problem, within noise",
+      "cost": "T-1 extra block passes plus a separate Gated DeltaNet state / QSA KV / indexer cache per repeat"
+    },
+    "harness_adapter": {
+      "status": "DOES NOT EXIST for Qwen4",
+      "searched": [
+        "huggingface search 'Qwen4 harness'",
+        "author=harness-hub (44 models)",
+        "krisclarkdev/qwen4-35b-a3b-harness-lora (opencode target, not Hermes)"
+      ],
+      "class_exists_at": {
+        "harness-hub/Qwen3.8-27B-hermes-adapted": "proves the artifact class",
+        "harness-hub/Inkling-2-Mini-hermes-adapted": "same",
+        "harness-hub/Qwen3.8-27B-hermes-adapted-GGUF": "GGUF build, loads via --lora"
+      },
+      "to_build": "GRPO over real Hermes sessions with harness-hub recipe (harness-hub/harness-adapters, scale800-harbor, termgrade-train-harbor)",
+      "closest_now": "krisclarkdev/qwen4-35b-a3b-harness-lora (opencode schema; loads in llama.cpp via --lora)"
+    },
+    "mmproj": {
+      "status": "available",
+      "artifact": "ISTA-DASLab mmproj-Qwen4-35B-A3B-BF16.gguf",
+      "size_mib": 861,
+      "vram": "vision tower only, no weight VRAM",
+      "local_path": "~/Models/storage/gguf/Qwen4-35B-A3B/GSQ-RCO/mmproj-Qwen4-35B-A3B-BF16.gguf"
+    }
+  },
+  "footprint_formula": "weights_on_gpu + KV(ctx) + mmproj_if_vision <= free_vram; ram = weights_not_on_gpu + embedding_size; adapters: loop 3 MiB on engine, harness LoRA 58-112 MiB on GPU"
 }
