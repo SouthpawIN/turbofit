@@ -11,11 +11,46 @@
     "source": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF model card, 5 benchmarks (task average), BF16 = 75.91",
     "measurement_note": "AIME25 and GPQA-Diamond carry ~2 point standard errors; Terminal-Bench 2.1 and DeepSWE ran one seed. A gap under ~2 points is noise, so IQ3_XXS and IQ3_S are a tie on quality and IQ3_XXS wins on size.",
     "builds": [
-      {"build": "IQ3_XXS", "bpw": 3.25, "gpu_gb": 14.03, "total_gb": 15.54, "task_avg": 76.08, "of_bf16_pct": 100.2},
-      {"build": "IQ3_S",   "bpw": 3.50, "gpu_gb": 15.11, "total_gb": 16.61, "task_avg": 74.67, "of_bf16_pct": 98.4},
-      {"build": "Q2_K_XL", "bpw": 3.00, "gpu_gb": 12.96, "total_gb": 14.46, "task_avg": 72.88, "of_bf16_pct": 96.0},
-      {"build": "IQ2_S",   "bpw": 2.75, "gpu_gb": 11.88, "total_gb": 13.39, "task_avg": 72.31, "of_bf16_pct": 95.3},
-      {"build": "BF16",    "bpw": 16.0, "gpu_gb": null,  "total_gb": 69.06, "task_avg": 75.91, "of_bf16_pct": 100.0}
+      {
+        "build": "IQ3_XXS",
+        "bpw": 3.25,
+        "gpu_gb": 14.03,
+        "total_gb": 15.54,
+        "task_avg": 76.08,
+        "of_bf16_pct": 100.2
+      },
+      {
+        "build": "IQ3_S",
+        "bpw": 3.5,
+        "gpu_gb": 15.11,
+        "total_gb": 16.61,
+        "task_avg": 74.67,
+        "of_bf16_pct": 98.4
+      },
+      {
+        "build": "Q2_K_XL",
+        "bpw": 3.0,
+        "gpu_gb": 12.96,
+        "total_gb": 14.46,
+        "task_avg": 72.88,
+        "of_bf16_pct": 96.0
+      },
+      {
+        "build": "IQ2_S",
+        "bpw": 2.75,
+        "gpu_gb": 11.88,
+        "total_gb": 13.39,
+        "task_avg": 72.31,
+        "of_bf16_pct": 95.3
+      },
+      {
+        "build": "BF16",
+        "bpw": 16.0,
+        "gpu_gb": null,
+        "total_gb": 69.06,
+        "task_avg": 75.91,
+        "of_bf16_pct": 100.0
+      }
     ],
     "conclusion": "IQ3_XXS is the quality ceiling of the family and is 53.5 GB smaller than BF16. Any tier that can hold it should run it instead of a larger uniform quant."
   },
@@ -23,12 +58,54 @@
     "host": "omarchy, 1x RTX 3090 sm_86 (experiments pinned to GPU 1), 200 tokens, temp 0",
     "note": "VRAM is the process footprint, measured by sweep, not the file size: a MoE keeps most of the file in page cache and streams expert pages.",
     "runs": [
-      {"artifact": "unsloth UD-IQ2_XXS", "file_gb": 22.4, "ceiling_gb": 24, "vram_mib": 11305, "decode_tps": 114.66, "prefill_tps": 61.5},
-      {"artifact": "unsloth UD-IQ2_XXS", "file_gb": 22.4, "ceiling_gb": 8,  "vram_mib": 8837,  "decode_tps": 44.22,  "prefill_tps": 38.92},
-      {"artifact": "unsloth UD-IQ2_XXS", "file_gb": 22.4, "ceiling_gb": 4,  "vram_mib": 4985,  "decode_tps": 25.8,   "prefill_tps": 23.61},
-      {"artifact": "bartowski IQ3_XXS",  "file_gb": 26.0, "ceiling_gb": 24, "vram_mib": 15375, "decode_tps": 105.03, "prefill_tps": 64.38},
-      {"artifact": "bartowski IQ3_XXS",  "file_gb": 26.0, "ceiling_gb": 16, "vram_mib": 12651, "decode_tps": 44.71,  "prefill_tps": 42.15},
-      {"artifact": "bartowski IQ3_XXS",  "file_gb": 26.0, "ceiling_gb": 8,  "vram_mib": 10221, "decode_tps": 33.55,  "prefill_tps": 33.68}
+      {
+        "artifact": "unsloth UD-IQ2_XXS",
+        "file_gb": 22.4,
+        "ceiling_gb": 24,
+        "vram_mib": 11305,
+        "decode_tps": 114.66,
+        "prefill_tps": 61.5
+      },
+      {
+        "artifact": "unsloth UD-IQ2_XXS",
+        "file_gb": 22.4,
+        "ceiling_gb": 8,
+        "vram_mib": 8837,
+        "decode_tps": 44.22,
+        "prefill_tps": 38.92
+      },
+      {
+        "artifact": "unsloth UD-IQ2_XXS",
+        "file_gb": 22.4,
+        "ceiling_gb": 4,
+        "vram_mib": 4985,
+        "decode_tps": 25.8,
+        "prefill_tps": 23.61
+      },
+      {
+        "artifact": "bartowski IQ3_XXS",
+        "file_gb": 26.0,
+        "ceiling_gb": 24,
+        "vram_mib": 15375,
+        "decode_tps": 105.03,
+        "prefill_tps": 64.38
+      },
+      {
+        "artifact": "bartowski IQ3_XXS",
+        "file_gb": 26.0,
+        "ceiling_gb": 16,
+        "vram_mib": 12651,
+        "decode_tps": 44.71,
+        "prefill_tps": 42.15
+      },
+      {
+        "artifact": "bartowski IQ3_XXS",
+        "file_gb": 26.0,
+        "ceiling_gb": 8,
+        "vram_mib": 10221,
+        "decode_tps": 33.55,
+        "prefill_tps": 33.68
+      }
     ]
   },
   "tiers": [
@@ -48,7 +125,12 @@
       "lane": "stream-gguf",
       "measured_vram_mib": 8837,
       "measured_decode_tps": 44.22,
-      "alternate": {"artifact": "bartowski IQ3_XXS", "measured_vram_mib": 10221, "measured_decode_tps": 33.55, "note": "higher quality, 1.4 GB over an 8 GB card and 24% slower - does not fit, so it is the 12 GB tier's answer"},
+      "alternate": {
+        "artifact": "bartowski IQ3_XXS",
+        "measured_vram_mib": 10221,
+        "measured_decode_tps": 33.55,
+        "note": "higher quality, 1.4 GB over an 8 GB card and 24% slower - does not fit, so it is the 12 GB tier's answer"
+      },
       "loop_adapter": "unavailable: llama.cpp has no recurrent-depth path"
     },
     {
@@ -107,11 +189,23 @@
     },
     "harness_adapter": {
       "artifact": "krisclarkdev/qwen4-35b-a3b-harness-lora",
-      "status": "found; compatibility being established",
+      "status": "found and compatible with HF/vLLM only; blocked on llama.cpp by a fused-tensor boundary",
       "detail": "LoRA r=32 alpha=64 over 12 target modules, GRPO-trained on real agent-harness rollouts. Reported effect: -51% LLM calls, -75% prompt tokens, timeouts 5 to 0, pass rate +1.3 (no regression).",
       "caveat": "trained against MouseWurX/Qwen4-35B-A3B-Uncensored-GGUF, not the stock weights in the catalog, so applying it to stock Qwen4 is off-distribution and must be measured before it is defaulted on",
       "shipped_formats": "the fused GGUFs cannot be applied as a LoRA; the PEFT safetensors must be converted with convert_lora_to_gguf.py",
-      "toggle": "llama.cpp --lora-init-without-apply plus POST /lora-apply, so it is a per-request switch rather than a restart"
+      "toggle": "llama.cpp --lora-init-without-apply plus POST /lora-apply, so it is a per-request switch rather than a restart",
+      "evidence": {
+        "converted": "PEFT safetensors -> llama.cpp LoRA with convert_lora_to_gguf.py: 620 tensors, 84,708,512 bytes, adapter.type/alpha present, 310 distinct target modules including ssm_alpha/ssm_beta/ssm_out (Gated DeltaNet) and the shared experts",
+        "load_error": "llama_adapter_lora_init_from_file_ptr: failed to apply lora adapter: LoRA tensor 'blk.0.attn_gate.weight' does not exist in base model (hint: maybe wrong base model?)",
+        "diagnosis": "not a wrong base. The adapter targets attn_gate (lora_a 2048x32, lora_b 32x4096) while every Qwen4 GGUF carries the fused attn_qkv_gate (2048x12288) - q, k and v share the tensor and the gate is one third of its output. Checked bartowski IQ3_XXS, unsloth UD-IQ2_XXS and the adapter's own declared base MouseWurX/Qwen4-35B-A3B-Uncensored-GGUF: all three carry attn_qkv_gate and none carries attn_gate.",
+        "implication": "the shipped fused GGUFs cannot be applied as LoRA for the same reason, which is consistent with them being merged weights rather than adapter pairs"
+      },
+      "paths_to_use_it": [
+        "HF/vLLM lane: the PEFT adapter applies natively to the base checkpoint, no fusion problem",
+        "llama.cpp, merged (loses the toggle): fold lora_b@lora_a into the gate slice and emit a merged GGUF",
+        "llama.cpp, adapter (keeps the toggle): teach the LoRA loader to address a column range of attn_qkv_gate - an engine patch, not a config change"
+      ],
+      "toggle_note": "--lora-init-without-apply plus POST /lora-apply is a per-request switch and works as soon as the tensor mapping is solved"
     },
     "mtp_head": {
       "status": "present but inert in the pinned build",
