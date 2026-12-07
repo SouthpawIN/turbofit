@@ -29,6 +29,21 @@ vram_now() { nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>
 health() { curl -s -o /dev/null -w '%{http_code}' --max-time 4 "http://127.0.0.1:$PORT/health" 2>/dev/null; }
 alive()  { [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; }
 
+# HARD INVARIANT: the auxiliary lane must never touch a GPU. Zero VRAM is not enough --
+# the process must hold no CUDA context at all, because a context alone reserves device
+# memory and can evict the main model. Two independent checks, both required.
+assert_no_gpu() {
+  local pid=$1 bad=0
+  if grep -qE "libcuda|libnvidia-ml|nvcuvid" "/proc/$pid/maps" 2>/dev/null; then
+    echo "FAIL: aux pid $pid has CUDA libraries mapped"; bad=1
+  fi
+  if nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null | tr -d ' ' | grep -qx "$pid"; then
+    echo "FAIL: aux pid $pid holds a GPU compute context"; bad=1
+  fi
+  [ "$bad" -eq 0 ] && echo "gpu_check=clean (no CUDA mappings, absent from compute-apps)"
+  return "$bad"
+}
+
 pick_engine() {
   if [ -x "$C_ENGINE/c/coli" ] && python3 "$C_ENGINE/c/coli" doctor --model "$MODEL" >/dev/null 2>&1; then
     echo "c"; return
@@ -43,6 +58,9 @@ cmd_up() {
       echo "  fetch it: cd $RUST_ENGINE && COLI_MODELS_ROOT=$(dirname "$MODEL") scripts/fetch.sh maple-preview"; return 1; }
   vram_now > "$VRAMFILE"
   local engine; engine=$(pick_engine)
+  # CUDA_VISIBLE_DEVICES="" + COLI_CUDA=0 make a GPU context impossible even if an
+  # engine is built with a CUDA backend later. The aux lane is RAM-only by construction.
+  export CUDA_VISIBLE_DEVICES="" COLI_CUDA=0
   case "$engine" in
     c)    ( cd "$C_ENGINE" && COLI_RAM_GB="${COLI_RAM_GB:-200}" exec python3 c/coli serve --model "$MODEL" --port "$PORT" ) >"$LOG" 2>&1 &
           echo $! > "$PIDFILE";;
@@ -56,7 +74,12 @@ cmd_up() {
   local h="000"
   for _ in $(seq 1 40); do sleep 5; h=$(health); [ "$h" = "200" ] && break; done
   if [ "$h" != "200" ]; then echo "FAIL: server did not become healthy on :$PORT"; tail -5 "$LOG"; return 1; fi
-  # The invariant: the aux lane must not take VRAM from the main model.
+  # Invariant 1: no GPU context of any kind.
+  if ! assert_no_gpu "$(cat "$PIDFILE")"; then
+    echo "FAIL: the auxiliary lane touched a GPU. It must live in system RAM only. bringing it down."
+    cmd_down; return 1
+  fi
+  # Invariant 2: VRAM did not move.
   local base now delta
   base=$(cat "$VRAMFILE"); now=$(vram_now); delta=$(( now - base ))
   echo "engine=$engine port=$PORT vram_baseline=${base}MiB vram_now=${now}MiB delta=${delta}MiB"
@@ -76,6 +99,7 @@ cmd_down() {
 cmd_status() {
   local h; h=$(health)
   echo "health=$h port=$PORT"
+  if alive; then assert_no_gpu "$(cat "$PIDFILE")"; fi
   if [ -f "$VRAMFILE" ]; then
     local base now; base=$(cat "$VRAMFILE"); now=$(vram_now)
     echo "vram_baseline=${base}MiB now=${now}MiB delta=$(( now - base ))MiB"

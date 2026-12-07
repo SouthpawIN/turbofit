@@ -141,5 +141,21 @@
     ],
     "vram_claim_holds": "yes - both non-GGUF runs reserved ZERO VRAM (584 / 85 MiB baseline on the two cards, unchanged while a 20B model served 8k-32k context), which is exactly the invariant this lane needs",
     "open_question": "throughput is engine-bound, not VRAM-bound: the zero-VRAM property is proven, the interactive speed is not, until the C engine or a SIMD port runs"
+  },
+  "hard_invariant": {
+    "rule": "The auxiliary lane must never touch a GPU. Not 'use little VRAM' - hold NO CUDA context at all.",
+    "why": "A CUDA context alone reserves device memory and can evict the main model. The aux lane exists to leave the card entirely to the main model, so any GPU contact is a defect.",
+    "enforced_by": "scripts/turbofit-aux",
+    "mechanism": [
+      "launches with CUDA_VISIBLE_DEVICES=\"\" and COLI_CUDA=0, so a GPU context is impossible even if an engine gains a CUDA backend later",
+      "assert_no_gpu(): greps /proc/<pid>/maps for libcuda/libnvidia-ml/nvcuvid AND checks the pid is absent from nvidia-smi --query-compute-apps; either failure tears the lane down",
+      "vram_now() before/after: more than 64 MiB of drift also tears it down"
+    ],
+    "verified": "2026-12-07: aux pid absent from compute-apps, 0 CUDA mappings in /proc/<pid>/maps, VRAM delta 0 MiB, 5.88 GiB RSS",
+    "forbidden_routes": [
+      "llama.cpp with -ngl or any GPU offload (measured 1,388 MiB VRAM - wrong)",
+      "any engine that initialises a CUDA context",
+      "any 'just a little VRAM for speed' compromise - the answer is a faster CPU kernel, never a GPU"
+    ]
   }
 }
