@@ -65,6 +65,13 @@ case "$VRAM_GB" in
       # device 0 at -b 2048 and died there, not on the KV.
       MODEL="$QWEN4"; UB="${TURBOFIT_SANDBOX_UB:-512}"
       FLAGS=(-ngl 999 -c ${CTX} --parallel 1 -ctk q8_0 -ctv q8_0 -b "$UB" -ub "$UB" --fit off "${PLE[@]}")
+      # Keep the KV cache in system RAM instead of on the card. At 1M the KV is 12.64 GiB at q8_0 and
+      # it crowds out the prefill compute buffer (cudaMalloc for ~3.1 GiB failed even at -ub 256).
+      # RAM is the right home for it: 377 GB here, and the card keeps its memory for weights + compute.
+      [ "${TURBOFIT_SANDBOX_NKVO:-0}" = "1" ] && FLAGS+=(-nkvo)
+      # Even split across the cards. Without it llama.cpp decides for itself, and when one card had a
+      # neighbour on it the whole KV landed on the other and the prefill buffer had nowhere to go.
+      [ -n "${TURBOFIT_SANDBOX_TS:-}" ] && FLAGS+=(-ts "$TURBOFIT_SANDBOX_TS")
       CAPPED="multi-GPU, KV q8_0, ub $UB";;
   0)  # RAM-only user: no CUDA device is exposed at all, so nothing can silently land on a card.
       MODEL="$QWEN4"; FLAGS=(-ngl 0 -c ${CTX} --parallel 1 --fit off); CAPPED="RAM only, no GPU exposed";;

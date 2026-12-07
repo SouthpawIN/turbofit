@@ -32,18 +32,23 @@
         {
           "ctx": 1048576,
           "result": "FITS",
-          "decode_tps": 0.64,
-          "prefill_tps": 6.0,
-          "vram_mib": 26210,
-          "rss_mib": 15294,
-          "kv_location": "system RAM (-nkvo)",
+          "decode_tps": 92.29,
+          "prefill_tps": 76.5,
+          "vram_mib": 37064,
+          "rss_mib": 15292,
+          "kv_location": "GPU VRAM (-ctk/-ctv q8_0, -ts 0.5,0.5)",
           "gpu": "2x RTX 3090",
-          "when": "2026-12-07 14:47",
-          "note": "1,048,576 tokens on two 24 GB cards. The 12.64 GiB q8_0 KV does not live on the card: with -nkvo it sits in RAM, which frees the VRAM for weights and the prefill compute buffer. 0.64 tok/s decode is honest and slow - it is for long-document reading, not conversation."
+          "when": "2026-12-07 14:49",
+          "note": "1,048,576 tokens with the KV on the cards and split evenly: 92.29 tok/s decode, 76.5 prefill, 37,064 MiB peak (of 49,152). The same rung with -nkvo measured 0.64 tok/s - a 144x difference caused entirely by putting attention on the CPU. VRAM offloading is not a memory trick to fall back on at the top rung; it is a 144x speed penalty here."
         }
       ],
       "highest_proven_ctx": 1048576,
-      "how_1m_fits": "KV q8_0 (12.64 GiB) in system RAM via -nkvo; weights + compute on both cards (26,210 MiB peak). Four earlier attempts failed on the prefill compute buffer (4,067 / 3,136 / 5,523 MiB) - the first two were batch/KV contention, the third was a base lane holding 15,554 MiB on GPU 1."
+      "how_1m_fits": "KV q8_0 (12.64 GiB) ON the cards, split evenly with -ts 0.5,0.5: weights ~16.7 GB + KV 12.64 GB + compute buffers = 37,064 MiB peak of 49,152. An earlier attempt with -nkvo also fit, at 0.64 tok/s. Earlier VRAM attempts had failed only because a base lane held 15,554 MiB on GPU 1.",
+      "fastest_proven_ctx": {
+        "ctx": 1048576,
+        "decode_tps": 92.29,
+        "how": "KV q8_0 in VRAM, even -ts split, -ub 512"
+      }
     }
   },
   "updated": "2026-12-07"

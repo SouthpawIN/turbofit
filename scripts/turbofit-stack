@@ -114,6 +114,14 @@ plan_stack() {
   if [ "$MODEL_KIND" = "qwen4" ]; then
     [ "$TV_UNIFIED" = "0" ] && args+=(-ot "per_layer_token_embd\.weight=CPU")  # passive table stays on SSD
     args+=(--fit off)
+    # Multi-card serving: quantise the KV and split the layers evenly. Measured at 1,048,576 tokens on
+    # 2x RTX 3090: 92.29 tok/s with KV on the cards vs 0.64 tok/s with -nkvo, because -nkvo puts
+    # attention on the CPU. Offloading KV is a memory trick that costs 144x in speed at the top rung.
+    gpu_count=$(nvidia-smi -L 2>/dev/null | grep -c '^GPU')
+    if [ "${gpu_count:-0}" -ge 2 ] && [ "$TV_ENGINE" = "cuda" ]; then
+      ts=""; for _i in $(seq 1 "$gpu_count"); do ts="${ts}1,"; done; ts="${ts%,}"
+      args+=(-ctk q8_0 -ctv q8_0 -ts "$ts")
+    fi
     MAIN_MODEL="$QWEN4"
     [ -f "$MTP" ] && [ "$TV_ENGINE" != "cpu" ] && MAIN_EXTRA+=(--model-draft "$MTP" --draft-max 1)
     [ -f "$HARNESS" ] && MAIN_EXTRA+=(--lora "$HARNESS")
@@ -137,7 +145,11 @@ plan_stack() {
 case "${1:-plan}" in
 plan) plan_stack ;;
 up)
-  plan_stack | tee "$RUN_DIR/plan.txt"
+  # NOT piped into tee: plan_stack works out MAIN_MODEL / MAIN_ARGS as shell variables, and a pipe
+  # runs it in a subshell, so tee produced a pretty plan and then line 141 died on an unbound
+  # MAIN_MODEL with the lane never starting. Redirect, then show the file.
+  plan_stack > "$RUN_DIR/plan.txt"
+  cat "$RUN_DIR/plan.txt"
   [ -f "$MAIN_MODEL" ] || { echo "FAIL: main model missing: $MAIN_MODEL"; exit 1; }
   if [ "$(health "$MAIN_PORT")" = "200" ]; then
     echo "REFUSE: something already answers on :$MAIN_PORT - a benchmark must own its port"; exit 2
