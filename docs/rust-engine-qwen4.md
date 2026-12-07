@@ -57,6 +57,43 @@ Three numbers matter:
 3. **The recurrent state is O(1) in context** — 64 MB per sequence, fixed. Long context is cheap in
    state and expensive only in the pages that do attend.
 
+## Four gaps between "supports Qwen4" and "serves Qwen4"
+
+Each one looked like a different kind of failure, and none was:
+
+1. **Stale binary** — `unknown` / `n_routed_experts=0`. Rebuild. (Above.)
+2. **Multimodal wrapper prefix** — after the rebuild, the snapshot read as a partial download:
+   *"missing 3/4 core tensors [model.embed_tokens.weight, ...]"* when it holds 1466 tensors across 33
+   shards. Qwen4 stores text tensors as `model.language_model.*` because a vision/audio tower sits beside
+   them. Fixed once in `Shards::resolve`, so `find` and `has` both absorb the prefix and no call site has
+   to know about the wrapper.
+3. **No `tokenizer.json` at the snapshot root** — Qwen4 ships `tokenization_qwen4.py` plus `vocab.json`
+   and `merges.txt` instead. Linking the compat tokenizer built from those two files was enough.
+4. **Packed experts** — `missing tensor: model.layers.0.mlp.experts.223.gate_proj.weight`. Qwen4 stores
+   experts fused as `mlp.experts.gate_up_proj` and `mlp.experts.down_proj`; there is no per-expert tensor
+   to read. The provider streams per-expert shards and never these, so the **converter is not optional** —
+   `coli convert` splits them.
+
+## What the converter gives, and what it cannot
+
+```
+COLI_EBITS=8 COLI_NLAYERS=40 coli convert ~/Models/hf/Qwen4-35B-A3B ~/Models/containers/qwen4-int8
+```
+
+`quantize()` produces int8 only: `COLI_EBITS=4` panics with *"quantize() produces int8 only; got bits=4"*.
+So the honest container from a bf16 checkpoint is **int8 at ~155 GB**, not the 15 GB nvfp4 figure — that
+figure needs an FP8/NVFP4 *source* checkpoint. Say this plainly; the 15 GB number is the reason the
+streaming story works, and it is a different input, not a flag.
+
+`COLI_NLAYERS` defaults to 78 (DeepSeek-shaped). Qwen4 has 40; leaving the default silently asks for
+layers that do not exist.
+
+One more: the first conversion died at **shard 32 of 33**, after 17 minutes and 145 GB, on
+`I64 tensor holds 23703573157769 ... refusing to convert it to f32 (expected a token->expert table)`.
+Qwen4 carries a 10-million-entry ngram table (`ngram_vocab_size_base: 10000000`) that the reader rightly
+refuses. The converter now catches that per tensor, logs the skip, and finishes the shard — a single
+unclassifiable tensor must not cost the whole run.
+
 ## Next steps on this path
 
 - `coli serve ~/Models/hf/Qwen4-35B-A3B` against the local 106 GB bf16 snapshot, measured on this box.
