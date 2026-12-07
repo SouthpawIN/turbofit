@@ -49,6 +49,24 @@
       "wall_s": 2.02,
       "denominator": "n_predict=96, temperature=0, cache_prompt=false",
       "when": "2026-12-07 15:23"
+    },
+    {
+      "engine": "llama.cpp (cpu, -ngl 0)",
+      "tier": "cpu-only",
+      "ok": false,
+      "error": "<urlopen error [Errno 111] Connection refused>",
+      "endpoint": "http://127.0.0.1:8490",
+      "when": "2026-12-07 15:33"
+    },
+    {
+      "engine": "llama.cpp (cpu, -ngl 0)",
+      "tier": "cpu-only",
+      "ok": false,
+      "error": "server crashed on startup (backtrace in server_run, no health) running Qwen4 IQ3_XXS with -ngl 0",
+      "endpoint": "http://127.0.0.1:8490",
+      "ctx": 8192,
+      "label": "Qwen4 IQ3_XXS, 16 threads, CUDA build with -ngl 0",
+      "when": "2026-12-07 15:33"
     }
   ],
   "detected": {
@@ -99,5 +117,8 @@
       "when": "2026-12-07 15:23",
       "note": "live lane :8095, Qwen4 IQ3_XXS + harness LoRA + MTP draft n=1, -ub 512 at large ctx"
     }
-  }
+  },
+  "findings": [
+    "llama.cpp cannot serve Qwen4-35B-A3B on CPU with this build: -ngl 0 crashes during startup. The colibri C engine is therefore the only working CPU path for this model on this box - which is precisely why the pack ships it."
+  ]
 }
