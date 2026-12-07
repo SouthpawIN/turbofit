@@ -131,9 +131,12 @@ adapter, the engine and a one-command installer are all here — nothing to fetc
 ## Run it
 
 ```bash
-# scans the machine, picks the device + rung for BOTH budgets, and starts main + auxiliary
-curl -fsSL https://raw.githubusercontent.com/SouthpawIN/turbofit/main/scripts/install.sh | bash
+# scan the machine, choose the rung from VRAM *and* RAM, start main + auxiliary, print the endpoint
+curl -fsSL https://raw.githubusercontent.com/SouthpawIN/turbofit/main/scripts/turbofit-up | bash
 ```
+
+No prompts and no config editing: it prints what it detected, what it is fetching, and the endpoint.
+`turbofit-up --dry-run` shows the same decisions and changes nothing.
 
 Prefer to drive it yourself? `scripts/turbofit-stack up` plans from detected hardware and changes
 nothing. Full project: **[github.com/SouthpawIN/turbofit](https://github.com/SouthpawIN/turbofit)**

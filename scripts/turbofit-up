@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# turbofit-up — the only command a new user needs.
+#
+#     curl -fsSL https://raw.githubusercontent.com/SouthpawIN/turbofit/main/scripts/turbofit-up | bash
+#
+# It scans the machine, decides the rung from BOTH budgets (VRAM and RAM together, with RAM-only
+# machines as a first-class case), fetches whatever is missing, starts the main model and the
+# auxiliary model, and prints the endpoint. No prompts, no choices, no editing config files.
+#
+# Everything it decides is printed before it acts, and --dry-run prints without acting at all:
+#     scripts/turbofit-up --dry-run
+#
+# This script decides nothing itself. It composes the three parts that already hold the policy:
+#     scripts/turbofit-stack   device probe + rung selection + main/aux launch
+#     scripts/turbofit-onboard which artifacts this device actually needs, and only those
+#     scripts/turbofit-aux     the zero-VRAM auxiliary lane
+set -uo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$HERE/.." && pwd)"
+cd "$ROOT" || exit 1
+
+DRY=0
+[ "${1:-}" = "--dry-run" ] && DRY=1
+
+say() { printf '%s\n' "$*"; }
+step() { printf '\n== %s\n' "$*"; }
+
+step "1/4  scanning this machine"
+PLAN="$(./scripts/turbofit-stack plan 2>&1)" || { say "$PLAN"; exit 1; }
+say "$PLAN"
+
+# The main-command line carries the weights path; that is the one thing that may be absent.
+MAIN_GGUF="$(printf '%s\n' "$PLAN" | sed -n 's/^main:.*\(-m [^ ]*\.gguf\).*/\1/p' | head -1 | awk '{print $2}')"
+MAIN_PORT="$(printf '%s\n' "$PLAN" | sed -n 's/.*--port \([0-9]*\).*/\1/p' | head -1)"
+MAIN_PORT="${MAIN_PORT:-8095}"
+
+step "2/4  checking what is already on disk"
+if [ -n "$MAIN_GGUF" ] && [ -f "$MAIN_GGUF" ]; then
+  say "weights: present  $MAIN_GGUF ($(du -h "$MAIN_GGUF" 2>/dev/null | cut -f1))"
+else
+  say "weights: MISSING for this rung - the onboarding planner will fetch exactly what is needed"
+  if [ "$DRY" -eq 1 ]; then
+    ./scripts/turbofit-onboard 2>&1 | sed 's/^/  /'
+  else
+    ./scripts/turbofit-onboard --download 2>&1 | tail -20 | sed 's/^/  /'
+  fi
+fi
+AUX_GGUF="${TURBOFIT_AUX_GGUF:-$HOME/Models/coli/maple-preview-gguf/maple-preview-TQ2_0-head-Q4_K.gguf}"
+[ -f "$AUX_GGUF" ] && say "auxiliary: present  $AUX_GGUF" || \
+  say "auxiliary: will fetch Maple on first 'turbofit-aux up' (~6 GB, held at ZERO VRAM)"
+
+step "3/4  engine"
+if command -v llama-server >/dev/null 2>&1 || ls "$HOME"/Projects/llama.cpp*/build*/bin/llama-server >/dev/null 2>&1; then
+  say "engine: llama.cpp present"
+else
+  say "engine: llama.cpp not found - install a prebuilt release for this platform, or run"
+  say "        scripts/install-native-runtimes (CUDA / ROCm / Metal / Vulkan / CPU)"
+fi
+
+if [ "$DRY" -eq 1 ]; then
+  step "dry run - nothing started, nothing changed"
+  exit 0
+fi
+
+step "4/4  starting main + auxiliary"
+if ./scripts/turbofit-stack up 2>&1 | tail -12; then :; else
+  say "FAIL: the stack did not come up; run 'scripts/turbofit-stack status' for the live picture"
+  exit 1
+fi
+
+say ""
+say "ready.  OpenAI-compatible endpoint:  http://127.0.0.1:${MAIN_PORT}/v1"
+say "        main: ${PLAN##*device: }" | head -1
+say "        aux:  http://127.0.0.1:$(./scripts/turbofit-aux status 2>/dev/null | sed -n 's/.*port=\([0-9]*\).*/\1/p' | head -1 || echo 8090)/v1"
+say "        context: 65,536 tokens minimum, on every rung"
+say "        stop everything:  scripts/turbofit-stack down && scripts/turbofit-aux down"

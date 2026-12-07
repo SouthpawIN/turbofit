@@ -141,23 +141,24 @@ rows at a file offset instead of faulting 4 KiB pages. This checkout accepts `on
 Pick by memory: `-lzm off` when the box has RAM for the table (best decode), `-lzm auto` when it
 does not. Either way the main model keeps the whole card.
 
-## Qwen4-35B-A3B from 4 GB, measured at the 32k floor
+## Qwen4-35B-A3B from 4 GB, measured at the 64K floor
 
 One model across every tier, and the flags are the whole difference. Expert offload (`--n-cpu-moe`)
 moves untouched experts to system RAM; the PLE stays on SSD in every row. Every row below serves
-**32,768 tokens** — that is the floor, not a ceiling.
+**65,536 tokens** — that is the floor, not a ceiling.
 
-| tier | `--n-cpu-moe` | peak VRAM | decode @ 32k | fits? |
+| tier | `--n-cpu-moe` | peak VRAM | decode @ 64K | fits? |
 |---|---|---|---|---|
-| **4 GB** | 40 (+`-ctk q8_0 -ctv q8_0`) | 3,225 MiB | **18.28 tok/s** | ✅ |
+| **4 GB** | 40 (+`-ctk q8_0 -ctv q8_0`) | 3,659 MiB | **18.36 tok/s** | ✅ |
 | 8 GB | 32 | 5,582 MiB | 21.56 tok/s — *pre-floor, pending re-measure* | ✅ |
 | 16 GB | 8 | 12,651 MiB | 44.71 tok/s — *pre-floor, pending re-measure* | ✅ |
-| **24 GB** | resident | 14,911 MiB | **107.07 tok/s** | ✅ |
+| **24 GB** | resident | 16,753 MiB | **109.59 tok/s** | ✅ |
 
-**The floor costs almost nothing.** The 4 GB tier went 18.86 → 18.28 tok/s and the 24 GB tier
-108.16 → 107.07 tok/s going from 4k to 32k: under 1% each, because Qwen4's KV is 25.28 KiB/token and
-only its 10 full-attention layers hold one — 30 of 40 layers carry fixed-size recurrent state instead.
-A 4 GB card therefore serves 32k in 3,225 MiB, with the KV cache quantised rather than the context cut.
+**The floor is affordable.** Going from 4k to 64K the 4 GB tier moved 18.86 → 18.36 tok/s and the
+24 GB tier 108.16 → 109.59 (within run-to-run noise). VRAM rose 3,028 → 3,659 MiB on the 4 GB card and
+14,911 → 16,753 MiB on the 24 GB one: +1,842 MiB for the extra 32K of window, because Qwen4's KV is
+25.28 KiB/token and only its 10 full-attention layers hold one — 30 of 40 carry fixed-size recurrent
+state instead. A 4 GB card serves 64K with the KV cache quantised rather than the context cut.
 
 Rows still marked *pre-floor* were measured at 4,096 tokens before the rule existed. They are kept and
 labelled, not deleted, and are superseded in `references/tier-sandbox-results.json` where a floor run
@@ -437,12 +438,26 @@ hermes → Turbofit gateway :8091 → route state → local runtime
               adaptive controller ┘  probe → policy → reconcile → publish
 ```
 
-## Context floor: 32k, on every device, permanently
+## One command, no decisions
 
-**TurboFit serves at least 32,768 tokens of context on every lane, every tier, every engine — discrete
+```bash
+curl -fsSL https://raw.githubusercontent.com/SouthpawIN/turbofit/main/scripts/turbofit-up | bash
+```
+
+`turbofit-up` scans the device, chooses the rung from **VRAM and RAM together** (RAM-only machines
+are a first-class rung), fetches only the artifacts that rung needs, and starts the main model plus
+the zero-VRAM auxiliary. It decides nothing itself — it composes `turbofit-stack` (probe + launch),
+`turbofit-onboard` (what to fetch) and `turbofit-aux` (the auxiliary lane), so this command and the
+policy can never disagree. `--dry-run` prints every decision and changes nothing.
+
+Then, if you want the shell shims: `scripts/install.sh`.
+
+## Context floor: 64K, on every device, permanently
+
+**TurboFit serves at least 65,536 tokens (64K) of context on every lane, every tier, every engine — discrete
 GPU, unified memory, and RAM-only alike.** Context is a requirement of the product, not a fit knob.
-When a device cannot hold 32k the answer is to free memory, offload experts, or stream the expert bank
-from SSD to RAM. It is never to shrink the window.
+When a device cannot hold 64K the answer is to free memory, offload experts, quantise the KV cache, or
+stream the expert bank from SSD to RAM. It is never to shrink the window.
 
 That is a rule with teeth, not a slogan: `references/context-requirements.json` holds the floor,
 `scripts/turbofit-check-context` scans the lanes, the rungs, the served commands and these examples,
@@ -457,10 +472,11 @@ the reasons the rule exists, because a rule whose rationale is lost gets negotia
   just slower.
 
 It is affordable because of arithmetic, not optimism. Qwen4's KV is 25.28 KiB/token measured, and only
-on its 10 full-attention layers (the 30 DeltaNet layers hold fixed-size recurrent state): 32,768 tokens
-is **808 MiB**. Where a card is tight, the cache is quantised (`-ctk q8_0 -ctv q8_0`) and the experts
+on its 10 full-attention layers (the 30 DeltaNet layers hold fixed-size recurrent state): 65,536 tokens
+is **1.58 GiB**, or about 0.79 GiB with a quantised cache — measured at +1,842 MiB on a 24 GB card going
+from 32K to 64K. Where a card is tight, the cache is quantised (`-ctk q8_0 -ctv q8_0`) and the experts
 are offloaded — the context stays at the floor. Maple proves the principle at the hard end: it serves
-32,768 with **zero VRAM**, streaming from SSD into system RAM.
+64K with **zero VRAM**, streaming from SSD into system RAM.
 
 ## Publishing the bundles
 
