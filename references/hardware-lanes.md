@@ -8,8 +8,9 @@ Order of preference: `resident-nvfp4` → `resident-gguf` → `split-gguf` → `
 
 ## Every number below was measured on this box
 
-Qwen4-35B-A3B, `unsloth/Qwen4-35B-A3B-GGUF` @ `85a51187`, shard 2 verified against HF's own
-sha256 (`419b93856e79a6f2…`). Prompt "Count from 1 to 60", 200 tokens, temperature 0.
+Qwen4-35B-A3B, `unsloth/Qwen4-35B-A3B-GGUF` @ `85a51187`. **Both shards verified** against HF's
+LFS oids: shard 1 `514843cfeff9b3d6…`, shard 2 `419b93856e79a6f2…`. Verify every shard after a
+multi-quant download — a stale shard in the same directory corrupted this model once. Prompt "Count from 1 to 60", 200 tokens, temperature 0.
 GPU 0 held 23.5 GiB of strata throughout, so every run is single-card.
 
 | Lane | Config | VRAM | decode tok/s | prefill tok/s | GPU util |
