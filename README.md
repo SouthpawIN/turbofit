@@ -488,14 +488,14 @@ loop sidecar, the `coli` Rust engine binary, the per-tier recipe, and `HASHES.sh
 
 | bundle | ships | harness adapter |
 |---|---|---|
-| `TurboFit-Qwen4-35B-A3B` | harness LoRA, loop sidecar, `coli`, license, hashes | **yes** (measured −55.4% loop tokens) |
-| `TurboFit-Qwen3.8-Flash-Next` | `coli` + recipe | no — none exists upstream |
-| `TurboFit-DeepSeek-V4.1-Flash-1017` | `coli` + recipe | no — none exists upstream |
+| `Qwen4-TurboFit-35B-A3B` | IQ3_XXS weights (27.9 GB), harness LoRA, loop sidecar, `coli`, hashes | **yes** (measured −55.4% loop tokens) |
+| `Qwen3.8-TurboFit-Flash-Next` | `coli` + recipe (360 GB base fetched by the installer) | no — none exists upstream |
+| `DeepSeek-V4.1-TurboFit-Flash-1017` | `coli` + recipe (510 GB base fetched by the installer) | no — none exists upstream |
 
 **Live now:**
-[`sovthpaw/TurboFit-Qwen4-35B-A3B`](https://huggingface.co/sovthpaw/TurboFit-Qwen4-35B-A3B) ·
-[`TurboFit-Qwen3.8-Flash-Next`](https://huggingface.co/sovthpaw/TurboFit-Qwen3.8-Flash-Next) ·
-[`TurboFit-DeepSeek-V4.1-Flash-1017`](https://huggingface.co/sovthpaw/TurboFit-DeepSeek-V4.1-Flash-1017).
+[`sovthpaw/Qwen4-TurboFit-35B-A3B`](https://huggingface.co/sovthpaw/Qwen4-TurboFit-35B-A3B) ·
+[`Qwen3.8-TurboFit-Flash-Next`](https://huggingface.co/sovthpaw/Qwen3.8-TurboFit-Flash-Next) ·
+[`DeepSeek-V4.1-TurboFit-Flash-1017`](https://huggingface.co/sovthpaw/DeepSeek-V4.1-TurboFit-Flash-1017).
 Every artifact in them was re-downloaded and re-hashed after upload, and the Qwen4 GGUF was pulled
 back **without authentication** to prove the bytes a stranger gets are the bytes that were benchmarked.
 

@@ -38,5 +38,36 @@
   "scripts": [
     "scripts/publish/publish-bundles.py",
     "scripts/publish/upload-bundles.py"
-  ]
+  ],
+  "migration_2026_12_08": {
+    "why": "the repos shipped as TurboFit-<model>; the operator's rule is <model>-TurboFit-<size>, TurboFit after the name and before the size",
+    "removed": [
+      "sovthpaw/TurboFit-Qwen4-35B-A3B",
+      "sovthpaw/TurboFit-Qwen3.8-Flash-Next",
+      "sovthpaw/TurboFit-DeepSeek-V4.1-Flash-1017"
+    ],
+    "live": {
+      "sovthpaw/Qwen4-TurboFit-35B-A3B": {
+        "files": 9,
+        "bytes": 27939700000,
+        "weights": "weights/Qwen4-35B-A3B-IQ3_XXS.gguf (27.9 GB)",
+        "weights_sha256_verified": "acae4d8c... matched against the Hub's stored LFS digest - verified without re-downloading",
+        "harness": "adapters/harness-lora.gguf",
+        "loop": "adapters/loop-adapter.safetensors",
+        "engine": "engine/coli"
+      },
+      "sovthpaw/Qwen3.8-TurboFit-Flash-Next": {
+        "files": 5,
+        "weights_included": false,
+        "why_not": "360 GB upstream at full precision; the installer fetches a verified quant"
+      },
+      "sovthpaw/DeepSeek-V4.1-TurboFit-Flash-1017": {
+        "files": 5,
+        "weights_included": false,
+        "why_not": "510 GB upstream at full precision; the installer fetches a verified quant"
+      }
+    },
+    "verification": "README.md and HASHES.sha256 fetched back from the Hub and compared byte-for-byte with the local bundles (identical for all three); weights verified by digest",
+    "naming_enforced": "bundle_slug() asserts the pattern at build time, so the wrong order cannot be rebuilt by accident"
+  }
 }
