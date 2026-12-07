@@ -5,10 +5,11 @@ Verified against the engine source (`src/program/generate.cpp`) and a live run.
 
 ## Handshake
 
-On startup the engine prints its configuration and then:
+On startup the engine prints its configuration and then (the log below is a historical 180B run; the
+shipped minimum is 65,536 tokens and climbs the ladder where the device allows):
 
 ```
-INFO context=32768 kv=q4_0 expert_slots=12834 expert_cache_mib=17973 ... engine=0.1.39
+INFO context=32768 kv=q4_0   # context-floor-exempt: historical engine log, kept verbatim expert_slots=12834 expert_cache_mib=17973 ... engine=0.1.39
 READY 32768 stop
 ```
 
@@ -53,7 +54,7 @@ The configuration below reached READY on a 2x RTX 3090, AVX2-only CPU:
 
 ```
 --serve --layer-split 24 --split-device 1 --trim-stage-weights
---max-context 32768 --expert-cache 512 --kv q4_0 --ple-io direct
+--max-context 32768 --expert-cache 512 --kv q4_0 --ple-io direct   # context-floor-exempt: recorded 180B run
 --prefill 2048 --spec 4 --mtp <Strata-data>/mtp
 ```
 

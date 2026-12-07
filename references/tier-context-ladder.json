@@ -1,0 +1,15 @@
+{
+  "what": "Highest context rung each tier was PROVEN to hold, probed top-down. A rung is only listed if a real server started at it and survived a completion.",
+  "ladder": [
+    1048576,
+    262144,
+    131072,
+    65536
+  ],
+  "rule": "at least 65536; climb to the highest rung the device holds",
+  "tiers": {
+    "24": {
+      "probes": []
+    }
+  }
+}

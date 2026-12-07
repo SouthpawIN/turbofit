@@ -141,11 +141,15 @@ rows at a file offset instead of faulting 4 KiB pages. This checkout accepts `on
 Pick by memory: `-lzm off` when the box has RAM for the table (best decode), `-lzm auto` when it
 does not. Either way the main model keeps the whole card.
 
-## Qwen4-35B-A3B from 4 GB, measured at the 64K floor
+## Qwen4-35B-A3B from 4 GB, measured at the 64K minimum
 
 One model across every tier, and the flags are the whole difference. Expert offload (`--n-cpu-moe`)
 moves untouched experts to system RAM; the PLE stays on SSD in every row. Every row below serves
-**65,536 tokens** — that is the floor, not a ceiling.
+**65,536 tokens is the minimum, not the setting.** The window is a ladder — 64K, 128K, 256K, 1M —
+and each device is served the highest rung it can actually hold, proven by a measured run rather than
+by arithmetic. `scripts/turbofit-context-ladder 24` walks the ladder top-down and records where a tier
+stops. The numbers below are the 64K rung: the guaranteed floor every lane starts from, including
+machines with no GPU at all.
 
 | tier | `--n-cpu-moe` | peak VRAM | decode @ 64K | fits? |
 |---|---|---|---|---|

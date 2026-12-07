@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Fail if anything TurboFit serves is configured below the context floor.
 
-The floor lives in references/context-requirements.json and is PERMANENT: 32768 tokens. Shrinking
-context is not a fit strategy - the remedy for a tight device is to offload or stream, never to hand
-the user a 4k window and call the lane viable.
+The floor lives in references/context-requirements.json and is PERMANENT: at least 65,536 tokens.
+Context is a LADDER, not a constant: 64K, 128K, 256K, 1M, and a device is served the highest rung it
+can hold. Shrinking context is not a fit strategy - the remedy for a tight device is to offload,
+quantise the KV, or stream from SSD, never to hand the user a 4k window and call the lane viable.
+This validator checks BOTH edges: below the floor is a violation, and above the model's native
+maximum is a lie about what the model can do.
 
 A test fixture may legitimately use a tiny context for speed. Such a line must say so on the line
 that uses it:
@@ -30,6 +33,8 @@ PATTERNS = [
     re.compile(r"--ctx\s+(\d+)"),                    # our own wrappers
     re.compile(r'"ctx"\s*:\s*(\d+)'),
     re.compile(r'"ctx_tokens"\s*:\s*(\d+)'),
+    re.compile(r"COLI_CTX[:=]\s*\$?\{?COLI_CTX:-?(\d+)"),   # env-var contexts hide from flag scans
+    re.compile(r"COLI_CTX=\s*(\d+)"),
 ]
 
 SCAN = [
@@ -41,13 +46,15 @@ SCAN = [
 SCAN_DIR = "scripts"
 
 
-def load_floor():
+def load_policy():
     with open(REQ) as f:
         req = json.load(f)
-    floor = req.get("context_floor_tokens")
+    floor = req.get("minimum_context_tokens") or req.get("context_floor_tokens")
     if not isinstance(floor, int) or floor <= 0:
-        sys.exit(f"FATAL: no usable context_floor_tokens in {REQ}")
-    return floor
+        sys.exit(f"FATAL: no usable minimum_context_tokens in {REQ}")
+    ladder = req.get("context_ladder_tokens") or []
+    ceiling = max(ladder) if ladder else None
+    return floor, ceiling, ladder
 
 
 def files_to_scan():
@@ -61,8 +68,9 @@ def files_to_scan():
 
 
 def main():
-    floor = load_floor()
+    floor, ceiling, ladder = load_policy()
     violations = []
+    off_ladder = []
     checked = 0
     for path in files_to_scan():
         try:
@@ -83,18 +91,26 @@ def main():
                     continue
                 val = int(m.group(1))
                 checked += 1
+                rel = os.path.relpath(path, ROOT)
                 if val < floor:
-                    rel = os.path.relpath(path, ROOT)
-                    violations.append((rel, n, val, line.strip()[:110]))
+                    violations.append((rel, n, val, line.strip()[:110], "below the floor"))
+                elif ceiling and val > ceiling:
+                    violations.append((rel, n, val, line.strip()[:110], "above the model's native maximum"))
+                elif ladder and val not in ladder:
+                    off_ladder.append((rel, n, val, line.strip()[:110]))
 
-    print(f"context floor: {floor:,} tokens  ({os.path.relpath(REQ, ROOT)})")
+    print(f"context ladder: {', '.join(f'{v:,}' for v in ladder) or f'{floor:,} (floor only)'}")
     print(f"values checked: {checked} across {len(files_to_scan())} files")
+    if off_ladder:
+        print(f"\n{len(off_ladder)} value(s) off the ladder (allowed, but a lane should normally sit on a rung):")
+        for rel, n, val, snippet in off_ladder[:8]:
+            print(f"  {rel}:{n}  {val:,}   {snippet}")
     if not violations:
-        print("OK - nothing served is below the floor")
+        print("OK - nothing served is below the floor or above the native maximum")
         return 0
     print(f"\n{len(violations)} VIOLATION(S):")
-    for rel, n, val, snippet in violations:
-        print(f"  {rel}:{n}  {val:,} < {floor:,}   {snippet}")
+    for rel, n, val, snippet, why in violations:
+        print(f"  {rel}:{n}  {val:,}  {why}   {snippet}")
     print("\nRemedy is never to accept the smaller number: free memory, offload experts, or stream the")
     print("expert bank from SSD to RAM. If the line is a test fixture, mark it '{EXEMPT}: <reason>'.")
     return 1

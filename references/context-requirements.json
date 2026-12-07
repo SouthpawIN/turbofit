@@ -1,34 +1,50 @@
 {
-  "schema": "turbofit.context-requirements/v1",
+  "schema": "turbofit.context-requirements/v2",
   "status": "PERMANENT - operator requirement, not a tunable default",
   "updated": "2026-12-08",
-  "context_floor_tokens": 32768,
-  "rule": "TurboFit serves AT LEAST 32768 tokens of context on every lane, every rung, every engine, on every device - discrete GPU, unified memory, and RAM-only alike. Context is a quality requirement of the product, not a fit knob. When a device cannot hold 32k, the answer is to free memory, offload experts, or stream the expert bank from SSD to RAM. It is NEVER to shrink the context window.",
-  "why": [
-    "An agent's working set is not a chat turn: system prompt, tool schemas, file contents, and tool results accumulate across a loop, and a 4-8k window truncates the very thing that makes the agent useful.",
-    "Shrinking context to fit is invisible in a benchmark and catastrophic in use - the failure looks like a model that 'forgot' rather than a lane that was misconfigured, so it survives review unless it is a hard floor.",
-    "The floor is what makes tiers comparable: a 4 GB card and a 48 GB box must run the SAME conversation, just slower. Without it, 'it fits' quietly changes the question."
-  ],
+  "corrected_because": "I enforced a single 65,536-token window on every tier and called it the requirement. The operator's requirement is AT LEAST 64K: the window must CLIMB to 128K, 256K and the model's native 1M when the device can hold it. A 24 GB card serving 64K was me wasting the card, not me obeying a floor.",
+  "minimum_context_tokens": 65536,
+  "context_ladder_tokens": [65536, 131072, 262144, 1048576],
+  "rule": "Serve the LARGEST rung of the ladder the device can hold - 64K, 128K, 256K, or 1M. Never below 65,536. The floor is a floor, not a setting: a tier that can hold 256K must not be served 64K, because context is a product quality axis and the operator bought the hardware to use it.",
+  "ladder_meaning": {
+    "65536": "64K - the minimum every lane serves, on any device, including RAM-only",
+    "131072": "128K - the next rung; fits wherever 64K fits with ~1.6 GiB more KV headroom",
+    "262144": "256K - the rung a 24 GB card or a unified-memory machine should reach",
+    "1048576": "1M - Qwen4's native maximum; the rung a 48 GB box or an offloading server reaches"
+  },
+  "what_each_rung_costs": {
+    "kv_per_token_kib": 25.28,
+    "note": "KV is held only by Qwen4's 10 full-attention layers; the other 30 are DeltaNet with fixed-size recurrent state, which is why the ladder climbs at all.",
+    "f16_gib": {"65536": 1.58, "131072": 3.16, "262144": 6.32, "1048576": 25.28},
+    "q8_0_gib": {"65536": 0.79, "131072": 1.58, "262144": 3.16, "1048576": 12.64}
+  },
+  "selection": {
+    "algorithm": "Probe the ladder from the top down and keep the highest rung that loads and survives a real completion. Storage headroom for KV is taken before weights are planned, not after.",
+    "never": [
+      "serve below 65,536 - free memory, offload experts, quantise KV, or stream from SSD instead",
+      "serve a rung the device has not been proven to hold - an unproven rung is recorded as unproven",
+      "claim a rung from arithmetic alone; a rung counts only after a measured run"
+    ],
+    "tool": "scripts/turbofit-context-ladder"
+  },
+  "per_device_policy": {
+    "vram_and_ram": "Spend both budgets. KV can live on the card while the expert bank lives in RAM; the ladder should climb until the SUM is tight.",
+    "ram_only": "Still climbs: 64K is guaranteed, 128K/256K are limited by the KV in system RAM (cheap) rather than by VRAM (absent). RAM-only devices must never be handed a shrunken window to make a fit test pass.",
+    "unified_memory": "Apple/vendor-reported -1 VRAM means unified: treat the whole pool as one budget and climb the ladder against it."
+  },
   "applies_to": [
     "every lane in references/serve-lanes.json",
     "every rung in references/tier-matrix.json",
     "every served command in scripts/ that a user actually runs",
-    "the auxiliary lane (Maple streams from SSD to system RAM and serves 32768)"
+    "the auxiliary lane (Maple streams from SSD to system RAM)"
   ],
   "does_not_apply_to": [
-    "unit-test fixtures and tiny synthetic containers, which use small contexts for speed - those must carry a 'context-floor-exempt' marker saying why"
+    "unit-test fixtures and tiny synthetic containers - they must carry a 'context-floor-exempt' marker saying why"
   ],
-  "kv_cost_at_floor": {
-    "qwen4_35b_a3b": "25.28 KiB/token measured -> 32768 tokens = 828,375 KiB = 808 MiB, and only on the 10 full-attention layers (the 30 DeltaNet layers hold fixed-size recurrent state)",
-    "implication": "808 MiB is affordable on a 4 GB card once experts are offloaded to RAM or streamed from SSD - which is exactly why the floor is enforceable rather than aspirational"
-  },
-  "worked_example": {
-    "maple_20b_a1b_aux": "serves 32768 while holding ZERO VRAM - the KV and weights live in system RAM, the expert bank streams from SSD. This is the proof that '32k everywhere' is a design constraint we can actually meet on small devices."
-  },
   "enforcement": {
     "validator": "scripts/turbofit-check-context",
-    "what_it_does": "scans the lanes, the rungs, the served commands and the README examples for a context size below the floor and exits non-zero, so a low-context lane cannot ship quietly",
-    "verify": "./scripts/turbofit-check-context"
+    "what_it_does": "fails if anything served is below 65,536 or above the model's native maximum, so neither a shrunken window nor an invented one can ship quietly",
+    "ladder_tool": "scripts/turbofit-context-ladder <tier> - probes 1M/256K/128K/64K on a tier and records the highest that survives"
   },
-  "how_to_change": "Only the operator changes this floor. It is a requirement of the product; if a number here is wrong, the number is wrong, not the rule."
+  "how_to_change": "Only the operator changes this policy. If a number here is wrong, the number is wrong, not the rule."
 }

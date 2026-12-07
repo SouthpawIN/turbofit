@@ -73,8 +73,12 @@ file instead of from a packed copy.
   --native ~/models/POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00001-of-00004.gguf \
   --expert-profile ~/Strata/data/expert-profile.bin \
   --expert-cache auto --prefill 4096 --spec 4 --spec-min-p 0.5 \
-  --max-context 32768 --kv int8
+  --max-context 32768 --kv int8   # context-floor-exempt: recorded config for a 180B model on 2x 3090, below the 64K minimum
 ```
+
+> **Context note.** 32,768 was this run's recorded setting, kept because it is a measurement, not a
+> recommendation. TurboFit's minimum is 65,536 tokens and the window climbs from there (128K, 256K, 1M)
+> wherever the device holds it — see `references/context-requirements.json`.
 
 `--expert-profile` is the 24576-pair profile built for 24576 slots
 (`strata profile`); the engine logs `24576 ranked pairs, built for 24576

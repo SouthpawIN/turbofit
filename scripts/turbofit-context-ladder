@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# turbofit-context-ladder — find the HIGHEST context rung a tier can actually hold.
+#
+# The requirement is "at least 64K", not "exactly 64K". A 24 GB card serving 64K is a wasted card.
+# This probes the ladder from the top down - 1M, 256K, 128K, 64K - and stops at the first rung that
+# loads and survives a real completion on that tier.
+#
+#   scripts/turbofit-context-ladder 24          # how far up the ladder does a 24 GB card go?
+#   scripts/turbofit-context-ladder ram:32      # and a machine with no GPU at all?
+#
+# Each probe is a real server start through turbofit-sandbox, so the number recorded is measured.
+# A rung that OOMs is recorded as not holding, never skipped silently.
+set -uo pipefail
+
+SPEC="${1:?usage: turbofit-context-ladder <24|16|8|4|ram:32>}"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+LADDER=(1048576 262144 131072 65536)
+OUT="$ROOT/references/tier-context-ladder.json"
+TAG="$(echo "$SPEC" | tr ':' 'r')"
+
+python3 - "$OUT" "$SPEC" <<'PY'
+import json, os, sys
+path, spec = sys.argv[1], sys.argv[2]
+d = {"what": "Highest context rung each tier was PROVEN to hold, probed top-down. A rung is only listed if a real server started at it and survived a completion.",
+     "ladder": [1048576, 262144, 131072, 65536],
+     "rule": "at least 65536; climb to the highest rung the device holds",
+     "tiers": {}}
+if os.path.exists(path):
+    try:
+        d = json.load(open(path)); d.setdefault("tiers", {})
+    except Exception:
+        pass
+d["tiers"].setdefault(spec, {"probes": []})
+json.dump(d, open(path, "w"), indent=2)
+PY
+
+echo "probing the context ladder for tier $SPEC (top-down)"
+for CTX in "${LADDER[@]}"; do
+  echo "  -- $CTX tokens"
+  RES=$(CTX="$CTX" timeout 2400 "$ROOT/scripts/turbofit-sandbox" "$SPEC" 2>&1 | tr '\n' ' ')
+  if echo "$RES" | grep -q "FITS"; then
+    python3 - "$OUT" "$SPEC" "$CTX" "FITS" <<'PY'
+import json, sys
+path, spec, ctx, verdict = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
+d = json.load(open(path))
+t = d["tiers"][spec]
+t["probes"].append({"ctx": ctx, "verdict": verdict})
+t["highest_proven_ctx"] = ctx
+t["proven_on"] = "measured through scripts/turbofit-sandbox"
+d["tiers"][spec] = t
+json.dump(d, open(path, "w"), indent=2)
+PY
+    echo "     HOLDS at $CTX tokens — that is this tier's window"
+    break
+  else
+    python3 - "$OUT" "$SPEC" "$CTX" "DID_NOT_HOLD" <<'PY'
+import json, sys
+path, spec, ctx, verdict = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
+d = json.load(open(path))
+d["tiers"][spec]["probes"].append({"ctx": ctx, "verdict": verdict})
+json.dump(d, open(path, "w"), indent=2)
+PY
+    echo "     did not hold at $CTX — stepping down"
+  fi
+done
+
+python3 - "$OUT" "$SPEC" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1])); t = d["tiers"][sys.argv[2]]
+top = t.get("highest_proven_ctx")
+print(f"\ntier {sys.argv[2]}: highest proven context = {top:,} tokens" if top else f"\ntier {sys.argv[2]}: NO rung held - that is a fit failure, not a context decision")
+PY
