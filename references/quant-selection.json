@@ -105,6 +105,15 @@
         "vram_mib": 10221,
         "decode_tps": 33.55,
         "prefill_tps": 33.68
+      },
+      {
+        "artifact": "ISTA GSQ-RCO IQ3_XXS + PLE table (Q8_0)",
+        "file_gb": 37.3,
+        "ceiling_gb": 24,
+        "vram_mib": 14293,
+        "decode_tps": 20.83,
+        "prefill_tps": 13.65,
+        "note": "weights 14.29 GiB resident as published; the 21.76 GB PLE table is mmap-streamed from disk because it cannot also fit a 24 GB card, and that read dominates: 20.83 tok/s warm, 19.48 on a second run once the file was in page cache, versus 105.03 for the uniform single-file build"
       }
     ]
   },
@@ -157,14 +166,25 @@
       "measured_vram_mib": 15375,
       "measured_decode_tps": 105.03,
       "why": "same task average as IQ3_S within noise at 1.1 GB smaller, and it is the smallest artifact at the quality ceiling; the uniform bartowski build is the measured, always-loadable fallback",
-      "blocker": "ISTA ships part 1 of 2 only; llama.cpp demands a second shard. Confirm by supplying the n-gram table as shard 2 (--ple/--shard) or by a single-file rewrite before promoting ISTA above the fallback."
+      "blocker": "ISTA ships part 1 of 2 only; llama.cpp demands a second shard. Confirm by supplying the n-gram table as shard 2 (--ple/--shard) or by a single-file rewrite before promoting ISTA above the fallback.",
+      "measured_extra": {
+        "ista_with_ple": {
+          "vram_mib": 14293,
+          "decode_tps": 20.83,
+          "prefill_tps": 13.65
+        },
+        "verdict": "the 100.2% build loads and runs once its PLE table is present, but on a 24 GB card the table streams from disk and costs 5x throughput (20.83 vs 105.03 tok/s). Quality ceiling does not beat a 5x latency loss for interactive use, so bartowski IQ3_XXS is the tier winner and ISTA is the quality-critical batch option."
+      }
     },
     {
       "tier_gb": 48,
-      "winner": "ISTA GSQ-RCO IQ3_XXS",
-      "fallback": "Q4_K_M uniform (34.75 GB)",
+      "winner": "ISTA GSQ-RCO IQ3_XXS with the PLE table resident in VRAM",
+      "fallback": "bartowski IQ3_XXS (105.03 tok/s, no PLE dependency)",
       "why": "at 48 GB the choice is no longer about fitting - it is about not wasting the card. A uniform Q4_K_M is 19 GB larger than IQ3_XXS and does not beat it on the published task average, so the bigger file buys nothing but headroom loss.",
-      "note": "headroom is not wasted: it buys 1M context (0.79 GiB per 32k of KV) and a second resident model"
+      "note": "headroom is not wasted: it buys 1M context (0.79 GiB per 32k of KV) and a second resident model",
+      "measured_extra": {
+        "hypothesis": "at 48 GB the 14.29 GiB of weights and the 21.76 GB PLE table both fit, which should remove the disk read that costs ISTA 5x on a single 24 GB card. Not yet measured: GPU 0 holds the live strata (~23.5 GiB), so the two-card run needs a maintenance window."
+      }
     },
     {
       "tier_gb": 80,
@@ -177,7 +197,8 @@
     "Rank candidates by published task average per byte, not by size. The winner is the smallest artifact at the quality ceiling that the tier can hold.",
     "Never promote a quant to a tier on file size alone: measure the process footprint, because a MoE streams expert pages and its VRAM is well below its file size.",
     "Score any gap under ~2 points on this benchmark as a tie and break the tie on size and speed.",
-    "Attach the looping adapter on every tier where the serving engine can run it, not only the tier it was first tested on."
+    "Attach the looping adapter on every tier where the serving engine can run it, not only the tier it was first tested on.",
+    "Measure the whole artifact, not the weights file: an add-on table that streams from disk can cost 5x throughput while fitting the card perfectly. A quality ceiling is only worth taking when the auxiliary tensors are resident too."
   ],
   "addons": {
     "loop_adapter": {
