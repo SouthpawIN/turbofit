@@ -1,0 +1,29 @@
+{
+  "what": "How this fleet is actually reachable, probed rather than assumed. A tailnet address is not access: a peer can ping and still expose no service.",
+  "probed": "2026-12-07, from omarchy (100.68.42.68)",
+  "peers": {
+    "omarchy": {"tailscale_ip": "100.68.42.68", "status": "self"},
+    "christophers-macbook-pro": {
+      "tailscale_ip": "100.81.37.77",
+      "tailscale": "active, direct 192.168.1.143:41641, tailscale ping 4 ms",
+      "services": {
+        "22 (ssh + tailscale ssh)": "refused - Remote Login is off",
+        "5037 (adb)": "closed",
+        "8642 (hermes gateway / macbook-gw)": "closed",
+        "8384 (syncthing)": "no connected device"
+      },
+      "conclusion": "network-reachable, service-dead. Nothing can be executed on it until one of those is switched on.",
+      "unblock": [
+        "System Settings > General > Sharing > Remote Login ON  (or: sudo systemsetup -setremotelogin on)",
+        "and/or start the Hermes gateway on the Mac so macbook-gw answers on :8642",
+        "and/or: tailscale up --ssh  on the Mac, which makes `tailscale ssh 100.81.37.77` work over the existing tunnel"
+      ],
+      "ready_to_run": "scripts/mac-metal-probe.sh - capability scan first, model run only if a Qwen4 GGUF is already on disk, never downloads"
+    },
+    "pixel-fold": {"tailscale_ip": "100.112.244.67", "status": "active"},
+    "surface-duo-2": {"tailscale_ip": "100.79.15.54", "status": "offline, last seen 5 days ago"},
+    "chriss-s10": {"tailscale_ip": "100.93.96.90", "status": "offline, last seen 27 days ago"},
+    "hermes-vps": {"tailscale_ip": "100.110.215.46", "status": "offline, last seen 4 days ago"}
+  },
+  "rule": "Before reporting a device as tested, a probe from that device must have produced a number. Tailnet membership is not evidence of access."
+}
