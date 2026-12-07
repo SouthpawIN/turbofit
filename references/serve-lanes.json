@@ -1,0 +1,114 @@
+{
+  "schema": "turbofit.serve-lanes/v1",
+  "updated": "2026-12-07",
+  "note": "TurboFit is device-agnostic. A lane is chosen from measured hardware, never from a model's reputation. Each lane names the engine, the artifact shape, and the gate that disqualifies a device.",
+  "selection_order": [
+    "resident-nvfp4",
+    "resident-gguf",
+    "split-gguf",
+    "stream-gguf",
+    "unified"
+  ],
+  "lanes": [
+    {
+      "id": "resident-nvfp4",
+      "label": "NVFP4 resident (fastest, narrowest)",
+      "engine": "qwengine",
+      "requires": {
+        "cuda_arch": "sm_120a",
+        "min_vram_gb": 32,
+        "min_driver": 580
+      },
+      "artifact": "NVFP4 safetensors (satellitedown/Qwen4-35B-A3B-NVFP4-Abliterated, Integral-Inference/Qwen4-35B-A3B-NVFP4)",
+      "command": "qwengine-serve --model-dir <nvfp4_dir> --host 127.0.0.1 --port 8004",
+      "extras": [
+        "--loop <loop_adapter> for Open-Channel v4 recurrent depth (sliderforthewin/Looped-Qwen4-35B-A3B)"
+      ],
+      "why_gate": "NVFP4 decode uses cvt.rn.bf16x2.e2m1x2, an FP4 tensor-core instruction that exists only on Blackwell. Ampere/Ada/Hopper cannot execute it and no build flag creates the instruction.",
+      "measured": "NOT TESTED: no Blackwell GPU on this machine (sm_86). Lane is defined, not verified."
+    },
+    {
+      "id": "resident-gguf",
+      "label": "GGUF resident (default for most devices)",
+      "engine": "llama.cpp >= 5bc3f57",
+      "requires": {
+        "min_vram_gb": "model_size + 1.5 (KV at 4096 ctx)"
+      },
+      "artifact": "GGUF quant whose VRAM footprint fits the card whole",
+      "command": "llama-server -m <shard1> -c 4096 -ngl 999 --fit off --jinja",
+      "why_gate": "--fit off is mandatory. llama.cpp's default --fit on silently caps VRAM and leaves layers on the CPU; the symptom is a slow model on an idle GPU.",
+      "measured": {
+        "device": "RTX 3090 sm_86 single card",
+        "config": "IQ2_XXS -ngl 999 --fit off",
+        "vram_gb": 11.3,
+        "decode_tps": [
+          113.5,
+          112.5
+        ],
+        "prefill_tps": [
+          53.9,
+          57.9
+        ],
+        "gpu_util_pct": [
+          87,
+          88
+        ],
+        "note": "warm runs; first request after idle ~35 tok/s"
+      }
+    },
+    {
+      "id": "split-gguf",
+      "label": "GGUF split across cards",
+      "engine": "llama.cpp >= 5bc3f57",
+      "requires": {
+        "gpus": "2+",
+        "total_vram_gb": "model_size + 2"
+      },
+      "artifact": "larger quant (Q4_K_M / Q4_K_XL) that does not fit one card",
+      "command": "llama-server -m <shard1> -c 8192 -ngl 999 --fit off --split-mode layer",
+      "why_gate": "Only worth it when more than one card is actually free; on this box GPU 0 is held by strata, so the lane is unreachable today."
+    },
+    {
+      "id": "stream-gguf",
+      "label": "Disk -> RAM streaming (low-tier cards, unified-memory boxes)",
+      "engine": "llama.cpp >= 5bc3f57",
+      "requires": {
+        "ram_gb": "model_size + 4",
+        "vram_gb": "any (>= 4 preferred)"
+      },
+      "artifact": "GGUF quant larger than VRAM; experts paged from page cache",
+      "command": "llama-server -m <shard1> -c 4096 -ngl 999 --n-cpu-moe <N> --fit off --mlock",
+      "why_gate": "MoE expert matmuls on CPU become a memory-bandwidth job. Viable only when active parameters per token are small and the quant is lean; it is a capacity lane, never a speed lane.",
+      "measured": {
+        "device": "RTX 3090 sm_86 single card",
+        "config": "IQ2_XXS -ngl 999 --n-cpu-moe 12 --fit off",
+        "vram_gb": 8.8,
+        "decode_tps": [
+          46.5,
+          43.1
+        ],
+        "prefill_tps": [
+          47.2,
+          35.8
+        ],
+        "gpu_util_pct": [
+          33,
+          40
+        ],
+        "note": "8.8 GB footprint fits 8 GB cards; the earlier 0.25 tok/s figure was --fit on poisoning, not streaming"
+      }
+    },
+    {
+      "id": "unified",
+      "label": "Unified memory (Apple silicon / Strix Halo)",
+      "engine": "mlx / llama.cpp Metal / llama.cpp ROCm",
+      "requires": {
+        "unified_memory": true
+      },
+      "artifact": "MLX quants or GGUF; whole model resident, no copy across a PCIe bus",
+      "command": "mlx_lm.server --model <mlx_dir> --port 8004",
+      "why_gate": "No discrete VRAM wall, so the streaming lane's premise disappears; choose the largest quant that leaves working-set headroom."
+    }
+  ],
+  "verified_at": "2026-12-07"
+}

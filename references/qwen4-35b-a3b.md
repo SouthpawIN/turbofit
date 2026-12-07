@@ -83,3 +83,16 @@ SSD→RAM streaming in llama.cpp terms = mmap the GGUF (page cache holds it in 3
 keep the routed experts on the CPU side with `--n-cpu-moe N` while attention stays in VRAM.
 That is the same idea as qwengine's PLE page-cache pre-warm, applied to the whole weight file
 instead of one embedding table.
+
+## Correction: streaming is not dead
+
+An earlier note here reported 0.25 tok/s for CPU-resident experts and concluded the
+disk/RAM streaming approach was unusable. That measurement was invalid: it ran with
+llama.cpp's default `--fit on`, which caps VRAM and leaves layers on the CPU, and it used
+the 35 GB Q4_K_M file.
+
+Re-measured with `--fit off` on the lean IQ2_XXS build, experts on CPU via `--n-cpu-moe 12`:
+**8.8 GB VRAM, 46.5 / 43.1 tok/s decode, 33-40 % GPU utilisation.** The streaming lane is
+viable and is TurboFit's answer for 8 GB-class cards.
+
+Full lane table: `references/hardware-lanes.md`.
