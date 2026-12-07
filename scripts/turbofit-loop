@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# turbofit-loop — turn the recurrent-depth (looping) adapter on or off, per install.
+#
+# Why a toggle and not a flag buried in a lane: the loop adapter is optional for every user, and
+# turning it off must be one command, not a rebuild or a hand-edited serve line.
+#
+# What it actually does: writes ~/.config/turbofit/loop.env, which the vLLM lane sources. The
+# adapter is a Python/vLLM path (halofx/Qwen4-35B-A3B-Looping-Adapter) — it is NOT available on the
+# GGUF/llama.cpp lane, and this script says so instead of pretending the flag exists there.
+#
+#   turbofit-loop on [passes]   enable, default passes 2 (trained at T=2, evaluated at T=3)
+#   turbofit-loop off           disable (leaves the artifact on disk)
+#   turbofit-loop status        show the current state and whether the lane can honour it
+set -euo pipefail
+
+ENV_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/turbofit"
+ENV_FILE="$ENV_DIR/loop.env"
+ARTIFACT="$HOME/Models/adapters/Qwen4-35B-A3B/loop-halofx/adapter.safetensors"
+
+usage() { sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
+
+case "${1:-}" in
+on)
+  passes="${2:-2}"
+  [[ "$passes" =~ ^[0-9]+$ ]] || { echo "passes must be an integer, got: $passes" >&2; exit 2; }
+  if [ ! -f "$ARTIFACT" ]; then
+    echo "loop adapter artifact missing: $ARTIFACT" >&2
+    echo "  fetch halofx/Qwen4-35B-A3B-Looping-Adapter first; refusing to enable a path to nothing" >&2
+    exit 3
+  fi
+  mkdir -p "$ENV_DIR"
+  tmp="$(mktemp "$ENV_DIR/loop.env.XXXXXX")"
+  {
+    echo "# written by turbofit-loop on $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    echo "export QWEN4_LOOP_ADAPTER=\"$ARTIFACT\""
+    echo "export QWEN4_LOOP_PASSES=\"$passes\""
+  } > "$tmp"
+  mv "$tmp" "$ENV_FILE"
+  echo "loop adapter ON  passes=$passes"
+  echo "  artifact: $ARTIFACT"
+  echo "  env:      $ENV_FILE"
+  echo "  note: honoured by the vLLM lane only; the GGUF lane has no recurrent-depth path."
+  ;;
+off)
+  if [ -f "$ENV_FILE" ]; then
+    rm -f "$ENV_FILE"
+    echo "loop adapter OFF (env removed; artifact left on disk)"
+  else
+    echo "loop adapter already OFF"
+  fi
+  ;;
+status)
+  if [ -f "$ENV_FILE" ]; then
+    echo "state: ON"
+    grep -E 'QWEN4_LOOP' "$ENV_FILE" | sed 's/^/  /'
+  else
+    echo "state: OFF"
+  fi
+  [ -f "$ARTIFACT" ] && echo "artifact: present ($(stat -c%s "$ARTIFACT" 2>/dev/null || echo '?') bytes)" \
+                     || echo "artifact: MISSING ($ARTIFACT)"
+  echo "lanes: vllm yes | gguf no | mlx trees exist upstream"
+  ;;
+*) usage ;;
+esac

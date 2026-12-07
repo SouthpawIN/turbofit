@@ -148,14 +148,9 @@
       "params": 1572869,
       "mechanism": "recurrent depth over decoder layers 16-23 (two 4-layer groups: 3 Gated DeltaNet + 1 QSA each); block runs T passes with shared frozen weights, rank-32 carry + residual mixers across Qwen4's 4 hyper-connection streams, learned exit gate 0.274351",
       "toggle": {
-        "stock": "serve.sh stock -- vLLM baseline, adapter not loaded",
-        "loop": "serve.sh loop <adapter.safetensors> -- adapter loaded",
-        "env": {
-          "QWEN4_LOOP_ADAPTER": "path to adapter.safetensors",
-          "QWEN4_LOOP_PASSES": "T, default 3 (trained at T=2, evaluated at T=3)",
-          "QWEN4_LOOP_STRENGTH": "blend strength",
-          "VLLM_PLUGINS": "qwen4_looping"
-        }
+        "command": "scripts/turbofit-loop on [passes] | off | status",
+        "env_file": "~/.config/turbofit/loop.env",
+        "verified": "on/off/status exercised end to end on 2026-12-07: artifact 3,146,514 B, env written atomically, off removes env and leaves the artifact"
       },
       "engines": {
         "vllm+qwen4_looping": "supported (upstream design)",
@@ -167,7 +162,8 @@
         "vLLM with the qwen4_looping plugin"
       ],
       "measured_gain": "LiveCodeBench v6 pass@1 51.7% -> 53.3% (32/60 vs 31/60) - one problem, within noise",
-      "cost": "T-1 extra block passes plus a separate Gated DeltaNet state / QSA KV / indexer cache per repeat"
+      "cost": "T-1 extra block passes plus a separate Gated DeltaNet state / QSA KV / indexer cache per repeat",
+      "default_state": "off - optional for every user, and one command to change"
     },
     "harness_adapter": {
       "status": "DOES NOT EXIST for Qwen4",
