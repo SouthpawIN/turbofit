@@ -41,7 +41,7 @@ nothing. Full project: **[github.com/SouthpawIN/turbofit](https://github.com/Sou
 
 ## What is in this repo
 
-- `engine/colibri-qwen38` — the colibri C engine for this model family (1,292,160 B), built with -march=x86-64-v2 so it starts on any x86-64 CPU rather than only on the machine it was built on.
+- **No C engine ships in this pack.** Only `engine/coli` (below) is here. This pack is the TurboFit layer for Flash-Next — the installer, the manifest and the engine wiring — and the C engine lane for this family is not in it. The card says so rather than pointing at a file that is not in the repo.
 - `engine/coli` — the colibri Rust engine binary (x86_64 Linux). State for this model: Served on the strata lane. Third-party strata quants exist (e.g. Maximilian228/Qwen3.8-Flash-Next-NVFP4-Strata) - see the card for what is verified.
 - **No harness adapter** — harness-hub publishes harness adapters for Inkling-2-Mini, LFM2.5/LFM3, Qwen3.8-27B and Qwen4-35B-A3B (56 repos checked). There is no Flash-Next harness adapter upstream, so this bundle ships none rather than a placeholder. Training one is the fallback path: scripts/harness-adapter/train-harness-lora.py.
 

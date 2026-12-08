@@ -50,7 +50,7 @@ nothing. Full project: **[github.com/SouthpawIN/turbofit](https://github.com/Sou
 | `weights/IQ2_XXS/` | RAM-only and ~2-3 GB VRAM | 23.4 GB | 2 | smallest; the RAM-only rung runs this |
 | `weights/IQ3_XXS/` | 4-8 GB VRAM | 27.9 GB | 1 | the quant every published measurement was produced with |
 | `weights/UD-Q4_K_M/` | 16 GB+ VRAM | 35.2 GB | 2 | quality headroom when the card allows it |
-- `engine/colibri-qwen38` — the colibri C engine for this model family (1,292,160 B), built with -march=x86-64-v2 so it starts on any x86-64 CPU rather than only on the machine it was built on.
+- **No C engine ships in this pack yet, and this line is where you find that out.** The colibri C engine for this family loads up to the first attention weight and stops: it expects a fused `attn_qkv.weight` while this checkpoint ships `attn_qkv_a`/`attn_qkv_b` for its 30 Gated DeltaNet layers, so it exits with `attn_qkv.weight expected, found attn_qkv_a.weight` instead of serving. Shipping that binary would look complete and fail on first start, which is worse than an incomplete pack that says so. The engine that does ship is the Rust one below, and it is the one the disk→RAM lane runs.
 - `engine/coli` — the colibri Rust engine binary (x86_64 Linux), and the disk→RAM path for machines with
   no GPU. Verified against this checkpoint: config parsing (`Arch::Qwen4Moe` — 40 layers, 30 Gated
   DeltaNet + 10 full attention, all asserted by test), KV accounting for the hybrid (10 layers charged,

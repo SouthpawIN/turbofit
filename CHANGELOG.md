@@ -2,6 +2,19 @@
 
 ## Unreleased — placement is a policy now, and the goal is one document
 
+- **All three cards advertised a C engine that exists nowhere.** Every pack named a colibri binary as
+  on board — `engine/colibri-qwen38` on the Qwen4 and Flash-Next cards, `engine/colibri-deepseek_v41`
+  on DeepSeek — and no repo served either file, no copy existed on disk, and the only built binary is
+  `colibri` at 1,576,736 B, which stops at load on Qwen4 (`attn_qkv.weight expected, found
+  attn_qkv_a.weight`) because the checkpoint splits its 30 Gated DeltaNet layers. A path that 404s
+  reads as "the pack is broken, not the card". Each card now states the gap out loud, which is what
+  the fit contract asks of an incomplete pack, and the live pages were read back by sha256
+  (`8503bdab`, `2a3c8589`, `c04a5c1b`).
+- **`scripts/audit-hf-cards` checks a card against what the Hub actually serves** — claimed paths,
+  undocumented quants, the support block, the ladder, and whether an incomplete pack admits it. It
+  writes `hf-cards/inventory.json` with `--refresh` so `tests/test_card_honesty.py` enforces the same
+  rules offline. Proven by re-injecting the phantom `engine/colibri-qwen38` into the Qwen4 card: two
+  assertions went red, then green on restore.
 - **The three cards are the same product as the repo, and a test now says so.** All three Hugging
   Face pages were still model-first, with a hand-typed donation line and zero shields, while §8 said
   the banner is a copy of the README block and TurboFit is named first. A rule that lives only in a

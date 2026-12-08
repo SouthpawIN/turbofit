@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Audit the three Hugging Face cards against what the Hub actually serves.
+
+A card is a promise: it names files, quants, adapters and engines that a stranger
+will look for after downloading. This script checks every promise:
+
+  1. every path a card names under weights/, adapters/, engine/ (plus the top-level
+     install.sh / HASHES.sha256 / manifest.json) exists in that repo, and every
+     directory it names holds at least one file;
+  2. every weight file the repo serves is described by the card, so a download that
+     grows a quant does not silently outgrow its documentation;
+  3. the Support-the-work block is byte-identical to the repo README's block (the
+     cards are a copy, never a re-typed variant);
+  4. the card names TurboFit in its first heading, states the context ladder and
+     does not resurrect "64K only" or promise something as "coming soon";
+  5. a pack that is missing one of the four components (quants, C engine, loop
+     adapter, harness adapter) says so out loud, per the fit contract.
+
+Exit status is 1 if any card breaks a rule, so it can gate a release.
+
+Usage:
+    scripts/audit-hf-cards [--offline] [--json] [--refresh]
+
+`--refresh` rewrites hf-cards/inventory.json from the live listings; the offline
+test (tests/test_card_honesty.py) checks card claims against that snapshot, so a
+card cannot name a file that does not exist without a network call.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CARDS = ROOT / "hf-cards"
+README = ROOT / "README.md"
+OWNER = "sovthpaw"
+API = "https://huggingface.co/api/models/{repo}?blobs=true"
+
+# A card names these with backticks. Directories appear with a trailing slash.
+CLAIM_RE = re.compile(r"`((?:weights|adapters|engine)/[A-Za-z0-9._-]+/?)`")
+TOP_LEVEL = ("install.sh", "HASHES.sha256", "manifest.json")
+WEIGHT_RE = re.compile(r"weights/([A-Za-z0-9._-]+)/")
+LADDER = ("128K", "256K", "1M")
+HONESTY = re.compile(
+    r"not included|no harness adapter|no loop adapter|incomplete|absent|not on board|"
+    r"does not ship|ships the TurboFit layer|fetch|installs? (?:a|the) verified quant",
+    re.I,
+)
+
+
+def support_block(text: str) -> str:
+    match = re.search(r"^## Support the work\n(.*?)(?=^## |\Z)", text, re.S | re.M)
+    return (match.group(1).rstrip() + "\n") if match else ""
+
+
+def listing(repo: str) -> dict[str, int] | None:
+    try:
+        with urllib.request.urlopen(API.format(repo=f"{OWNER}/{repo}"), timeout=45) as response:
+            payload = json.loads(response.read())
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError) as error:
+        print(f"  ! could not list {OWNER}/{repo}: {error}", file=sys.stderr)
+        return None
+    return {sibling["rfilename"]: sibling.get("size") or 0 for sibling in payload.get("siblings", [])}
+
+
+def audit(card_dir: Path, files: dict[str, int], canonical_banner: str) -> list[str]:
+    problems: list[str] = []
+    text = (card_dir / "README.md").read_text()
+    names = {"README.md", ".gitattributes", *files}
+
+    for claim in sorted(set(CLAIM_RE.findall(text))):
+        if claim.endswith("/"):
+            if not any(name.startswith(claim) for name in names):
+                problems.append(f"names {claim} but the repo serves no file under it")
+        elif claim not in names:
+            problems.append(f"names {claim} but the repo does not contain it")
+
+    for required in TOP_LEVEL:
+        if f"`{required}`" in text and required not in names:
+            problems.append(f"names {required} but the repo does not contain it")
+
+    # A served quant directory the card never mentions is an undocumented download.
+    served_quants = {m.group(1) for name in files for m in [WEIGHT_RE.match(name)] if m}
+    documented = set(re.findall(r"`weights/([A-Za-z0-9._-]+)/`", text))
+    for quant in sorted(served_quants - documented):
+        problems.append(f"serves weights/{quant}/ and never documents it")
+
+    if support_block(text) != canonical_banner:
+        problems.append("Support-the-work block is not byte-identical to the README's")
+
+    heading = next((line for line in text.splitlines() if line.startswith("# ")), "")
+    if "TurboFit" not in heading:
+        problems.append(f"first heading does not name TurboFit: {heading!r}")
+    if not any(rung in text for rung in LADDER):
+        problems.append("does not state the context ladder above 64K (128K/256K/1M)")
+    for bad in ("64K only", "64k only"):
+        if bad in text:
+            problems.append(f'says {bad!r}; the ladder climbs above 64K')
+    if re.search(r"coming soon", text, re.I):
+        problems.append('promises something as "coming soon"')
+
+    # The four components. A pack missing one must say so, not stay silent.
+    components = {
+        "quants": any(n.startswith("weights/") for n in files),
+        "C engine": any(n.startswith("engine/") and "colibri" in n for n in files),
+        "loop adapter": any(n.startswith("adapters/") and "loop" in n for n in files),
+        "harness adapter": any(n.startswith("adapters/") and "harness" in n for n in files),
+    }
+    missing = [name for name, present in components.items() if not present]
+    if missing and not HONESTY.search(text):
+        problems.append(
+            "pack is missing " + ", ".join(missing) + " and the card does not say so"
+        )
+    return problems
+
+
+def main(argv: list[str]) -> int:
+    offline = "--offline" in argv
+    as_json = "--json" in argv
+    refresh = "--refresh" in argv
+    canonical_banner = support_block(README.read_text())
+    report: dict[str, dict[str, object]] = {}
+    failures = 0
+
+    for card_dir in sorted(path for path in CARDS.iterdir() if (path / "README.md").is_file()):
+        repo = card_dir.name
+        print(f"{repo}", file=sys.stderr)
+        files = listing(repo) if not offline else None
+        if files is None:
+            print(f"  - skipped (no network listing)", file=sys.stderr)
+            continue
+        size = sum(files.values())
+        problems = audit(card_dir, files, canonical_banner)
+        components = sorted(
+            {
+                "quants" if n.startswith("weights/") else
+                "adapters" if n.startswith("adapters/") else
+                "engine" if n.startswith("engine/") else "meta"
+                for n in files
+            }
+        )
+        report[repo] = {
+            "files": len(files),
+            "names": sorted(files),
+            "bytes": size,
+            "has": components,
+            "problems": problems,
+        }
+        print(f"  {len(files)} files, {size / 1e9:.2f} GB, has {', '.join(components)}", file=sys.stderr)
+        for problem in problems:
+            print(f"  ✗ {problem}", file=sys.stderr)
+        failures += len(problems)
+
+    if refresh and report:
+        snapshot = {
+            "generated_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc)
+            .strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "repos": {
+                repo: {"names": info["names"], "bytes": info["bytes"]} for repo, info in report.items()
+            },
+        }
+        target = CARDS / "inventory.json"
+        target.write_text(json.dumps(snapshot, indent=2, sort_keys=True) + "\n")
+        print(f"refreshed {target.relative_to(ROOT)} ({len(snapshot['repos'])} repos)", file=sys.stderr)
+
+    if as_json:
+        print(json.dumps(report, indent=2, sort_keys=True))
+    print(f"\n{failures} problem(s) across {len(report)} card(s)", file=sys.stderr)
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

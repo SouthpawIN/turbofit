@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-12-08T03:55:22Z",
+  "repos": {
+    "DeepSeek-V4.1-TurboFit-Flash-1017": {
+      "bytes": 2831720,
+      "names": [
+        ".gitattributes",
+        "HASHES.sha256",
+        "README.md",
+        "engine/coli",
+        "install.sh",
+        "manifest.json"
+      ]
+    },
+    "Qwen3.8-TurboFit-Flash-Next": {
+      "bytes": 2831401,
+      "names": [
+        ".gitattributes",
+        "HASHES.sha256",
+        "README.md",
+        "engine/coli",
+        "install.sh",
+        "manifest.json"
+      ]
+    },
+    "Qwen4-TurboFit-35B-A3B": {
+      "bytes": 86521128450,
+      "names": [
+        ".gitattributes",
+        "BASE_MODEL_LICENSE",
+        "HASHES.sha256",
+        "README.md",
+        "adapters/harness-lora.gguf",
+        "adapters/loop-adapter.safetensors",
+        "engine/coli",
+        "install.sh",
+        "manifest.json",
+        "weights/IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00001-of-00002.gguf",
+        "weights/IQ2_XXS/Qwen4-35B-A3B-UD-IQ2_XXS-00002-of-00002.gguf",
+        "weights/IQ3_XXS/Qwen4-35B-A3B-IQ3_XXS.gguf",
+        "weights/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf",
+        "weights/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"
+      ]
+    }
+  }
+}

@@ -47,7 +47,7 @@ nothing. Full project: **[github.com/SouthpawIN/turbofit](https://github.com/Sou
 
 ## What is in this repo
 
-- `engine/colibri-deepseek_v41` — the colibri C engine for this model family (757,224 B), built with -march=x86-64-v2 so it starts on any x86-64 CPU rather than only on the machine it was built on.
+- **No C engine ships in this pack.** Only `engine/coli` (below) is here. The DeepSeek C backend exists in the colibri source tree (`backend_cuda_dsv4.cu`) but no released binary for this pack has been verified against this checkpoint, so none is shipped — this card names the files that are actually here.
 - `engine/coli` — the colibri Rust engine binary (x86_64 Linux). State for this model: Served on the strata lane where quantised builds exist (ISTA-DASLab and unsloth both publish GGUF).
 - **No harness adapter** — No upstream harness adapter exists for this family (56 harness-hub repos checked). Shipping none is the honest state; the trainer script is the fallback.
 
