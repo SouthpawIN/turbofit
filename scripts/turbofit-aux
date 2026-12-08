@@ -21,7 +21,17 @@ RUST_ENGINE="${TURBOFIT_SPEEDY:-$HOME/Projects/SpeedyColibri}"
 # The fastest zero-VRAM path measured so far: a GGUF of the same model on llama.cpp's CPU backend.
 # Measured on omarchy 2026-12-08: 22-24 tok/s decode at 65,536 ctx, +0 MiB VRAM, 6.48 GB RSS.
 MAPLE_GGUF="${TURBOFIT_AUX_GGUF:-$HOME/Models/coli/maple-preview-gguf/maple-preview-TQ2_0-head-Q4_K.gguf}"
-LLAMA_SERVER="${TURBOFIT_LLAMA_SERVER:-$HOME/Projects/llama.cpp-qwen4/build-cuda/bin/llama-server}"
+# HARD REQUIREMENT, learned the hard way: a CUDA-linked llama-server maps libcuda at startup even
+# with -ngl 0 and CUDA_VISIBLE_DEVICES="", so assert_no_gpu rejects it and the lane never comes up.
+# Default to the CPU build; fall back to the CUDA one only if the operator names it explicitly.
+CPU_SERVER="$HOME/Projects/llama.cpp-qwen4/build-cpu/bin/llama-server"
+CUDA_SERVER="$HOME/Projects/llama.cpp-qwen4/build-cuda/bin/llama-server"
+if [ -x "$CPU_SERVER" ]; then
+  DEFAULT_SERVER="$CPU_SERVER"
+else
+  DEFAULT_SERVER="$CUDA_SERVER"
+fi
+LLAMA_SERVER="${TURBOFIT_LLAMA_SERVER:-$DEFAULT_SERVER}"
 CTX="${COLI_CTX:-${TURBOFIT_CTX:-$("$(dirname "${BASH_SOURCE[0]}")/turbofit-context-pick" --env 2>/dev/null | sed 's/.*=//')}}"
 [ -z "$CTX" ] && CTX=65536
 STATE="${XDG_CACHE_HOME:-$HOME/.cache}/turbofit/aux"
