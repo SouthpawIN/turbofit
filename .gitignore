@@ -42,3 +42,4 @@ src/yaml/*.so
 src/yaml/__pycache__/
 __pycache__/
 build/
+references/engine-auditions.json.lock

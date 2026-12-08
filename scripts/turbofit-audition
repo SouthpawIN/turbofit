@@ -134,9 +134,47 @@ def load_store() -> dict:
 
 
 def save(store: dict) -> None:
+    """Write the store, merging whatever landed on disk while we were measuring.
+
+    The race is real: a measurement takes minutes, and the process rewrites the whole
+    file at the end. Two audits running at once lose each other's rows, and an audit
+    finishing during a manual edit loses the edit. Re-read under a lock, append only
+    what is missing, then swap the file in with rename so a reader never sees half a
+    JSON document.
+    """
     store["updated"] = time.strftime("%Y-%m-%d")
-    with open(STORE, "w") as fh:
-        json.dump(store, fh, indent=2)
+    lock_path = STORE + ".lock"
+    try:
+        import fcntl
+    except ImportError:  # pragma: no cover - POSIX-only lock, best effort elsewhere
+        fcntl = None
+    lock_fh = open(lock_path, "w") if fcntl else None
+    try:
+        if lock_fh and fcntl:
+            fcntl.flock(lock_fh, fcntl.LOCK_EX)
+        disk = load_store()
+        merged_results = disk.get("results", [])
+        key = lambda r: (r.get("engine"), r.get("tier"), r.get("endpoint"), r.get("label"), r.get("when"))
+        seen = {key(r) for r in merged_results}
+        merged_results.extend(r for r in store.get("results", []) if key(r) not in seen)
+        merged_findings = disk.get("findings", [])
+        merged_findings.extend(f for f in store.get("findings", []) if f not in merged_findings)
+        merged = dict(disk)
+        merged["results"] = merged_results
+        merged["findings"] = merged_findings
+        merged["updated"] = store["updated"]
+        for k, v in store.items():
+            if k not in ("results", "findings", "updated"):
+                merged[k] = v
+        tmp = STORE + ".tmp"
+        with open(tmp, "w") as fh:
+            json.dump(merged, fh, indent=2)
+        os.replace(tmp, STORE)
+    finally:
+        if lock_fh:
+            if fcntl:
+                fcntl.flock(lock_fh, fcntl.LOCK_UN)
+            lock_fh.close()
 
 
 def cmd_detect(_a) -> int:
