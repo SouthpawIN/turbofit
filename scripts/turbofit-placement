@@ -1,0 +1,321 @@
+#!/usr/bin/env python3
+"""turbofit-placement - where will this model actually live on this machine?
+
+Prints the placement TurboFit will choose and why, using the same policy the
+runtime uses (src/turbofit_runtime/placement.py): resident VRAM first, RAM
+second, disk->device streaming only when neither can hold the model.
+
+It asks the machine what it has instead of assuming a vendor:
+
+  NVIDIA    nvidia-smi
+  AMD       /sys/class/drm/card*/device/mem_info_vram_total, else rocm-smi
+  Apple     sysctl hw.memsize, one unified pool (Metal)
+  nothing   a CPU-only host, which is a supported target, not a fallback
+
+Examples
+  turbofit-placement --gguf ~/Models/gguf/Qwen4-35B-A3B-IQ3_XXS.gguf --ctx 131072
+  turbofit-placement --safetensors ~/Models/hf/Qwen4-35B-A3B-FP8 --ctx 8192
+  turbofit-placement --total-gib 217 --expert-gib 200 --layers 40 --ctx 65536
+  turbofit-placement --gguf X.gguf --vram-gib 8 --ram-gib 16   # pretend to be small
+"""
+from __future__ import annotations
+
+import argparse
+import glob
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from turbofit_runtime.placement import (  # noqa: E402
+    GIB, MIB, Device, Host, ModelShape, Placement, plan_placement, PREFERENCE,
+)
+
+DEFAULT_ACCELS = ("mtp", "spec-draft", "kv-quant", "ngram-lookup", "expert-prefetch")
+
+
+# ---------------------------------------------------------------- host probing
+
+def _run(cmd: list[str], timeout: float = 8.0) -> str | None:
+    try:
+        out = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout if out.returncode == 0 else None
+
+
+def ram_bytes() -> int:
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemTotal:"):
+                return int(line.split()[1]) * 1024
+    except OSError:
+        pass
+    if platform.system() == "Darwin":
+        out = _run(["sysctl", "-n", "hw.memsize"])
+        if out and out.strip().isdigit():
+            return int(out.strip())
+    try:
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+    except (ValueError, OSError):
+        return 0
+
+
+def nvidia_devices() -> list[Device]:
+    out = _run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"])
+    devices: list[Device] = []
+    if not out:
+        return devices
+    for line in out.strip().splitlines():
+        name, _, mib = line.rpartition(",")
+        try:
+            devices.append(Device("cuda", name.strip() or "nvidia gpu", int(float(mib)) * MIB))
+        except ValueError:
+            continue
+    return devices
+
+
+def amd_devices() -> list[Device]:
+    """VRAM straight from sysfs: works with no ROCm installed at all."""
+    devices: list[Device] = []
+    for path in sorted(glob.glob("/sys/class/drm/card*/device/mem_info_vram_total")):
+        try:
+            total = int(Path(path).read_text().strip())
+        except (OSError, ValueError):
+            continue
+        if total <= 0:
+            continue
+        card = Path(path).parents[1].name
+        label = Path(path).parent.parent / "product_name"
+        name = label.read_text().strip() if label.exists() else f"amdgpu {card}"
+        devices.append(Device("rocm", name, total))
+    if devices:
+        return devices
+    out = _run(["rocm-smi", "--showmeminfo", "vram", "--json"])
+    if out:
+        try:
+            blob = json.loads(out)
+        except ValueError:
+            return []
+        for card, info in blob.items():
+            for key, value in info.items():
+                if "VRAM Total Memory" in key:
+                    try:
+                        devices.append(Device("rocm", card, int(value)))
+                    except (TypeError, ValueError):
+                        pass
+    return devices
+
+
+def vulkan_devices() -> list[Device]:
+    """Intel/other discrete devices report through Vulkan, sometimes with no VRAM.
+
+    A device with no reported VRAM is still usable for offload, so it is modelled
+    with a conservative 4 GiB rather than dropped.
+    """
+    out = _run(["vulkaninfo", "--summary"])
+    if not out:
+        return []
+    devices: list[Device] = []
+    for line in out.splitlines():
+        if "deviceName" in line:
+            name = line.split("=", 1)[-1].strip()
+            devices.append(Device("vulkan", name or "vulkan device", 4 * GIB))
+    return devices
+
+
+def detect_host(args) -> Host:
+    system = platform.system()
+    if system == "Darwin":
+        # Apple silicon: one pool shared by CPU and GPU, so "VRAM" is the RAM.
+        total = ram_bytes()
+        return Host(devices=(Device("metal", "apple silicon", total, unified=True),),
+                    ram_bytes=total)
+    devices: list[Device] = []
+    devices += nvidia_devices()
+    devices += amd_devices()
+    if not devices:
+        devices += vulkan_devices()
+    if args.vram_gib is not None:
+        devices = [Device("cuda", f"declared gpu {i}", int(g * GIB))
+                   for i, g in enumerate(_as_list(args.vram_gib))] or \
+                  [Device("vulkan", "declared gpu", int(_as_list(args.vram_gib)[0] * GIB))]
+    return Host(devices=tuple(devices), ram_bytes=int(args.ram_gib * GIB) if args.ram_gib
+                else ram_bytes())
+
+
+def _as_list(value) -> list[float]:
+    if isinstance(value, (list, tuple)):
+        return [float(v) for v in value]
+    return [float(value)]
+
+
+# --------------------------------------------------------------- model probing
+
+def shape_from_gguf(path: str) -> ModelShape:
+    from turbofit_runtime.gguf_footprint import measure_expert_footprint
+    fp = measure_expert_footprint(path)
+    return ModelShape(total_bytes=fp.total_bytes, expert_bytes=fp.expert_bytes,
+                      expert_layers=fp.expert_layers, layers=len(fp.layers))
+
+
+def shape_from_safetensors(path: str) -> ModelShape:
+    """Works for HF snapshots: sums the index, counts expert tensors by name."""
+    root = Path(path)
+    total = sum(p.stat().st_size for p in root.glob("*.safetensors"))
+    expert = 0
+    expert_keys: set[str] = set()
+    layers = set()
+    layer_re = re.compile(r"layers\.(\d+)\.")
+    for index_file in root.glob("*.safetensors.index.json"):
+        weight_map = json.loads(index_file.read_text()).get("weight_map", {})
+        for name, shard in weight_map.items():
+            layer = layer_re.search(name)
+            if layer:
+                layers.add(int(layer.group(1)))
+            if "experts" in name:
+                expert_keys.add(name)
+                shard_path = root / shard
+                if shard_path.exists():
+                    # Approximate: split the shard's bytes by how many of its keys
+                    # are expert keys. Exact per-tensor offsets need the header.
+                    pass
+    if expert_keys:
+        expert = _expert_bytes_from_headers(root, expert_keys)
+    return ModelShape(total_bytes=total, expert_bytes=expert,
+                      expert_layers=len(layers) if expert else 0, layers=len(layers))
+
+
+def storage_class(path: str) -> dict:
+    """What kind of storage holds the weights: the ceiling on a streaming rung.
+
+    A streaming plan's throughput is the disk's bandwidth divided by the expert
+    bytes each token touches, so the medium matters more than any flag. Measured
+    on this fleet's 7200 rpm drive, the same Qwen4 FP8 lane ran at 0.23-0.48
+    tok/s; at NVMe speed the same prefetch would be seconds, not minutes.
+    """
+    target = Path(os.path.realpath(os.path.expanduser(path)))
+    while not target.exists() and target != target.parent:
+        target = target.parent
+    out = _run(["df", "--output=source", str(target)])
+    device = ""
+    if out and len(out.strip().splitlines()) > 1:
+        device = out.strip().splitlines()[-1].strip()
+    rotational = None
+    if device.startswith("/dev/"):
+        rota = _run(["lsblk", "-no", "ROTA", device])
+        if rota and rota.strip().split():
+            rotational = rota.strip().split()[0] == "1"
+    if rotational is None:
+        # Fall back to sysfs on the whole disk behind the mount.
+        for candidate in sorted(glob.glob("/sys/block/*/queue/rotational")):
+            rotational = Path(candidate).read_text().strip() == "1"
+            device = device or f"/dev/{Path(candidate).parent.parent.name}"
+            break
+    medium = "rotational HDD" if rotational else ("solid state" if rotational is False else "unknown")
+    ceiling = {True: 0.25, False: 6.0, None: 1.0}[rotational]
+    return {"device": device or "unknown", "rotational": rotational, "medium": medium,
+            "approx_gb_s": ceiling}
+
+
+def _expert_bytes_from_headers(root: Path, expert_keys: set[str]) -> int:
+    """Read safetensors headers and sum the expert tensors exactly."""
+    import struct
+    total = 0
+    seen: dict[Path, dict] = {}
+    for shard in sorted(root.glob("*.safetensors")):
+        try:
+            with open(shard, "rb") as fh:
+                n = struct.unpack("<Q", fh.read(8))[0]
+                header = json.loads(fh.read(n))
+        except (OSError, ValueError, struct.error):
+            continue
+        seen[shard] = header
+    for shard, header in seen.items():
+        for name, info in header.items():
+            if name == "__metadata__" or name not in expert_keys:
+                continue
+            begin, end = info.get("data_offsets", (0, 0))
+            total += max(0, int(end) - int(begin))
+    return total
+
+
+def describe(plan: Placement, host: Host, model: ModelShape) -> str:
+    lines = [f"host:   {', '.join(f'{d.name} {d.vram_bytes / GIB:.1f} GiB' + (' (unified)' if d.unified else '') for d in host.devices) or 'no GPU'} + {host.ram_bytes / GIB:.1f} GiB RAM",
+             f"model:  {model.total_bytes / GIB:.1f} GiB total, {model.expert_bytes / GIB:.1f} GiB experts"
+             f" over {model.expert_layers} layers, {model.kv_bytes / GIB:.2f} GiB KV",
+             f"plan:   {plan.summary()}"]
+    if plan.accelerators:
+        lines.append("accelerators:")
+        for a in plan.accelerators:
+            lines.append(f"  {'on ' if a['enabled'] else 'off'} {a['name']:<16} {a['where']:<24} {a['why']}")
+    lines.append("ladder: " + " > ".join(PREFERENCE))
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    src = ap.add_mutually_exclusive_group()
+    src.add_argument("--gguf", help="a GGUF file (or first shard) to measure")
+    src.add_argument("--safetensors", help="an HF snapshot directory to measure")
+    src.add_argument("--total-gib", type=float, help="declare the model's size instead of measuring")
+    ap.add_argument("--expert-gib", type=float, default=0.0)
+    ap.add_argument("--expert-layers", type=int, default=0)
+    ap.add_argument("--layers", type=int, default=0)
+    ap.add_argument("--kv-gib", type=float, default=0.0, help="KV cache at the target context")
+    ap.add_argument("--aux-gib", type=float, default=0.0, help="MTP head / vision tower that must stay resident")
+    ap.add_argument("--vram-gib", type=float, action="append", help="pretend the host has these cards (repeatable)")
+    ap.add_argument("--ram-gib", type=float, help="pretend the host has this much RAM")
+    ap.add_argument("--reserve-vram-gib", type=float, default=1.5)
+    ap.add_argument("--no-streaming", action="store_true", help="refuse disk streaming rungs")
+    ap.add_argument("--json", action="store_true")
+    args = ap.parse_args(argv)
+
+    if args.gguf:
+        model = shape_from_gguf(args.gguf)
+    elif args.safetensors:
+        model = shape_from_safetensors(args.safetensors)
+    elif args.total_gib:
+        model = ModelShape(total_bytes=int(args.total_gib * GIB),
+                           expert_bytes=int(args.expert_gib * GIB),
+                           expert_layers=args.expert_layers, layers=args.layers)
+    else:
+        ap.error("give --gguf, --safetensors or --total-gib")
+
+    model = ModelShape(total_bytes=model.total_bytes, expert_bytes=model.expert_bytes,
+                       expert_layers=model.expert_layers or args.expert_layers,
+                       layers=model.layers or args.layers,
+                       kv_bytes=int(args.kv_gib * GIB) or model.kv_bytes,
+                       aux_bytes=int(args.aux_gib * GIB))
+
+    host = detect_host(args)
+    plan = plan_placement(host, model, vram_reserve_bytes=int(args.reserve_vram_gib * GIB),
+                          allow_streaming=not args.no_streaming, accelerators=DEFAULT_ACCELS)
+    storage = storage_class(args.gguf or args.safetensors) if (args.gguf or args.safetensors) else None
+    warning = None
+    if storage and plan.streaming and storage["rotational"]:
+        warning = (f"this rung streams experts from a {storage['medium']} (~{storage['approx_gb_s']} GB/s): "
+                   f"expect well under 1 tok/s. A smaller quant that fits resident, or solid-state "
+                   f"storage, is the only way to a usable rate here.")
+    if args.json:
+        print(json.dumps({"host": {"devices": [d.__dict__ for d in host.devices],
+                                   "ram_bytes": host.ram_bytes},
+                          "model": model.__dict__, "storage": storage,
+                          "warning": warning, "placement": plan.as_dict()}, indent=2))
+    else:
+        print(describe(plan, host, model))
+        if storage:
+            print(f"storage: {storage['device']} ({storage['medium']})")
+        if warning:
+            print(f"warning: {warning}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
