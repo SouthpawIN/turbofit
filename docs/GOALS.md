@@ -356,6 +356,18 @@ has to go looking for it.
    lives on. **UNVERIFIED for us:** none of the three is a llama.cpp-loadable GGUF LoRA that we have
    tested; the 142 MB artifact targets `ds41_generate`, not `--lora`. Attaching one to our DeepSeek lane
    is a task, not a conclusion.
+   **Extended 2026-12-08 — the class is documented in `docs/loop-adapters.md`, and it is a format wall,
+   not an availability problem.** Five artifacts now known: our 3.1 MB Qwen4 sidecar (`qwen4-loop-v2`,
+   rank 32, layers 16–24), the 141.6 MB DeepSeek GGUF (`arch: deepseek41-loop`, 264 tensors), and the
+   `WaveCut/…-NInfer-v3` family — which includes **Flash-Next** (277.1 MB), answering that pack's open
+   question without training anything. Four incompatible containers, and **zero** of them loadable as a
+   llama.cpp LoRA: measured 0 `.lora_a/.lora_b` pairs and 0 PEFT `lora_A/lora_B` pairs in the two we
+   inspected. `~/Projects/colibri`, the engine in every pack, contains **no loop code at all**, so the
+   loop component is *present in the pack and inert in the pack's own engine*. The binding constraint is
+   engine support, and the change that removes it is implementing the banded second pass
+   (`entry.down`/`entry.up`/`carry`/`exit_logit` over layers 16–24 with per-pass cache isolation) in
+   colibri — a bounded feature against a 3.1 MB self-describing sidecar, not a training job. It is worth
+   building only after our own A/B, because the published sources disagree about whether looping helps.
 
 ---
 
