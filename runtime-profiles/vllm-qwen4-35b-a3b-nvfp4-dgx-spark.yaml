@@ -1,0 +1,65 @@
+# vLLM serving Qwen4-35B-A3B NVFP4 as a 16-agent swarm on one DGX Spark (GB10, 128 GB unified).
+# Reproduced 2026-12-07 on DGX Spark: 16 sessions x 262,144 context fit (KV pool 4,633,672 tokens = 17.68x),
+# aggregate 297 tok/s at 8 agents and 425 tok/s at 16, 191,730-token prompt answered in 32.8 s,
+# 16 concurrent ~46K-token agent jobs in 66.8 s median, 0 errors / 0 preemptions under 16 x ~100K load.
+# Same rig and harness, the TurboFit UD-Q4_K_M bundle on llama.cpp e07f2c6 scored the same on quality
+# but was 2-6x slower with 8-16 agents (see references/external-swarm-dgx-spark-qwen4-vllm.md).
+# Evidence: research/qwen4-35b-a3b-dgx-spark-20261207.jsonl
+
+schema: turbofit.runtime-profile/v1
+id: vllm-qwen4-35b-a3b-nvfp4-dgx-spark
+class_vram_gb: 128
+topology: 1x128-unified
+status: verified-external
+engine: vllm
+engine_version: vllm/vllm-openai@sha256:d835af2c76ac370346ada7d8e8e61152fbf0a401b03f7732be3039fb49951d67 (0.1.dev26393+gf247de72b, tag qwen4)
+
+model:
+  repo: HisyamN/Qwen4-35B-A3B-NVFP4
+  revision: a240cd4731948bf6af0430fdcb189959d89d29d0
+  quantization: NVFP4 (weights) + native MTP head
+  served_as: qwen4-35b-a3b
+  max_context: 262144
+
+hardware_minimum:
+  gpu:
+    name: NVIDIA GB10 (DGX Spark), driver 580.178.04
+    vram_gb: 128   # unified LPDDR5X, shared with the OS
+    count: 1
+  ram_gb: 128
+  disk_gb: 60      # weights (~42 GB) + Engram SSD offload
+  os: linux (DGX OS, kernel 7.0.0-1025-nvidia)
+
+# Generated from LowKey88's DGX Spark start.sh @ f79e760 with its defaults; equivalent `vllm serve` args:
+args:
+  - "/models/qwen4"                         # HisyamN NVFP4 checkpoint dir
+  - --served-model-name: "qwen4-35b-a3b"
+  - --host: "0.0.0.0"
+  - --port: "8888"
+  - --trust-remote-code
+  - --tensor-parallel-size: "1"
+  - --gpu-memory-utilization: "0.72"
+  - --max-model-len: "262144"
+  - --max-num-seqs: "16"
+  - --max-num-batched-tokens: "8192"
+  - --async-scheduling-depth: "3"
+  - --enable-prefix-caching
+  - --enable-prompt-tokens-details
+  - --kv-cache-dtype: fp8
+  - --attention-config.indexer_kv_dtype: fp8
+  - --enable-auto-tool-choice
+  - --tool-call-parser: qwen4
+  - --reasoning-parser: qwen4
+  - --engram-config: "{\"disk_offload\":true}"
+  - --speculative-config: "{\"method\":\"mtp\",\"num_speculative_tokens\":2,\"index_share_for_mtp_iteration\":true,\"draft_lm_head_quantization\":\"nvfp4\",\"num_speculative_tokens_per_batch_size\":[[1,4,2],[5,16,1]]}"
+
+env:
+  VLLM_USE_RUST_FRONTEND: "1"
+
+notes:
+  - Engram placement decides capacity. engram-config disk_offload=true gave a 4,633,672-token KV pool (17.68 full 256K sessions); leaving Engram on the GPU gave 3,123,574 (11.92 sessions), which cannot hold 16 agents at 256K. Re-check the "Maximum concurrency" boot line after any change.
+  - Dynamic MTP (2 draft tokens at 1-4 streams, 1 at 5-16) is the swarm setting. Measured acceptance 55-93% (prose lowest, code/agent highest); a fixed k=2 at 8-16 streams was tie-or-slower when we tried it on the FP8 checkpoint on this rig.
+  - Prefill is the swarm bottleneck on Spark, not decode. vLLM chunked prefill (8192) read 191,730 tokens in 32.8 s; llama.cpp e07f2c6 on the same box took 142.2 s.
+  - Quality vs BF16 on the same harness: HumanEval 98.1% and GSM8K 98.2% of the BF16 scores, same-next-token agreement 91.2% overall and 99.5% where BF16 is confident. If you need the last ~2%, Qwen/Qwen4-35B-A3B-FP8 on the same flags fits 15.25 sessions at ~20% lower throughput.
+  - Decode on Spark is memory-bandwidth bound (~273 GB/s): expect ~70-80 tok/s for one agent whatever the quant. The gain from this profile is concurrency, not single-stream speed.
+  - Use a mutable image tag only to pull once, then pin the digest above. Validate tool calls separately before agent use.
