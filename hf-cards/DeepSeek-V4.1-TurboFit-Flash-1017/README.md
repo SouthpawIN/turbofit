@@ -59,24 +59,21 @@ TurboFit serves **at least 65,536 tokens** everywhere — a 4 GB card, a unified
 box — and then climbs as far as the machine allows. The window is the product; the floor exists so no
 device is told "no".
 
-| hardware | context served | measured |
+| hardware | context served | measured **for this model** |
 |---|---|---|
-| 4 GB card | 65,536 | 18.36 tok/s at 3,659 MiB |
-| 8 GB card | 65,536 | 21.56 tok/s |
-| 16 GB card | 65,536 | 48.10 tok/s |
-| 24 GB card | 262,144 | 102.33 tok/s |
-| 48 GB (2×24) | 1,048,576 | 104.58 tok/s decode, 278.67 prefill |
-| RAM only, no GPU (32 GB) | 65,536 | 4.46 tok/s |
+| CPU only, UD-IQ1_S resident in RAM (384 GB box) | 65,536 | **5.07 tok/s** decode, 10.11 prefill — cold read 1.82; 690 s load; RSS 108.7 GiB |
+| same model, mmap over a 7200 rpm HDD | 65,536 | 0.03 tok/s prefill — 8 tokens in 261 s. Residency, not the model, decides usability |
+| 2×RTX 3090, experts staged to the cards | 65,536 | 5.07 tok/s is the PCIe ceiling: it implies 10.2 GB/s and the expert bank is 253 GB at nvfp4, so it must cross the bus every token |
 
-The ladder is a measured property of the machine, not a marketing choice. On this model only **10 of 40
-layers hold KV** — the other 30 are Gated DeltaNet linear attention with a fixed-size recurrent state — so
-KV costs 25.28 KiB/token at q8 and a 1M-token window is 25.9 GiB of cache. Rungs below it cost
-proportionally less, which is why 24 GB holds 262,144 and a 4 GB card still holds the floor.
+> **Correction, 2026-12-08.** This card previously showed 18.36 / 21.56 / 48.10 / 102.33 / 104.58 /
+> 278.67 / 4.46 tok/s, which are **Qwen4-35B-A3B's** numbers, and a KV paragraph describing
+> Flash-Next's Gated DeltaNet layers. Neither belongs to DeepSeek. Both are removed rather than
+> relabelled. Every number above is a median of three warm samples or explicitly marked cold.
 
-Tight memory is absorbed by offloading experts and quantising the KV cache, never by shrinking the window
-below the floor. Every number above is a median of three samples taken **after** the lane is warm: the
-first request after a start runs at a fraction of these figures, because the weights are still arriving
-from storage, and reporting that number would be dishonest in the other direction.
+DeepSeek V4.1 is a **RAM-tier flagship, not a daily driver at this size**: its routed expert bank is
+253 GB at nvfp4, so no 48 GB machine holds it resident and every engine we ship has to stream it. That
+is a property of the checkpoint, not of the engine — the honest advice is to run this model where it can
+be resident, and pick Qwen4-35B-A3B for a card.
 
 ## Measured, not claimed
 

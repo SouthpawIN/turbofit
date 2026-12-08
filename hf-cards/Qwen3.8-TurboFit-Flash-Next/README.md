@@ -53,14 +53,16 @@ TurboFit serves **at least 65,536 tokens** everywhere — a 4 GB card, a unified
 box — and then climbs as far as the machine allows. The window is the product; the floor exists so no
 device is told "no".
 
-| hardware | context served | measured |
+| hardware | context served | measured **for this model** |
 |---|---|---|
-| 4 GB card | 65,536 | 18.36 tok/s at 3,659 MiB |
-| 8 GB card | 65,536 | 21.56 tok/s |
-| 16 GB card | 65,536 | 48.10 tok/s |
-| 24 GB card | 262,144 | 102.33 tok/s |
-| 48 GB (2×24) | 1,048,576 | 104.58 tok/s decode, 278.67 prefill |
-| RAM only, no GPU (32 GB) | 65,536 | 4.46 tok/s |
+| RTX 3090 24 GB, EXL3 quant | 262,144 | 45.5 tok/s decode, **65.6** with MTP (`docs/model-engine-research.md`) |
+| every other tier: 4 / 8 / 16 / 48 GB, unified memory, RAM-only | floor 65,536 | **not measured for Flash-Next** |
+
+> **Correction, 2026-12-08.** This table previously showed 18.36 / 21.56 / 48.10 / 102.33 / 104.58 /
+> 278.67 / 4.46 tok/s. Those are **Qwen4-35B-A3B's** measurements, copied onto this card by mistake.
+> They are removed rather than relabelled: a number that came from another model is not an estimate for
+> this one, it is a fabrication. Run `scripts/turbofit-audition` on your tier and it fills the row with
+> a median of three warm samples.
 
 The ladder is a measured property of the machine, not a marketing choice. On this model only **10 of 40
 layers hold KV** — the other 30 are Gated DeltaNet linear attention with a fixed-size recurrent state — so
