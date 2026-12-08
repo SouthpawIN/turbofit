@@ -293,6 +293,12 @@ has to go looking for it.
    card claiming 200+ tok/s on an iPhone is claiming ~7x what a 4-thread x86 core complex gives here, so
    that number needs its own device measurement and must not be repeated as fact. The MacBook remains the
    nearest honest Apple proxy; it was unreachable on 12-08 and a request is open with its owner.
+   **Reachability audit of the Mac, 2026-12-08:** it is NOT asleep — tailnet shows it active with a 5 ms
+   pong and 680 MB of traffic. Every remote channel is closed: ssh 22, adb 5037, peer gateway 8642, and
+   its Syncthing listener on 22000 has never completed a pairing (lastSeen is zero on both sides). So no
+   bot can reach it and no amount of tailnet poking will change that: one setting at the machine —
+   Remote Login — unlocks the ssh lane, which is the smallest ask. The instructions are written to
+   `~/vault/TURBOFIT-MAC-SETUP.md` so they sync to the Mac once the drop-box is paired.
    Two traps recorded: `--fit` allocates VRAM to probe it and aborts when the main lane holds it all
    (pass `--fit off`), and `-ngl 0` still creates a CUDA context that dies with out-of-memory — hiding
    the devices is both the fix and the more faithful proxy.
