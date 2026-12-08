@@ -221,6 +221,98 @@
       "wall_s": 3.87,
       "denominator": "n_predict=96, temperature=0, cache_prompt=false; median of 3 samples after 2 warmups",
       "when": "2026-12-07 18:52"
+    },
+    {
+      "engine": "llama.cpp moe-cache (-cmoe, 2400 MiB VRAM cache)",
+      "tier": "8",
+      "ok": true,
+      "endpoint": "http://127.0.0.1:8101",
+      "ctx": 32768,
+      "model": "",
+      "label": "moe-cache-2400",
+      "decode_tps": 47.69,
+      "cold_tps": 4.66,
+      "sample_tps": [
+        9.59,
+        47.69,
+        48.42
+      ],
+      "warmup_requests": 2,
+      "prefill_tps": 47.42,
+      "prompt_tokens": 30,
+      "completion_tokens": 96,
+      "wall_s": 2.67,
+      "denominator": "n_predict=96, temperature=0, cache_prompt=false; median of 3 samples after 2 warmups",
+      "when": "2026-12-07 19:30"
+    },
+    {
+      "engine": "llama.cpp moe-cache (-cmoe, 600 MiB)",
+      "tier": "8",
+      "ok": true,
+      "endpoint": "http://127.0.0.1:8101",
+      "ctx": 32768,
+      "model": "",
+      "label": "moe-cache-600",
+      "decode_tps": 23.47,
+      "cold_tps": 19.46,
+      "sample_tps": [
+        17.72,
+        23.47,
+        23.95
+      ],
+      "warmup_requests": 2,
+      "prefill_tps": 29.35,
+      "prompt_tokens": 30,
+      "completion_tokens": 96,
+      "wall_s": 5.11,
+      "denominator": "n_predict=96, temperature=0, cache_prompt=false; median of 3 samples after 2 warmups",
+      "when": "2026-12-07 19:31"
+    },
+    {
+      "engine": "llama.cpp moe-cache (-cmoe, 4000 MiB)",
+      "tier": "8",
+      "ok": true,
+      "endpoint": "http://127.0.0.1:8101",
+      "ctx": 32768,
+      "model": "",
+      "label": "moe-cache-4000",
+      "decode_tps": 69.0,
+      "cold_tps": 40.13,
+      "sample_tps": [
+        63.34,
+        69.0,
+        69.48
+      ],
+      "warmup_requests": 2,
+      "prefill_tps": 60.47,
+      "prompt_tokens": 30,
+      "completion_tokens": 96,
+      "wall_s": 1.91,
+      "denominator": "n_predict=96, temperature=0, cache_prompt=false; median of 3 samples after 2 warmups",
+      "when": "2026-12-07 19:32"
+    },
+    {
+      "engine": "llama.cpp moe-cache (-cmoe, 1200 MiB), MemoryMax 16G",
+      "tier": "8 ram:16 (disk tier)",
+      "ok": true,
+      "endpoint": "http://127.0.0.1:8101",
+      "ctx": 8192,
+      "model": "",
+      "label": "moe-cache-1200-mem-16G",
+      "decode_tps": 32.21,
+      "cold_tps": 24.8,
+      "sample_tps": [
+        30.93,
+        32.21,
+        32.28
+      ],
+      "warmup_requests": 2,
+      "prefill_tps": 30.77,
+      "prompt_tokens": 30,
+      "completion_tokens": 96,
+      "wall_s": 3.93,
+      "denominator": "n_predict=96, temperature=0, cache_prompt=false; median of 3 samples after 2 warmups",
+      "when": "2026-12-07 19:33"
     }
   ],
   "detected": {

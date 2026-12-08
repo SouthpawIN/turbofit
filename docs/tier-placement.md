@@ -109,9 +109,9 @@ while a resident one would fit.
 |---|---|---|---|
 | 1 | `resident_vram` | weights + KV + head all in VRAM | llama.cpp `-ngl 999`; colibri `COLI_CUDA=1`; MLX; vLLM |
 | 2 | `resident_unified` | one pool (Apple silicon, APU): VRAM and RAM are the same silicon | any; there is no split to plan |
-| 3 | `hybrid_ram` | trunk+cache in VRAM, overflow in RAM, **no disk in decode** | llama.cpp `--n-cpu-moe N`; dense: layer offload |
+| 3 | `hybrid_ram` | trunk+cache in VRAM, overflow in RAM, **no disk in decode** | llama.cpp `-cmoe --moe-cache-mib N` (older builds: `--n-cpu-moe N`); dense: layer offload |
 | 4 | `ram_only` | everything resident in RAM, **zero VRAM** | colibri CPU tier; the auxiliary model's lane |
-| 5 | `stream_vram` | experts exceed the cards and stream from disk on demand | colibri `cu_tier` |
+| 5 | `stream_vram` | experts exceed the cards and stream from disk on demand | llama.cpp `-cmoe` with experts > 1.2× RAM (direct I/O, automatic); colibri `cu_tier` |
 | 6 | `disk_cpu` | exceeds VRAM and RAM; streams from disk to CPU | colibri CPU tier with a small expert cache |
 
 Rung 4 outranks rung 5 on purpose: resident RAM costs no disk reads, so a smaller
@@ -142,6 +142,39 @@ head that has to be paged in defeats itself.
 | `kv-quant` | resident | shrinks the cache, which is what moves a tier up a context rung |
 | `ngram-lookup` | RAM or disk | huge tables touched rarely per token; keep them off the cards |
 | `expert-prefetch` | reads ahead of the route | overlaps the next layer's expert I/O with this layer's maths; the biggest single lever on any streaming rung |
+
+### llama.cpp's MoE cache — the same three tiers, one engine
+
+llama.cpp now implements the ladder this planner describes (`llama.app/docs/moe-cache`, PRs
+`ggml-org/llama.cpp#29887` and `#33698`), which makes it a streaming engine and not only a
+resident one. `-cmoe` keeps the whole expert bank host-mapped; `--moe-cache-mib N` keeps the
+hot experts on the card; the disk tier needs **no flag at all** — when the host experts exceed
+1.2× free RAM it switches to direct I/O (8 threads, a ring of 32 pinned 2 MiB buffers per
+device, each buffer uploaded as its read lands) instead of dying in page faults.
+
+Measured here (Qwen4-35B-A3B IQ3_XXS, ctx 32768, experts in RAM, **no disk in decode**):
+
+| `--moe-cache-mib` | decode | prefill | VRAM actually used | fits a |
+|---|---|---|---|---|
+| 600 | 23.47 tok/s | 29.35 | 5.7 GiB | 6 GB card |
+| 2400 | **47.69 tok/s** | 47.42 | 7.5 GiB | 8 GB card |
+| 4000 | **69.00 tok/s** | 60.47 | 9.1 GiB | 12 GB card |
+| all resident | 104.58 tok/s | 278.67 | 44 GiB | 2×24 GB |
+
+Two things follow, and they change the small-card story:
+
+- **An 8 GB card is not a demo tier when the box has RAM for the experts.** 47.69 tok/s, not the
+  0.23 tok/s a disk-bound lane gives. The tier only collapses when the experts cannot fit RAM
+  either, which is the next rung down and a different product.
+- **Size the cache by what the card can spare, not by a percentage.** The upstream guidance of
+  ~10 % of expert bytes (2400 MiB on this shape) left 21 tok/s on the table — 4000 MiB still fit
+  inside 9.1 GiB of VRAM. The planner's job is to spend the headroom, so `--moe-cache-mib` is
+  computed from `usable_gpu - base`, not from a fraction.
+
+Reproduce with `scripts/turbofit-moecache-audition --model <gguf> --cache-mib 600 2400 4000`;
+add `--mem-max 16G` to force the disk tier under a memory cap. Linux and Windows get direct
+I/O; macOS falls back to mmap, so a Mac lane's disk tier is a different (slower) number and must
+be measured on the Mac.
 
 ### No vendor assumptions
 

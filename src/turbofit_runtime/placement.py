@@ -27,11 +27,22 @@ Engine mapping, for the caller that turns a plan into flags:
   resident_vram   llama.cpp `-ngl 999`; colibri `COLI_CUDA=1` with the expert
                   bank fully budgeted; MLX default; vLLM default
   resident_unified  the same, with no split to plan (Apple/APU)
-  hybrid_ram      llama.cpp `--n-cpu-moe N`; colibri RAM LRU tier
-  stream_vram     colibri `cu_tier` expert cache (disk -> device, on demand)
+  hybrid_ram      llama.cpp `-cmoe --moe-cache-mib <~10% of expert bytes>` — every
+                  expert stays host-mapped and only the hot ones get a VRAM cache
+                  (measured: 47.69 tok/s on 7.5 GB of VRAM). Older builds without
+                  the cache want `--n-cpu-moe N` instead; colibri RAM LRU tier
+  stream_vram     llama.cpp `-cmoe --moe-cache-mib N` with the expert file larger
+                  than free RAM, which the cache answers with direct I/O (Linux and
+                  Windows only; macOS falls back to mmap); colibri `cu_tier` expert
+                  cache (disk -> device, on demand)
   ram_only        colibri CPU tier with `--ram` sized to the model; MLX on a
                   small unified host; the auxiliary model's lane
   disk_cpu        colibri CPU tier with the expert cache smaller than the model
+
+Three tiers, one switch — host experts, VRAM cache, disk spill. `-cmoe` moves the
+whole expert bank to the host; `--moe-cache-mib` decides how much of it stays hot on
+the card; the disk tier turns itself on when the host experts exceed 1.2x free RAM, so
+a caller should never pass a disk flag that does not exist.
 """
 from __future__ import annotations
 

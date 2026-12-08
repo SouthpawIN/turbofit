@@ -290,6 +290,14 @@ has to go looking for it.
    no prefetch or engine rewrite changes that. The rule that follows is now code (§1.11): serve resident
    where it fits; on little cards prefer a quant that fits over an artifact that streams.
 
+3b. **The small-card tier is settled too, and it is not a demo.** llama.cpp's MoE cache
+   (`-cmoe` + `--moe-cache-mib`, with an automatic direct-I/O disk tier) turns the sub-VRAM
+   tiers into real lanes: **47.69 tok/s on 7.5 GiB of VRAM** with the experts in RAM, 69.00 tok/s
+   at 9.1 GiB, 23.47 tok/s at 5.7 GiB — against 104.58 resident and 0.23 fully disk-bound. The
+   low tier only collapses when the experts cannot fit **RAM** either. Cache size must be sized
+   from spare VRAM (`usable_gpu - base`), not from the upstream 10 % rule, which left 21 tok/s
+   on the table on this shape.
+
 4. **Disk KV**: KV on the hard drive is a goal, not an option — the open question is *which* configuration
    makes it usable (paper method vs quantised KV + MTP vs a hybrid), given `-nkvo` at 1M measured 144×
    slower (0.64 vs 92.29 tok/s). Pick by measurement, then ship it as the default where it wins. *Open.*
@@ -319,6 +327,9 @@ this machine can repeat.
 | Maple 20B-A1B on CPU, llama.cpp | **26.98 tok/s** best (t=16); 0.47 at t=32 | thread sweep, 128 tokens |
 | Qwen4 FP8, colibri C engine, experts disk→VRAM | **0.48** cold / **0.23** history-warmed, VRAM hit 67.1% | `cu_tier` on 2 devices, 7,035 + 6,189 expert slots for 10,240 |
 | Qwen4 FP8 per-token expert traffic | **966 MB** (3.02 MB/expert × topk 8 × 40) | predicts 0.25 tok/s at 237 MB/s; measured 0.23 |
+| Qwen4 IQ3_XXS, llama.cpp MoE cache, 8 GB-class lane | **47.69 tok/s** decode, 47.42 prefill, 7.5 GiB VRAM | `-cmoe --moe-cache-mib 2400`, ctx 32768, experts in RAM |
+| same lane, 12 GB-class (4000 MiB cache) | **69.00 tok/s** decode, 60.47 prefill, 9.1 GiB VRAM | same, `--moe-cache-mib 4000` |
+| same lane, 6 GB-class (600 MiB cache) | **23.47 tok/s** decode, 29.35 prefill, 5.7 GiB VRAM | same, `--moe-cache-mib 600` |
 
 ## 13. What is not done
 

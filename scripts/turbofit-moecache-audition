@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Sweep llama.cpp's MoE cache and record each row through turbofit-audition.
+
+    ./scripts/turbofit-moecache-audition --model model.gguf --cache-mib 600 2400 4000
+
+Why this exists: `-cmoe` keeps every expert on the host and `--moe-cache-mib` decides
+how much of the bank stays hot on the card, so the cache size is the one knob that
+trades VRAM for hit rate on a tier that cannot hold the whole model. Picking it by
+feel gets the low tiers wrong; this measures it and leaves the rows in
+references/engine-auditions.json where the rest of the evidence lives.
+
+The disk tier needs no flag: when the host experts exceed 1.2x free RAM llama.cpp
+switches to direct I/O by itself. Pass --mem-max to reproduce that regime under a
+memory cap (systemd-run -p MemoryMax).
+
+Each cache size is a separate server start, so a sweep costs one model load per row.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+
+HEALTH = "http://127.0.0.1:{port}/health"
+AUDITION = os.path.join(os.path.dirname(os.path.abspath(__file__)), "turbofit-audition")
+
+
+def find_server(explicit: str = "") -> str:
+    if explicit:
+        return explicit
+    import glob
+
+    pats = [
+        os.path.expanduser("~/Projects/llama.cpp*/build-cuda/bin/llama-server"),
+        os.path.expanduser("~/Projects/llama.cpp*/build*/bin/llama-server"),
+        "/usr/local/bin/llama-server",
+        "/usr/bin/llama-server",
+    ]
+    for pat in pats:
+        hits = sorted(glob.glob(pat))
+        if hits:
+            return hits[0]
+    sys.exit("no llama-server found; pass --server")
+
+
+def wait_health(port: int, timeout: float) -> bool:
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        try:
+            with urllib.request.urlopen(HEALTH.format(port=port), timeout=2) as r:
+                if r.status == 200:
+                    return True
+        except Exception:
+            pass
+        time.sleep(5)
+    return False
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", required=True)
+    ap.add_argument("--cache-mib", type=int, nargs="+", default=[2400])
+    ap.add_argument("--ctx", type=int, default=32768)
+    ap.add_argument("--tier", default="8")
+    ap.add_argument("--port", type=int, default=8101)
+    ap.add_argument("--threads", type=int, default=8)
+    ap.add_argument("--cpu-share", type=float, default=None)
+    ap.add_argument("--mem-max", default="", help="systemd MemoryMax, e.g. 16G, to force the disk tier")
+    ap.add_argument("--server", default="")
+    ap.add_argument("--unit", default="tf-moeca")
+    ap.add_argument("--keep", action="store_true", help="leave the last server running")
+    ap.add_argument("--health-timeout", type=float, default=600)
+    a = ap.parse_args()
+
+    server = find_server(a.server)
+    rows = []
+    for mib in a.cache_mib:
+        subprocess.run(["systemctl", "--user", "stop", a.unit], capture_output=True)
+        subprocess.run(["systemctl", "--user", "reset-failed", a.unit], capture_output=True)
+        time.sleep(3)
+        argv = [
+            server, "-m", a.model, "-cmoe", "--moe-cache-mib", str(mib),
+            "-ngl", "99", "-c", str(a.ctx), "-t", str(a.threads),
+            "--host", "127.0.0.1", "--port", str(a.port), "--jinja",
+        ]
+        if a.cpu_share is not None:
+            argv += ["--moe-cache-cpu-share", str(a.cpu_share)]
+        cmd = ["systemd-run", "--user", "--unit", a.unit, "--collect"]
+        if a.mem_max:
+            cmd += ["-p", f"MemoryMax={a.mem_max}"]
+        else:
+            cmd += ["-p", "MemoryMax=infinity"]
+        t0 = time.time()
+        subprocess.run(cmd + argv, capture_output=True)
+        if not wait_health(a.port, a.health_timeout):
+            print(f"cache {mib} MiB: server never became healthy", flush=True)
+            continue
+        load_s = time.time() - t0
+        label = f"moe-cache-{mib}" + (f"-mem-{a.mem_max}" if a.mem_max else "")
+        engine = f"llama.cpp moe-cache (-cmoe, {mib} MiB)" + (f", MemoryMax {a.mem_max}" if a.mem_max else "")
+        out = subprocess.run(
+            [AUDITION, "measure", "--engine", engine, "--endpoint", f"http://127.0.0.1:{a.port}",
+             "--tier", a.tier, "--ctx", str(a.ctx), "--label", label],
+            capture_output=True, text=True,
+        )
+        line = (out.stdout or out.stderr).strip().splitlines()[-1] if (out.stdout or out.stderr).strip() else "no output"
+        print(f"cache {mib} MiB: load {load_s:.0f}s | {line}", flush=True)
+        rows.append((mib, load_s, line))
+
+    if not a.keep:
+        subprocess.run(["systemctl", "--user", "stop", a.unit], capture_output=True)
+    print("\n-- summary --")
+    for mib, load_s, line in rows:
+        print(f"{mib:>5} MiB  load {load_s:>4.0f}s  {line}")
+    return 0 if rows else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
