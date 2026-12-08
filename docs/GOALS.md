@@ -297,8 +297,16 @@ has to go looking for it.
    pong and 680 MB of traffic. Every remote channel is closed: ssh 22, adb 5037, peer gateway 8642, and
    its Syncthing listener on 22000 has never completed a pairing (lastSeen is zero on both sides). So no
    bot can reach it and no amount of tailnet poking will change that: one setting at the machine —
-   Remote Login — unlocks the ssh lane, which is the smallest ask. The instructions are written to
-   `~/vault/TURBOFIT-MAC-SETUP.md` so they sync to the Mac once the drop-box is paired.
+   Remote Login — unlocks the ssh lane, which is the smallest ask. **The delivery channel was the real
+   fault, found by Syncthing's own logs:** it was dialling device `7JC7MUH-…` while the Mac presents
+   `26KY6L3-6NMNIOS-P3PXH5P-J7A6DZ5-52KDXE7-2YFVBV5-HMCLG46-34MKNA5` (derived from the TLS key on port
+   22000), so `lastSeen` was zero forever and nothing queued ever arrived. Syncthing is now **stopped and
+   disabled** — it had also produced three sync conflicts, was syncing a `.git` worktree pointer to a
+   machine where that path cannot resolve, and was relaying ~696 MB of an automated agent's 15-minute
+   snapshot commits. Replacement channels, both bound to the tailnet address only and both verified by
+   cloning/fetching over the tailnet: `git://100.68.42.68/vault.git` (read-only daemon, `upload-pack`
+   only) and `http://100.68.42.68:8090/` (flat drop of `setup/macbook/`). Instructions live in
+   `~/vault/setup/macbook/SETUP.md`, which now arrives by `git clone` rather than by sync.
    Two traps recorded: `--fit` allocates VRAM to probe it and aborts when the main lane holds it all
    (pass `--fit off`), and `-ngl 0` still creates a CUDA context that dies with out-of-memory — hiding
    the devices is both the fix and the more faithful proxy.
@@ -330,7 +338,24 @@ has to go looking for it.
 4. **Disk KV**: KV on the hard drive is a goal, not an option — the open question is *which* configuration
    makes it usable (paper method vs quantised KV + MTP vs a hybrid), given `-nkvo` at 1M measured 144×
    slower (0.64 vs 92.29 tok/s). Pick by measurement, then ship it as the default where it wins. *Open.*
-5. **DeepSeek loop adapter**: does one exist, or is that a training job too? *Open.*
+5. **DeepSeek loop adapter — ANSWERED 2026-12-08: three exist, and they disagree with each other.**
+   No training job is needed. Swept HF for the loop family and found three independent builds over
+   `deepseek-ai/DeepSeek-V4.1-Flash-1017`:
+
+   | source | artifact | claimed effect |
+   |---|---|---|
+   | `sliderforthewin/Looped-DeepSeek-V4.1-Flash` | R5-A recurrent-depth adapter over L24–35 + coda L36–39, ~35.4 M params (~135 MiB FP32 / ~71 MB BF16, 0.0064% of 552 B) | LiveCodeBench v6 75.8% → 84.8%; `think` tokens −27%; **+18.2 pts on 1.75-bit local Apple Silicon (57.6% → 75.8%)** |
+   | `junafinity/DeepSeek-V4.1-Flash-1017-Uncensored-Looped-vllm` | 105 M-param "gated workspace" v3.1 method, T=2, rank-16 LoRA, per-pass conditioning | **its own card says the loop's benefit is not demonstrated** — held-out loss 0.8034 → 0.7861 nats/token, ~1/5 from cross-pass state |
+   | `IndrasMirror/DeepSeek-V4.1-Flash-1017-XQ-Uncensored` | ships `loop/dsv41-loop-r5a300.gguf` (142 MB), already converted from jasontitus's R5-A@300 | adds `--loop-adapter … --loop-passes 2`; measured 21,430 tok and ~19.5 tok/s with DSpark off |
+
+   Two consequences. (a) The second source's honesty is the useful part: a loop adapter is not
+   automatically a gain, which is exactly why §7 exists — adopt one only after our own A/B, on our own
+   lane, with the same discipline used for the harness adapter (§11.1). (b) The Apple Silicon number is
+   the interesting one for TurboFit's actual thesis: +18.2 pts on a **1.75-bit** local model means the
+   adapter bought back accuracy that quantization spent, which is the trade the low-tier/streaming lane
+   lives on. **UNVERIFIED for us:** none of the three is a llama.cpp-loadable GGUF LoRA that we have
+   tested; the 142 MB artifact targets `ds41_generate`, not `--lora`. Attaching one to our DeepSeek lane
+   is a task, not a conclusion.
 
 ---
 

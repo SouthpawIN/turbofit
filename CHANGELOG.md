@@ -2,6 +2,28 @@
 
 ## Unreleased — placement is a policy now, and the goal is one document
 
+- **The three cards are the same product as the repo, and a test now says so.** All three Hugging
+  Face pages were still model-first, with a hand-typed donation line and zero shields, while §8 said
+  the banner is a copy of the README block and TurboFit is named first. A rule that lives only in a
+  document loses to whoever edits the card next. Each card now opens `# TurboFit — <Model>` with the
+  repo link in its first lines and ends with the README's `## Support the work` block verbatim
+  (block sha `2f6455c92614`); uploads were read back from the live pages, not assumed
+  (`4719563`, `968a0035`, `f5c61ce1`). Cards are versioned under `hf-cards/` so
+  `tests/test_card_banners.py` can fail when they drift at all — 10 assertions, no HF credentials.
+- **§11.5 answered: three DeepSeek loop adapters exist, and they contradict each other.** An R5-A
+  recurrent-depth adapter (35.4 M params, 0.0064% of the base) claims LiveCodeBench 75.8 → 84.8 and
+  **+18.2 pts on 1.75-bit Apple Silicon**; a 105 M-parameter "gated workspace" build states that its
+  own loop benefit is *not demonstrated* (held-out loss 0.8034 → 0.7861); a 142 MB
+  `dsv41-loop-r5a300.gguf` already ships converted for `--loop-adapter`. Recorded in `docs/GOALS.md`
+  with the two consequences that matter: a loop adapter is not automatically a gain and needs our own
+  A/B, and the 1.75-bit result is the one relevant to the streaming lane, because it buys back
+  accuracy that quantization spent.
+- **The Mac's delivery channel was broken, not the Mac.** Syncthing was dialling a device identity
+  that no longer exists, so `lastSeen` stayed at zero and nothing queued ever arrived; it had also
+  produced three sync conflicts and was syncing a `.git` worktree pointer to a machine where that
+  path cannot resolve. Stopped and disabled, replaced by tailnet-bound `git://…:9418` (read-only) and
+  an HTTP drop on `:8090`, both proven by cloning over the tailnet.
+
 - **Residency first, streaming last — enforced, not described.**
   `src/turbofit_runtime/placement.py` picks the first rung that fits
   (`resident_vram > resident_unified > hybrid_ram > ram_only > stream_vram > disk_cpu`)
