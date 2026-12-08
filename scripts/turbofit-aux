@@ -9,13 +9,13 @@
 #
 # Environment:
 #   TURBOFIT_AUX_MODEL  container dir (default ~/Models/coli/maple-preview-container)
-#   TURBOFIT_AUX_PORT   port (default 8090)
+#   TURBOFIT_AUX_PORT   port (default 8089; 8090 belongs to mac-setup-drop)
 #   TURBOFIT_COLIBRI    C engine checkout (default ~/Projects/colibri)
 #   TURBOFIT_SPEEDY     Rust port checkout (default ~/Projects/SpeedyColibri)
 set -uo pipefail
 
 MODEL="${TURBOFIT_AUX_MODEL:-$HOME/Models/coli/maple-preview-container}"
-PORT="${TURBOFIT_AUX_PORT:-8090}"
+PORT="${TURBOFIT_AUX_PORT:-8089}"
 C_ENGINE="${TURBOFIT_COLIBRI:-$HOME/Projects/colibri}"
 RUST_ENGINE="${TURBOFIT_SPEEDY:-$HOME/Projects/SpeedyColibri}"
 # The fastest zero-VRAM path measured so far: a GGUF of the same model on llama.cpp's CPU backend.

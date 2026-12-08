@@ -249,7 +249,10 @@
     "served_by": "SpeedyColibri (streaming experts disk -> system RAM)",
     "container": "Kanposer/maple-preview-speedy-colibri-int2",
     "reference": "references/auxiliary-model.json",
-    "port": 8090,
+    "port": 8089,
+    "port_note": "8089, not the 8090 the script defaults to: 8090 is held on the tailnet IP by mac-setup-drop.service (a plain http.server for the Mac's setup files), so the aux lane takes the next port to avoid two services answering different clients on one number",
+    "binary": "llama.cpp CPU-only build (llama.cpp-qwen4/build-cpu/bin/llama-server)",
+    "binary_note": "HARD REQUIREMENT: a llama-server built with GGML_CUDA links libcuda and libcublas and maps them at startup regardless of -ngl or CUDA_VISIBLE_DEVICES; scripts/turbofit-aux treats that as a failure and brings the lane down, because a CUDA context alone reserves device memory and can evict the main model",
     "why": "resident weights stay small so the aux lane never competes with the main model for VRAM",
     "rejected": "ternary GGUF on llama.cpp: measured 0.46-0.53 tok/s because TQ1_0/TQ2_0 have no CUDA kernels in this build"
   },
@@ -261,10 +264,10 @@
     ],
     "default": "gguf_cpu",
     "measured": {
-      "decode_tps": 24.02,
+      "decode_tps": 26.55,
       "ctx": 65536,
       "vram_mib": 0,
-      "rss_gb": 6.48
+      "rss_gb": 6.37
     }
   }
 }
