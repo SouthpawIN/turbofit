@@ -24,7 +24,7 @@
         "main",
         "aux"
       ],
-      "revision": "839bd57023c1558945afea70a74fa83c054f35f9"
+      "revision": "86e89f34c93201c3dfd5e5880fedb0022fc7e34d"
     },
     {
       "id": "ternary-bonsai-27b-dspark-bf16",
@@ -42,7 +42,7 @@
         "main",
         "aux"
       ],
-      "revision": "839bd57023c1558945afea70a74fa83c054f35f9"
+      "revision": "86e89f34c93201c3dfd5e5880fedb0022fc7e34d"
     },
     {
       "id": "ternary-bonsai-27b-dspark",
@@ -60,7 +60,7 @@
         "main",
         "aux"
       ],
-      "revision": "839bd57023c1558945afea70a74fa83c054f35f9"
+      "revision": "86e89f34c93201c3dfd5e5880fedb0022fc7e34d"
     },
     {
       "id": "ternary-bonsai-27b-compact-vision-bf16",
@@ -77,7 +77,7 @@
       "roles": [
         "main"
       ],
-      "revision": "839bd57023c1558945afea70a74fa83c054f35f9"
+      "revision": "86e89f34c93201c3dfd5e5880fedb0022fc7e34d"
     },
     {
       "id": "ternary-bonsai-27b-compact-vision-bf16-dspark-bf16",
@@ -95,7 +95,7 @@
       "roles": [
         "main"
       ],
-      "revision": "839bd57023c1558945afea70a74fa83c054f35f9"
+      "revision": "86e89f34c93201c3dfd5e5880fedb0022fc7e34d"
     },
     {
       "id": "ternary-bonsai-27b-compact-vision-bf16-dspark-q4",
@@ -113,7 +113,7 @@
       "roles": [
         "main"
       ],
-      "revision": "839bd57023c1558945afea70a74fa83c054f35f9"
+      "revision": "86e89f34c93201c3dfd5e5880fedb0022fc7e34d"
     },
     {
       "id": "ternary-bonsai-27b-fp16",
@@ -128,7 +128,7 @@
       "roles": [
         "main"
       ],
-      "revision": "839bd57023c1558945afea70a74fa83c054f35f9"
+      "revision": "86e89f34c93201c3dfd5e5880fedb0022fc7e34d"
     },
     {
       "id": "ternary-bonsai-27b-fp16-dspark-bf16",
@@ -145,7 +145,7 @@
       "roles": [
         "main"
       ],
-      "revision": "839bd57023c1558945afea70a74fa83c054f35f9"
+      "revision": "86e89f34c93201c3dfd5e5880fedb0022fc7e34d"
     },
     {
       "id": "ternary-bonsai-27b-fp16-dspark-q4",
@@ -162,7 +162,7 @@
       "roles": [
         "main"
       ],
-      "revision": "839bd57023c1558945afea70a74fa83c054f35f9"
+      "revision": "86e89f34c93201c3dfd5e5880fedb0022fc7e34d"
     },
     {
       "id": "ternary-bonsai-27b-fp16-vision-bf16",
@@ -179,7 +179,7 @@
       "roles": [
         "main"
       ],
-      "revision": "839bd57023c1558945afea70a74fa83c054f35f9"
+      "revision": "86e89f34c93201c3dfd5e5880fedb0022fc7e34d"
     },
     {
       "id": "ternary-bonsai-27b-fp16-vision-dspark",
@@ -197,7 +197,7 @@
       "roles": [
         "main"
       ],
-      "revision": "839bd57023c1558945afea70a74fa83c054f35f9"
+      "revision": "86e89f34c93201c3dfd5e5880fedb0022fc7e34d"
     },
     {
       "id": "ternary-bonsai-27b-fp16-vision-bf16-dspark-q4",
@@ -215,7 +215,7 @@
       "roles": [
         "main"
       ],
-      "revision": "839bd57023c1558945afea70a74fa83c054f35f9"
+      "revision": "86e89f34c93201c3dfd5e5880fedb0022fc7e34d"
     },
     {
       "id": "bonsai-27b",
@@ -699,10 +699,10 @@
     },
     {
       "id": "qwen3-8-flash-next-strata",
-      "name": "Qwen 3.8 Flash Next (Strata)",
+      "name": "Qwen 3.8 Flash Next IQ2_XS (GSQ-RCO)",
       "family": "Qwen 3.8 Flash Next",
-      "source": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next-GGUF",
-      "artifact": "qwen3.8-flash-next-iq2_xs",
+      "source": "https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "artifact": "IQ2_XS",
       "quantization": "IQ2_XS",
       "vision": true,
       "moe": true,
@@ -720,7 +720,7 @@
         131072,
         262144
       ],
-      "revision": "0669b98607d47046c7c2b3f801011d54a08cfccf",
+      "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
       "upstream_source": "https://huggingface.co/Qwen/Qwen3.8-Flash-Next"
     },
     {
@@ -818,7 +818,7 @@
       "roles": [
         "main"
       ],
-      "revision": "0669b98607d47046c7c2b3f801011d54a08cfccf",
+      "revision": "e59f05c5bda27883c2846bd6163acba3f5e00a8e",
       "upstream_source": "https://huggingface.co/peculiar-ragdoll/Tiel-Coder-35B-A3B"
     },
     {

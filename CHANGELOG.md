@@ -2,6 +2,23 @@
 
 ## Unreleased — placement is a policy now, and the goal is one document
 
+- **Fourteen catalog entries could not be downloaded at all.** Auditing every `source` against the Hub
+  found 72 of 86 healthy and 14 unfetchable, in three shapes. Twelve Ternary Bonsai entries were pinned
+  at `839bd570`, a revision the repo no longer serves — the repo is live at `86e89f34` and every file
+  the footprints describe is there at the same size, so the pin moved, not the data. Cyber-Tiel was
+  pinned at Flash-Next's `0669b986` (copy-paste between entries), while its own repo runs at
+  `e59f05c5`. And `qwen3-8-flash-next-strata` pointed at `Qwen/Qwen3.8-Flash-Next-GGUF`, a repository
+  that was never created — Qwen publishes FP8 and FP4, never GGUF for this model — while its recorded
+  68.03 GB footprint is ISTA-DASLab's GSQ-RCO IQ2_XS to the byte (39.226 + 28.800 GB), so the entry now
+  names the provider that actually holds those weights.
+- **The repair is proven by regenerating the footprints, not by reading the diff.** After repointing,
+  all 86 models reproduce with **0 weight_bytes and 0 expert_bytes changed**: the new pins serve
+  byte-identical artifacts, which is what makes moving a pin safe and what would have caught a
+  repoint to the wrong quant.
+- **`scripts/audit-catalog-sources` separates "repo is gone" from "the pin is gone".** The two need
+  different repairs — retire versus repoint — and one entry looked identical to the other in the
+  failure. Run against the previous catalog it reports 14 unfetchable (13 dead pins, 1 gated); against
+  the fixed one, 86 of 86 healthy.
 - **All three cards advertised a C engine that exists nowhere.** Every pack named a colibri binary as
   on board — `engine/colibri-qwen38` on the Qwen4 and Flash-Next cards, `engine/colibri-deepseek_v41`
   on DeepSeek — and no repo served either file, no copy existed on disk, and the only built binary is

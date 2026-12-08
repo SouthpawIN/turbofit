@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Check that every model the catalog points at can still be fetched.
+
+A catalog entry is a download instruction: repo, revision, artifact. When any part of that
+instruction rots, the installer cannot fetch the model and the footprint beside it describes bytes
+nobody can reach. This has happened twice for real:
+
+  * `LiquidAI/LFM2.5-24B-A2B-GGUF@7be3a8c` 404'd, so the family was retired;
+  * fourteen entries named a revision that no longer exists on a live repo (twelve Ternary Bonsai
+    entries pinned at `839bd570`, Cyber-Tiel pinned at Flash-Next's sha by copy-paste) plus one
+    entry whose source repo was never created at all (`Qwen/Qwen3.8-Flash-Next-GGUF`).
+
+The distinction matters, because the fix is different:
+
+  DEAD REPO  — the repo itself is gone; retire the family or repoint to a real provider.
+  DEAD PIN   — the repo is live but the revision is not; repoint the pin after proving the
+               replacement delivers the same bytes the footprint recorded.
+  GATED      — the API answers 401/403; a stranger cannot fetch it either, so it is not a
+               shippable default even though the entry looks healthy to the owner.
+
+Exit status is 1 if any entry is unfetchable, so it can gate a release.
+
+Usage:
+    scripts/audit-catalog-sources [--json] [--catalog PATH]
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_CATALOG = ROOT / "references" / "model-catalog.json"
+API = "https://huggingface.co/api/models/{repo}"
+SOURCE_RE = re.compile(r"^https?://huggingface\.co/([^/]+/[^/?#]+)")
+
+
+def status(repo: str, revision: str | None) -> tuple[str, str]:
+    """('ok'|'dead_repo'|'dead_pin'|'gated'|'error', detail)."""
+
+    def fetch(url: str) -> tuple[int, str]:
+        request = urllib.request.Request(url, headers={"User-Agent": "turbofit-catalog-audit"})
+        try:
+            with urllib.request.urlopen(request, timeout=45) as response:
+                return response.status, response.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as error:
+            return error.code, ""
+        except (urllib.error.URLError, TimeoutError) as error:
+            return 0, str(error)
+
+    code, body = fetch(API.format(repo=repo) + (f"/revision/{revision}" if revision else ""))
+    if code == 200:
+        return "ok", (json.loads(body).get("sha") or "")[:12]
+    if code in (401, 403):
+        return "gated", f"HTTP {code}"
+    if code == 404:
+        base, _ = fetch(API.format(repo=repo))
+        if base == 200:
+            return "dead_pin", f"revision {revision or 'main'} is gone, repo is live"
+        if base in (401, 403):
+            return "gated", f"HTTP {base}"
+        if base == 404:
+            return "dead_repo", "no such repo"
+        return "error", f"repo lookup HTTP {base}"
+    if code == 0:
+        return "error", "network: " + body[:80]
+    return "error", f"HTTP {code}"
+
+
+def main(argv: list[str]) -> int:
+    as_json = "--json" in argv
+    catalog_path = DEFAULT_CATALOG
+    if "--catalog" in argv:
+        catalog_path = Path(argv[argv.index("--catalog") + 1])
+    catalog = json.loads(catalog_path.read_text())
+    models = catalog["models"]
+
+    findings: dict[str, list[dict[str, str]]] = {}
+    counts = {"ok": 0}
+    for entry in models:
+        match = SOURCE_RE.match(entry.get("source", ""))
+        if not match:
+            findings.setdefault("no_source", []).append({"id": entry["id"], "source": entry.get("source", "")})
+            continue
+        repo = match.group(1)
+        verdict, detail = status(repo, entry.get("revision"))
+        counts[verdict] = counts.get(verdict, 0) + 1
+        if verdict != "ok":
+            findings.setdefault(verdict, []).append(
+                {"id": entry["id"], "repo": repo, "revision": (entry.get("revision") or "main")[:12], "detail": detail}
+            )
+
+    if as_json:
+        print(json.dumps({"counts": counts, "findings": findings}, indent=2, sort_keys=True))
+    else:
+        print(f"{len(models)} entries: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+        for kind, rows in sorted(findings.items()):
+            print(f"\n{kind.upper()} ({len(rows)})")
+            for row in rows:
+                where = row.get("repo", row.get("source", ""))
+                print(f"  {row['id']:46s} {where} {row.get('detail', '')}")
+
+    bad = sum(len(rows) for kind, rows in findings.items() if kind != "ok")
+    print(f"\n{bad} unfetchable entr{'y' if bad == 1 else 'ies'}", file=sys.stderr)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
