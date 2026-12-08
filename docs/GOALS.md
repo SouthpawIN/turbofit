@@ -285,7 +285,17 @@ has to go looking for it.
    the first A/B produced a false −6.5%.
 2. **Apple/iPhone-class claims**: Maple's card claims 200+ tok/s on an iPhone. Which tier is the honest
    target for a phone-class device, and does it change the aux lane's engine? *Open — needs a
-   phone-class measurement; the MacBook is the nearest honest proxy.*
+   **PARTIALLY ANSWERED by a phone-shaped proxy, 2026-12-08.** Maple, `-ngl 0` with `CUDA_VISIBLE_DEVICES`
+   empty under a 10 GB memory cap at 8192 context: **27.37 tok/s decode / 74.70 prefill at 4 threads** and
+   28.08 / 111.89 at 8. Decode gains 2.6% from doubling threads while prefill gains 50% — decode is
+   bandwidth-bound, which is the shape a phone has too. Consequences: (a) the CPU lane is real with no
+   accelerator present at all, so the "works on anyone's machine" claim is not a test-only claim; (b) a
+   card claiming 200+ tok/s on an iPhone is claiming ~7x what a 4-thread x86 core complex gives here, so
+   that number needs its own device measurement and must not be repeated as fact. The MacBook remains the
+   nearest honest Apple proxy; it was unreachable on 12-08 and a request is open with its owner.
+   Two traps recorded: `--fit` allocates VRAM to probe it and aborts when the main lane holds it all
+   (pass `--fit off`), and `-ngl 0` still creates a CUDA context that dies with out-of-memory — hiding
+   the devices is both the fix and the more faithful proxy.
 3. **Streaming on spinning rust — SETTLED 12-08 by measurement.**
    The ceiling is the platter: `dd iflag=direct bs=16M` on this box's only disk (16.4 TB, 7200 rpm, model
    `WUH721818ALE6L4`) reads **237 MB/s**. What that buys depends entirely on whether the destination pool
