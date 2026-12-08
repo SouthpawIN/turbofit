@@ -269,7 +269,20 @@ has to go looking for it.
 ## 11. Open questions — and their state
 
 1. **Hermes harness adapter**: find an existing one, or is training our own in scope for this round?
-   *Open.*
+   **SEARCHED 2026-12-07: at the time we concluded it did not exist, and we were wrong. The artifact is
+   `harness-hub/Qwen4-35B-A3B-hermes-adapted-xhigh-preview` (base `Qwen/Qwen4-35B-A3B`, r=32, alpha=64,
+   targets q/k/v/o, revision eec5d84). Found by searching the **org** (`author=harness-hub`) instead of
+   description phrases — an 11-download preview never surfaces under a relevance sort. Fetched, lineage
+   verified against the base's config, converted to `harness-lora-qwen4-f16.gguf` by
+   `scripts/harness-adapter/fetch-harness-adapter`, attached to the live lane (`/lora-adapters` returns
+   it, path visible, scale 1.0). A/B on a 4-turn Hermes loop (see `references/harness-loop-ab.json`):
+   base 2,029 output tokens / 4 tool calls / 23.6 s against adapter 905 / 3 / 9.5 s — **−55.4% output
+   tokens and −60% wall time, zero malformed arguments on either arm, reproduced exactly on a second
+   run** because temperature 0 makes it deterministic. So it is not a question of finding or training; it
+   is shipped, attached and measured. Two follow-ups remain open: the adapter targets only the attention
+   projections (not gate/up/down, which the harness-hub recipe uses for some bases), and the method
+   correction still stands — a turn that ends on `finish_reason=length` is not a data point, which is how
+   the first A/B produced a false −6.5%.
 2. **Apple/iPhone-class claims**: Maple's card claims 200+ tok/s on an iPhone. Which tier is the honest
    target for a phone-class device, and does it change the aux lane's engine? *Open — needs a
    phone-class measurement; the MacBook is the nearest honest proxy.*

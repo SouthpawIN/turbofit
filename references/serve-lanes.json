@@ -166,20 +166,30 @@
       "default_state": "off - optional for every user, and one command to change"
     },
     "harness_adapter": {
-      "status": "DOES NOT EXIST for Qwen4",
-      "searched": [
-        "huggingface search 'Qwen4 harness'",
-        "author=harness-hub (44 models)",
-        "krisclarkdev/qwen4-35b-a3b-harness-lora (opencode target, not Hermes)"
-      ],
-      "class_exists_at": {
-        "harness-hub/Qwen3.8-27B-hermes-adapted": "proves the artifact class",
-        "harness-hub/Inkling-2-Mini-hermes-adapted": "same",
-        "harness-hub/Qwen3.8-27B-hermes-adapted-GGUF": "GGUF build, loads via --lora"
+      "status": "SHIPPED AND ATTACHED - harness-hub/Qwen4-35B-A3B-hermes-adapted-xhigh-preview (revision eec5d84)",
+      "corrected": "this block used to read 'DOES NOT EXIST for Qwen4'. That was wrong, and the reason is worth keeping: harness-hub publishes previews with single-digit download counts, so searching description phrases never surfaces them. Search the org (author=harness-hub) and sort by recency, not by downloads.",
+      "artifact": {
+        "repo": "harness-hub/Qwen4-35B-A3B-hermes-adapted-xhigh-preview",
+        "base": "Qwen/Qwen4-35B-A3B",
+        "r": 32,
+        "alpha": 64,
+        "targets": ["q_proj", "k_proj", "v_proj", "o_proj"],
+        "local_lora": "~/Models/adapters/Qwen4-35B-A3B/harness-qwen4/harness-lora-qwen4-f16.gguf",
+        "fetch": "scripts/harness-adapter/fetch-harness-adapter",
+        "attached": "verified live - GET /lora-adapters on :8095 returns it at scale 1.0"
       },
-      "to_build": "GRPO over real Hermes sessions with harness-hub recipe (harness-hub/harness-adapters, scale800-harbor, termgrade-train-harbor)",
-      "closest_now": "krisclarkdev/qwen4-35b-a3b-harness-lora (opencode schema; loads in llama.cpp via --lora)",
-      "blocker": "fused blk.N.attn_qkv_gate [2048,12288] vs LoRA target attn_gate [2048 x 32 x 4096]; llama.cpp cannot target a column slice"
+      "measured": {
+        "evidence": "references/harness-loop-ab.json",
+        "loop": "4-turn Hermes loop, temperature 0, 6 tools available",
+        "base": {"output_tokens": 2029, "tool_calls": 4, "wall_s": 23.6},
+        "adapter": {"output_tokens": 905, "tool_calls": 3, "wall_s": 9.5},
+        "delta": "-55.4% output tokens, -60% wall time, 0 malformed arguments on either arm, reproduced exactly"
+      },
+      "open": [
+        "the adapter touches only the attention projections - no gate/up/down, which the harness-hub recipe uses for other bases",
+        "a turn that ends on finish_reason=length is not a data point; the first A/B reported a false -6.5% by ignoring this"
+      ],
+      "training_fallback": "scripts/harness-adapter/train-harness-lora.py stays for bases with no upstream adapter"
     },
     "mmproj": {
       "status": "available",
