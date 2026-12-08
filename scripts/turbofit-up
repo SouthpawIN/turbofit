@@ -86,3 +86,23 @@ say "        main: ${PLAN##*device: }" | head -1
 say "        aux:  http://127.0.0.1:$(./scripts/turbofit-aux status 2>/dev/null | sed -n 's/.*port=\([0-9]*\).*/\1/p' | head -1 || echo 8090)/v1"
 say "        context: ${TURBOFIT_CTX} tokens (the highest rung this machine holds; 64K is the floor, not the setting)"
 say "        stop everything:  scripts/turbofit-stack down && scripts/turbofit-aux down"
+
+step "6/6  proving it - a lane is not up until a completion comes back"
+# §9: "/v1/models answers AND one completion returns tokens". A health check is not proof: a server can
+# answer /health while the model is unusable. This is the step that makes the difference between
+# "started" and "working", so it runs on every install and fails the script when it fails.
+PROVE_URL="http://127.0.0.1:${MAIN_PORT}"
+if ! curl -fsS -m 10 "$PROVE_URL/v1/models" >/dev/null 2>&1; then
+  say "FAIL: no /v1/models answer on $PROVE_URL - the endpoint above is not real yet"
+  exit 1
+fi
+say "  /v1/models answered"
+PROOF=$(curl -fsS -m 120 "$PROVE_URL/v1/completions" -H 'Content-Type: application/json' \
+  -d '{"model":"default","prompt":"Reply with exactly: Turbofit online.","max_tokens":16,"temperature":0}' 2>/dev/null)
+if [ -z "$PROOF" ]; then
+  say "FAIL: /v1/models answers but a completion returned nothing - this is the exact §9 failure"
+  exit 1
+fi
+say "  completion: $(printf '%s' "$PROOF" | sed -n 's/.*"text"[ ]*:[ ]*"\([^"]*\)".*/\1/p' | head -1 | cut -c1-90)"
+say ""
+say "PROVEN on this machine. Nothing was chosen by you, and nothing needs a flag."

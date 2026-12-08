@@ -30,12 +30,17 @@ as the default. Numbers are medians taken after warmup, never first-request.
 ## Run it
 
 ```bash
-# scan the machine, choose the rung from VRAM *and* RAM, start main + auxiliary, print the endpoint
+# the installer that ships in THIS repo: scan, fetch only what is missing, configure, then prove
+./install.sh --dry-run    # print the plan for this machine, change nothing
+./install.sh              # do it: 64K floor, the rung this hardware holds, real completion at the end
+
+# arriving from GitHub instead? same policy, one command:
 curl -fsSL https://raw.githubusercontent.com/SouthpawIN/turbofit/main/scripts/turbofit-up | bash
 ```
 
 No prompts and no config editing: it prints what it detected, what it is fetching, and the endpoint.
-`turbofit-up --dry-run` shows the same decisions and changes nothing.
+It ends by **proving** the lane — `/v1/models` answers *and* one completion returns tokens — because a
+health check is not proof. `--dry-run` shows the same decisions and changes nothing.
 
 Prefer to drive it yourself? `scripts/turbofit-stack up` plans from detected hardware and changes
 nothing. Full project: **[github.com/SouthpawIN/turbofit](https://github.com/SouthpawIN/turbofit)**

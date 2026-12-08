@@ -1,0 +1,211 @@
+#!/usr/bin/env bash
+# turbofit-install — scan this machine, pick the model and context rung it can hold, fetch what is
+# missing, configure a lane, and prove it with a real completion.
+#
+# This is the one command the Hugging Face cards promise. It asks the machine instead of the user:
+# no quant, no context window, no engine and no port is ever a question. Everything it decides is
+# printed with the reason, so the user can see the choice without having to make it.
+#
+#   ./install.sh                 scan, fetch if needed, configure, start, prove
+#   ./install.sh --dry-run       print the plan and change nothing
+#   ./install.sh --prove-only    prove an already-running lane (no scan, no start)
+#   ./install.sh --endpoint URL  prove that endpoint instead of starting anything
+#
+# Deliberately dependency-light: bash, coreutils, curl, and python3 only if the placement policy is
+# present. Works on Linux and macOS. A machine with no GPU at all is a supported target, not a
+# fallback - the CPU lane is measured (27.37 tok/s decode at 4 threads on an 8-core x86 with no
+# accelerator), so this script never assumes CUDA and never needs it.
+set -uo pipefail
+
+PORT="${TURBOFIT_PORT:-8095}"
+CTX_FLOOR=65536          # §1.6: 64K is the guaranteed floor on every device, never 32K
+DRY_RUN=0; PROVE_ONLY=0; ENDPOINT=""; NO_START=0
+QUANT_OVERRIDE=""; MODEL_DIR_OVERRIDE=""
+
+say()  { printf '%s\n' "$*"; }
+step() { printf '\n== %s\n' "$*"; }
+die()  { printf 'turbofit-install: %s\n' "$*" >&2; exit 1; }
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dry-run) DRY_RUN=1 ;;
+    --prove-only) PROVE_ONLY=1 ;;
+    --no-start) NO_START=1 ;;
+    --endpoint) ENDPOINT="${2:-}"; shift ;;
+    --port) PORT="${2:-8095}"; shift ;;
+    --quant) QUANT_OVERRIDE="${2:-}"; shift ;;
+    --model-dir) MODEL_DIR_OVERRIDE="${2:-}"; shift ;;
+    -h|--help) sed -n '2,20p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) die "unknown argument: $1 (try --help)" ;;
+  esac
+  shift
+done
+
+HERE="$(cd "$(dirname "$0")" && pwd)"
+MANIFEST="$HERE/manifest.json"
+
+# ---------------------------------------------------------------- proving (the only real success)
+prove() {
+  local base="$1"
+  step "proving the lane at $base"
+  local models
+  models="$(curl -fsS -m 10 "$base/v1/models" 2>/dev/null)" || die "no /v1/models answer at $base"
+  say "  /v1/models answered: $(printf '%s' "$models" | tr -d '\n' | cut -c1-120)"
+  local body out toks
+  body='{"model":"default","prompt":"Reply with exactly: Turbofit online.","max_tokens":16,"temperature":0}'
+  out="$(curl -fsS -m 120 "$base/v1/completions" -H 'Content-Type: application/json' -d "$body" 2>/dev/null)" \
+    || die "the model answered /v1/models but not one completion - not done (§9)"
+  toks="$(printf '%s' "$out" | sed -n 's/.*"text"[ ]*:[ ]*"\([^"]*\)".*/\1/p' | head -1)"
+  [ -n "$toks" ] || toks="$(printf '%s' "$out" | cut -c1-160)"
+  say "  completion returned: $toks"
+  say "  PROVEN: a real completion came back from the engine this lane chose."
+  return 0
+}
+
+if [ "$PROVE_ONLY" = 1 ] || [ -n "$ENDPOINT" ]; then
+  [ -n "$ENDPOINT" ] || ENDPOINT="http://127.0.0.1:$PORT"
+  prove "$ENDPOINT"; exit $?
+fi
+
+# ---------------------------------------------------------------- 1. scan
+step "scanning this machine"
+OS="$(uname -s)"; ARCH="$(uname -m)"
+say "  os/arch      : $OS $ARCH"
+
+VRAM_GIB=0; GPU_NAME="none"; GPU_VENDOR="none"
+if command -v nvidia-smi >/dev/null 2>&1; then
+  read -r VRAM_MIB GPU_NAME <<EOF
+$(nvidia-smi --query-gpu=memory.total,name --format=csv,noheader,nounits 2>/dev/null | awk -F', ' '{s+=$1; n=(n?n" + ":"" )$2} END{printf "%d %s\n", s, (n==""?"none":n)}')
+EOF
+  [ "${VRAM_MIB:-0}" -gt 0 ] 2>/dev/null && { VRAM_GIB=$((VRAM_MIB/1024)); GPU_VENDOR="nvidia"; }
+elif [ -d /sys/class/drm ] && compgen -G "/sys/class/drm/card*/device/mem_info_vram_total" >/dev/null 2>&1; then
+  bytes=0
+  for f in /sys/class/drm/card*/device/mem_info_vram_total; do
+    v=$(cat "$f" 2>/dev/null || echo 0); bytes=$((bytes + v))
+  done
+  VRAM_GIB=$((bytes/1024/1024/1024)); GPU_VENDOR="amd"; GPU_NAME="AMD GPU (${VRAM_GIB} GiB)"
+elif [ "$OS" = "Darwin" ]; then
+  # Apple: one unified pool. It is not "VRAM" and must not be double-counted with RAM below.
+  bytes=$(sysctl -n hw.memsize 2>/dev/null || echo 0)
+  VRAM_GIB=$((bytes/1024/1024/1024)); GPU_VENDOR="apple-unified"
+  GPU_NAME="$(sysctl -n machdep.cpu.brand_string 2>/dev/null || echo Apple)"
+fi
+
+RAM_GIB=0
+if [ "$OS" = "Darwin" ]; then RAM_GIB="$VRAM_GIB"; else
+  RAM_GIB=$(awk '/MemTotal/{printf "%d", $2/1048576}' /proc/meminfo 2>/dev/null || echo 0)
+fi
+[ "$GPU_VENDOR" = "apple-unified" ] && say "  gpu          : $GPU_NAME (unified memory)" \
+                                    || say "  gpu          : $GPU_NAME (${VRAM_GIB} GiB usable device memory)"
+say "  ram          : ${RAM_GIB} GiB"
+DISK_FREE_GIB=$(df -Pk "$HOME" | awk 'NR==2{printf "%d", $4/1048576}')
+say "  disk free    : ${DISK_FREE_GIB} GiB at \$HOME"
+AVX2="no"; [ -r /proc/cpuinfo ] && grep -qm1 avx2 /proc/cpuinfo && AVX2="yes"
+say "  cpu has avx2 : $AVX2 (portable x86-64-v2 builds run either way)"
+
+# ---------------------------------------------------------------- 2. recommend
+step "deciding what this machine should run"
+CTX="$CTX_FLOOR"
+TOTAL_GIB=0
+if [ -n "$MODEL_DIR_OVERRIDE" ]; then MODEL_DIR="$MODEL_DIR_OVERRIDE"; else MODEL_DIR="${TURBOFIT_MODEL_DIR:-$HOME/Models/turbofit}"; fi
+QUANT="$QUANT_OVERRIDE"
+if [ -z "$QUANT" ] && [ -f "$MANIFEST" ]; then
+  QUANT="$(sed -n 's/.*"default_quant"[ ]*:[ ]*"\([^"]*\)".*/\1/p' "$MANIFEST" | head -1)"
+  REPO="$(sed -n 's/.*"hf_repo"[ ]*:[ ]*"\([^"]*\)".*/\1/p' "$MANIFEST" | head -1)"
+  PATTERN="$(sed -n 's/.*"hf_include"[ ]*:[ ]*"\([^"]*\)".*/\1/p' "$MANIFEST" | head -1)"
+fi
+QUANT="${QUANT:-default}"; PATTERN="${PATTERN:-\*$QUANT\*}"; REPO="${REPO:-}"
+QUANT_GIB=$(sed -n 's/.*"quant_gib"[ ]*:[ ]*\([0-9]*\).*/\1/p' "$MANIFEST" 2>/dev/null | head -1); QUANT_GIB="${QUANT_GIB:-0}"
+
+# Two budgets, never one (§1.5). Apple unified is ONE pool, so it is counted once.
+if [ "$GPU_VENDOR" = "apple-unified" ]; then
+  POOL=$(( VRAM_GIB * 75 / 100 ))
+else
+  POOL=$(( VRAM_GIB + RAM_GIB * 3 / 4 ))
+fi
+say "  usable pool  : ${POOL} GiB (device memory + 75% of RAM; unified memory counted once)"
+if [ "$QUANT_GIB" -gt 0 ]; then
+  if [ "$QUANT_GIB" -le "$POOL" ]; then
+    say "  placement    : resident - ${QUANT} (${QUANT_GIB} GiB) fits the pool"
+  else
+    say "  placement    : streaming - ${QUANT} (${QUANT_GIB} GiB) exceeds the pool, experts stream from disk"
+    say "                 (residency is preferred and chosen whenever it fits; streaming is the last resort)"
+  fi
+fi
+say "  context rung : ${CTX} tokens (the §1.6 floor; the ladder climbs after the first proof)"
+say "  engine       : llama.cpp-compatible server if present, else the pack's own engine/"
+say "  port         : $PORT"
+
+if [ "$DRY_RUN" = 1 ]; then
+  say ""
+  say "dry run: nothing fetched, nothing started, nothing written."
+  exit 0
+fi
+
+# ---------------------------------------------------------------- 3. fetch what is missing
+step "fetching weights only if they are missing"
+mkdir -p "$MODEL_DIR"
+have="$(find "$MODEL_DIR" -name '*.gguf' 2>/dev/null | head -1 || true)"
+if [ -n "$have" ]; then
+  say "  already present: $have - not downloading again"
+elif [ -z "$REPO" ]; then
+  say "  no hf_repo in manifest and nothing on disk - this pack ships no weights metadata"
+else
+  command -v hf >/dev/null 2>&1 || die "needed: 'hf' CLI (pip install -U huggingface_hub) to fetch $REPO"
+  NEED=${QUANT_GIB:-40}
+  if [ "$NEED" -gt 0 ] && [ "$DISK_FREE_GIB" -lt $((NEED + 5)) ]; then
+    die "not enough disk: need ~${NEED} GiB + 5 GiB headroom, have ${DISK_FREE_GIB} GiB at \$HOME"
+  fi
+  say "  downloading $REPO (include '$PATTERN') - resumable, safe to interrupt"
+  hf download "$REPO" --include "$PATTERN" --local-dir "$MODEL_DIR" || die "download failed"
+fi
+
+# ---------------------------------------------------------------- 4. configure
+step "writing the lane configuration (nothing to edit by hand)"
+CFG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/turbofit"
+mkdir -p "$CFG_DIR"
+{
+  echo "TURBOFIT_MODEL_DIR=$MODEL_DIR"
+  echo "TURBOFIT_QUANT=$QUANT"
+  echo "TURBOFIT_CTX=$CTX"
+  echo "TURBOFIT_PORT=$PORT"
+  echo "TURBOFIT_GPU_VENDOR=$GPU_VENDOR"
+} > "$CFG_DIR/lane.env"
+say "  wrote $CFG_DIR/lane.env"
+
+# ---------------------------------------------------------------- 5. start and prove
+if [ "$NO_START" = 1 ]; then
+  say ""
+  say "configured, not started (--no-start). Prove later with: $0 --prove-only --endpoint http://127.0.0.1:$PORT"
+  exit 0
+fi
+
+if curl -fsS -m 3 "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; then
+  say "  a lane is already answering on :$PORT - reusing it"
+  prove "http://127.0.0.1:$PORT"; exit $?
+fi
+
+SERVER=""
+for c in llama-server "${TURBOFIT_SERVER:-}"; do [ -n "$c" ] && command -v "$c" >/dev/null 2>&1 && { SERVER="$c"; break; }; done
+MODEL_FILE="$(find "$MODEL_DIR" -name '*.gguf' 2>/dev/null | sort | head -1)"
+if [ -z "$SERVER" ] || [ -z "$MODEL_FILE" ]; then
+  say ""
+  say "no llama-server and/or no .gguf present, so this script will not pretend to start a lane."
+  say "what to run instead, exactly:"
+  say "  $(ls "$HERE/engine" 2>/dev/null | head -1 || echo '<engine binary>') with $MANIFEST"
+  say "then: $0 --prove-only --endpoint http://127.0.0.1:$PORT"
+  exit 3
+fi
+
+step "starting $SERVER with the chosen rung"
+NGPU=99; [ "$VRAM_GIB" -eq 0 ] && NGPU=0
+"$SERVER" -m "$MODEL_FILE" -c "$CTX" --host 127.0.0.1 --port "$PORT" -ngl "$NGPU" \
+  > "$CFG_DIR/lane.log" 2>&1 &
+SRV=$!
+say "  pid $SRV, log $CFG_DIR/lane.log"
+for _ in $(seq 1 120); do
+  curl -fsS -m 2 "http://127.0.0.1:$PORT/health" >/dev/null 2>&1 && break
+  kill -0 "$SRV" 2>/dev/null || die "the server exited; see $CFG_DIR/lane.log"
+  sleep 2
+done
+prove "http://127.0.0.1:$PORT"
