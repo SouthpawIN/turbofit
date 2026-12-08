@@ -1,66 +1,9 @@
 {
   "schema": "turbofit.model-footprints/v1",
-  "generated_at": "2026-11-15T02:00:00+00:00",
+  "generated_at": "2026-12-08T03:32:34.109282+00:00",
   "source": "references/artifact-manifest.json at pinned revisions; shard sets completed from the pinned repo listing",
   "expert_source": "GGUF tensor tables read from the pinned revision (HTTP Range headers or local files); models without expert_bytes are MoE but unmeasured",
   "models": {
-    "qwen3-8-27b-q4-mtp": {
-      "weight_bytes": 21283389088,
-      "shard_set_complete": true,
-      "repos": [
-        "ggml-org/Qwen3.8-27B-GGUF"
-      ],
-      "moe": false
-    },
-    "qwen3-8-27b-q4": {
-      "weight_bytes": 19603117440,
-      "shard_set_complete": true,
-      "repos": [
-        "ggml-org/Qwen3.8-27B-GGUF"
-      ],
-      "moe": false
-    },
-    "qwen3-8-27b-q4-dflash2": {
-      "weight_bytes": 20746124192,
-      "shard_set_complete": true,
-      "repos": [
-        "ggml-org/Qwen3.8-27B-GGUF",
-        "incoai/Qwen3.8-27B-DFlash2-GGUF"
-      ],
-      "moe": false
-    },
-    "qwen3-8-27b-q8-mtp": {
-      "weight_bytes": 32389017248,
-      "shard_set_complete": true,
-      "repos": [
-        "ggml-org/Qwen3.8-27B-GGUF"
-      ],
-      "moe": false
-    },
-    "qwen3-8-27b-q8": {
-      "weight_bytes": 29225010560,
-      "shard_set_complete": true,
-      "repos": [
-        "ggml-org/Qwen3.8-27B-GGUF"
-      ],
-      "moe": false
-    },
-    "qwen3-8-27b-bf16-mtp": {
-      "weight_bytes": 60685437728,
-      "shard_set_complete": true,
-      "repos": [
-        "ggml-org/Qwen3.8-27B-GGUF"
-      ],
-      "moe": false
-    },
-    "qwen3-8-27b-bf16": {
-      "weight_bytes": 54739427840,
-      "shard_set_complete": true,
-      "repos": [
-        "ggml-org/Qwen3.8-27B-GGUF"
-      ],
-      "moe": false
-    },
     "ternary-bonsai-27b": {
       "weight_bytes": 8096267360,
       "shard_set_complete": true,
@@ -313,7 +256,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:sokann/GLM-5.2-GGUF-2.788bpw@f7c4ef0107a861ac4007e67543ec4eb12c4248c5",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 262521465440,
         "matches_weight_bytes": true
       }
@@ -330,7 +273,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:unsloth/MiniMax-M3-GGUF@18039c2c5277fc64109acee91fa3ca3a9da73c57",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 264031796736,
         "matches_weight_bytes": true
       }
@@ -347,7 +290,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:poolside/Laguna-S-2.1-GGUF@e08e1fe855bb2d43f96ad78e24495283f3426c67",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 235202258240,
         "matches_weight_bytes": true
       }
@@ -364,7 +307,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:poolside/Laguna-S-2.1-GGUF@e08e1fe855bb2d43f96ad78e24495283f3426c67",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 75173103200,
         "matches_weight_bytes": true
       }
@@ -381,7 +324,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:stamsam/maple-preview-gguf@0afcb98771d39ab4de25252ee006ea9f9eab1920",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 5454482432,
         "matches_weight_bytes": true
       }
@@ -430,7 +373,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF@ed59f92082b1e93c0e96d60a8b11aab089b52f09",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 68026093024,
         "matches_weight_bytes": true
       }
@@ -479,7 +422,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF@e59f05c5bda27883c2846bd6163acba3f5e00a8e",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 13211177984,
         "matches_weight_bytes": true
       }
@@ -496,7 +439,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF@e59f05c5bda27883c2846bd6163acba3f5e00a8e",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 22134551552,
         "matches_weight_bytes": true
       }
@@ -513,7 +456,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF@e59f05c5bda27883c2846bd6163acba3f5e00a8e",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 20893037568,
         "matches_weight_bytes": true
       }
@@ -530,7 +473,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF@e59f05c5bda27883c2846bd6163acba3f5e00a8e",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 16845534208,
         "matches_weight_bytes": true
       }
@@ -547,7 +490,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF@e59f05c5bda27883c2846bd6163acba3f5e00a8e",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 17730532352,
         "matches_weight_bytes": true
       }
@@ -564,7 +507,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF@0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 134475460857,
         "matches_weight_bytes": true
       }
@@ -629,7 +572,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:dima6312/Flint-40B-A2.5B-abliterated-GGUF@1be756925ce786f5d7eb10725195764a46d596fc",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 24166842272,
         "matches_weight_bytes": true
       }
@@ -646,7 +589,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:dima6312/Flint-40B-A2.5B-abliterated-GGUF@1be756925ce786f5d7eb10725195764a46d596fc",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 28314255264,
         "matches_weight_bytes": true
       }
@@ -663,7 +606,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF@ed59f92082b1e93c0e96d60a8b11aab089b52f09",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 75839998528,
         "matches_weight_bytes": true
       }
@@ -680,7 +623,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF@65d53bc8be65123e255ff02f3ded958b6dbf54fd",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 120721194336,
         "matches_weight_bytes": true
       }
@@ -697,7 +640,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:peasantsmith/GLM-5.3-Flash-Maya-GGUF@a1c2a554ea72a7e8e66cc28b3eaf5036c9313860",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 74539436032,
         "matches_weight_bytes": true
       }
@@ -714,7 +657,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:peasantsmith/GLM-5.3-Flash-Maya-GGUF@a1c2a554ea72a7e8e66cc28b3eaf5036c9313860",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 95829723168,
         "matches_weight_bytes": true
       }
@@ -731,7 +674,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:peasantsmith/GLM-5.3-Flash-Maya-GGUF@a1c2a554ea72a7e8e66cc28b3eaf5036c9313860",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 117131610112,
         "matches_weight_bytes": true
       }
@@ -748,7 +691,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:peasantsmith/GLM-5.3-Flash-Maya-GGUF@a1c2a554ea72a7e8e66cc28b3eaf5036c9313860",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 157447260352,
         "matches_weight_bytes": true
       }
@@ -765,7 +708,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:unsloth/Qwen3.6-35B-A3B-MTP-GGUF@5bc3e238d916f48a861bac2f8a1990a0e9b7e98d",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 23562671008,
         "matches_weight_bytes": true
       }
@@ -782,25 +725,8 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:unsloth/Qwen3.5-35B-A3B-MTP-GGUF@63af8373893a7a73c6dfcb84cb63d815981da5e0",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 23527019264,
-        "matches_weight_bytes": true
-      }
-    },
-    "lfm2-5-24b-a2b-q4": {
-      "weight_bytes": 14526258464,
-      "shard_set_complete": true,
-      "repos": [
-        "LiquidAI/LFM2.5-24B-A2B-GGUF"
-      ],
-      "moe": true,
-      "expert_bytes": 13844348928,
-      "expert_layers": 38,
-      "expert_measurement": {
-        "method": "gguf-header",
-        "source": "huggingface:LiquidAI/LFM2.5-24B-A2B-GGUF@7be3a8c77b010e612c42089d0dc082962cecb3a6",
-        "measured_at": "2026-11-15T02:00:00+00:00",
-        "measured_total_bytes": 14526258464,
         "matches_weight_bytes": true
       }
     },
@@ -824,7 +750,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF@e0fecb69cb3e5e4c5e8a056fa2aec98c78e91246",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 23752019264,
         "matches_weight_bytes": true
       }
@@ -857,7 +783,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF@1fbb5305060b5365c84879612a619d0d2c0b137a",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 21712409824,
         "matches_weight_bytes": true
       }
@@ -874,7 +800,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:AtomicChat/LFM2.5-24B-A2B-Uncensored-GGUF@b0f357bb729bcf03269e7f138cd4d30060515dee",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 15359771360,
         "matches_weight_bytes": true
       }
@@ -891,7 +817,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:dima6312/Flint-40B-A2.5B-abliterated-GGUF@1be756925ce786f5d7eb10725195764a46d596fc",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 24166842272,
         "matches_weight_bytes": true
       }
@@ -908,7 +834,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:BoldingBuilds/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-Abliterated-24GB-GGUF@b6360e7379899484c800116f6bcf85448fc4925b",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 22018326528,
         "matches_weight_bytes": true
       }
@@ -925,7 +851,7 @@
       "expert_measurement": {
         "method": "gguf-header",
         "source": "huggingface:SC117/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF@90a3350cd800ec1fe0d1660a38414ad9e985782f",
-        "measured_at": "2026-11-15T02:00:00+00:00",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
         "measured_total_bytes": 83863586496,
         "matches_weight_bytes": true
       }
@@ -961,6 +887,125 @@
         "strata-engine/Inkling-2-Mini-Strata"
       ],
       "moe": true
+    },
+    "qwen4-35b-a3b-iq2xs": {
+      "weight_bytes": 24488864256,
+      "shard_set_complete": true,
+      "repos": [
+        "bartowski/Qwen4-35B-A3B-GGUF"
+      ],
+      "moe": true,
+      "expert_bytes": 9764339712,
+      "expert_layers": 41,
+      "expert_measurement": {
+        "method": "gguf-header",
+        "source": "huggingface:bartowski/Qwen4-35B-A3B-GGUF@beca70cfdea28322e3ed11e224848936fb0ccfc6",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
+        "measured_total_bytes": 24488864256,
+        "matches_weight_bytes": true
+      }
+    },
+    "qwen4-35b-a3b-iq3xxs": {
+      "weight_bytes": 28822817280,
+      "shard_set_complete": true,
+      "repos": [
+        "bartowski/Qwen4-35B-A3B-GGUF"
+      ],
+      "moe": true,
+      "expert_bytes": 13631488000,
+      "expert_layers": 41,
+      "expert_measurement": {
+        "method": "gguf-header",
+        "source": "huggingface:bartowski/Qwen4-35B-A3B-GGUF@beca70cfdea28322e3ed11e224848936fb0ccfc6",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
+        "measured_total_bytes": 28822817280,
+        "matches_weight_bytes": true
+      }
+    },
+    "qwen4-35b-a3b-q3km": {
+      "weight_bytes": 30618569216,
+      "shard_set_complete": true,
+      "repos": [
+        "bartowski/Qwen4-35B-A3B-GGUF"
+      ],
+      "moe": true,
+      "expert_bytes": 15208546304,
+      "expert_layers": 41,
+      "expert_measurement": {
+        "method": "gguf-header",
+        "source": "huggingface:bartowski/Qwen4-35B-A3B-GGUF@beca70cfdea28322e3ed11e224848936fb0ccfc6",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
+        "measured_total_bytes": 30618569216,
+        "matches_weight_bytes": true
+      }
+    },
+    "qwen4-35b-a3b-q4km": {
+      "weight_bytes": 38211004928,
+      "shard_set_complete": true,
+      "repos": [
+        "bartowski/Qwen4-35B-A3B-GGUF"
+      ],
+      "moe": true,
+      "expert_bytes": 20086521856,
+      "expert_layers": 41,
+      "expert_measurement": {
+        "method": "gguf-header",
+        "source": "huggingface:bartowski/Qwen4-35B-A3B-GGUF@beca70cfdea28322e3ed11e224848936fb0ccfc6",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
+        "measured_total_bytes": 38211004928,
+        "matches_weight_bytes": true
+      }
+    },
+    "qwen4-35b-a3b-q5km": {
+      "weight_bytes": 44052339200,
+      "shard_set_complete": true,
+      "repos": [
+        "bartowski/Qwen4-35B-A3B-GGUF"
+      ],
+      "moe": true,
+      "expert_bytes": 24647827456,
+      "expert_layers": 41,
+      "expert_measurement": {
+        "method": "gguf-header",
+        "source": "huggingface:bartowski/Qwen4-35B-A3B-GGUF@beca70cfdea28322e3ed11e224848936fb0ccfc6",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
+        "measured_total_bytes": 44052339200,
+        "matches_weight_bytes": true
+      }
+    },
+    "qwen4-35b-a3b-q6k": {
+      "weight_bytes": 54242036224,
+      "shard_set_complete": true,
+      "repos": [
+        "bartowski/Qwen4-35B-A3B-GGUF"
+      ],
+      "moe": true,
+      "expert_bytes": 28437381120,
+      "expert_layers": 41,
+      "expert_measurement": {
+        "method": "gguf-header",
+        "source": "huggingface:bartowski/Qwen4-35B-A3B-GGUF@beca70cfdea28322e3ed11e224848936fb0ccfc6",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
+        "measured_total_bytes": 54242036224,
+        "matches_weight_bytes": true
+      }
+    },
+    "qwen4-35b-a3b-q8": {
+      "weight_bytes": 60899986112,
+      "shard_set_complete": true,
+      "repos": [
+        "bartowski/Qwen4-35B-A3B-GGUF"
+      ],
+      "moe": true,
+      "expert_bytes": 35081158656,
+      "expert_layers": 41,
+      "expert_measurement": {
+        "method": "gguf-header",
+        "source": "huggingface:bartowski/Qwen4-35B-A3B-GGUF@beca70cfdea28322e3ed11e224848936fb0ccfc6",
+        "measured_at": "2026-12-08T03:32:34.109282+00:00",
+        "measured_total_bytes": 60899986112,
+        "matches_weight_bytes": true
+      }
     }
   }
 }

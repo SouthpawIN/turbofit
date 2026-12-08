@@ -844,16 +844,6 @@
       },
       "projector": "${TURBOFIT_MODEL_ROOT}/Qwen 3.5 35B-A3B/mmproj-F16.gguf"
     },
-    "lfm2-5-24b-a2b-q4": {
-      "family": "LFM2.5 24B-A2B",
-      "alias": "lfm2-5-24b-a2b-q4",
-      "model": "${TURBOFIT_MODEL_ROOT}/LFM2.5 24B-A2B/LFM2.5-24B-A2B-Q4_K_M.gguf",
-      "draft": "",
-      "methods": {
-        "65536": "baseline",
-        "131072": "baseline"
-      }
-    },
     "lfm3-omni-2b-q4": {
       "family": "LFM3 Omni 2B",
       "alias": "lfm3-omni-2b-q4",
@@ -1672,29 +1662,6 @@
       },
       "projector": "${TURBOFIT_MODEL_ROOT}/Qwen 3.5 35B-A3B/mmproj-F16.gguf"
     },
-    "LFM2.5 24B-A2B": {
-      "alias": "lfm2-5-24b-a2b-q4",
-      "kind": "process",
-      "native_binaries": {
-        "cuda": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-cuda/bin/llama-server",
-        "rocm": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-rocm/bin/llama-server",
-        "metal": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-metal/bin/llama-server",
-        "cpu": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-cpu/bin/llama-server",
-        "vulkan": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-vulkan/bin/llama-server"
-      },
-      "binary": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-cuda/bin/llama-server",
-      "model_root": "${TURBOFIT_MODEL_ROOT}/LFM2.5 24B-A2B",
-      "model": "LFM2.5-24B-A2B-Q4_K_M.gguf",
-      "port": 11700,
-      "large": true,
-      "native_context": 131072,
-      "max_context": 131072,
-      "methods": {
-        "65536": "baseline",
-        "131072": "baseline"
-      },
-      "auto_cpu_moe": true
-    },
     "LFM3 Omni 2B": {
       "alias": "lfm3-omni-2b-q4",
       "kind": "process",
@@ -1953,6 +1920,7 @@
     "Qwen 4 35B A3B": {
       "alias": "qwen4-35b-a3b",
       "kind": "process",
+      "auto_cpu_moe": true,
       "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-IQ3_XXS.gguf",
       "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
       "port": 11615,

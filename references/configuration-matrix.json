@@ -1668,20 +1668,6 @@
       "status": "candidate"
     },
     {
-      "id": "lfm2-5-24b-a2b-q4--maple-preview-tq2--64k",
-      "main": "lfm2-5-24b-a2b-q4",
-      "auxiliary": "maple-preview-tq2",
-      "context": 65536,
-      "status": "candidate"
-    },
-    {
-      "id": "lfm2-5-24b-a2b-q4--maple-preview-tq2--128k",
-      "main": "lfm2-5-24b-a2b-q4",
-      "auxiliary": "maple-preview-tq2",
-      "context": 131072,
-      "status": "candidate"
-    },
-    {
       "id": "lfm3-omni-2b-q4--maple-preview-tq2--64k",
       "main": "lfm3-omni-2b-q4",
       "auxiliary": "maple-preview-tq2",

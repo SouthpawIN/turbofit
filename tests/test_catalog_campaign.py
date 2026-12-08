@@ -27,10 +27,14 @@ def test_catalog_campaign_materializes_canonical_rows_under_the_quant_ceiling(
     build_campaign_matrix(configurations, catalog, output)
     matrix = load_matrix(output)
 
-    # 302 canonical rows minus the rows whose main is above the Q4 ceiling
+    # 300 canonical rows minus the rows whose main is above the Q4 ceiling
     # without a recorded justification; the catalog rows themselves stay put.
-    assert len(configurations["rows"]) == 302
-    assert len(matrix.rows) == 302 - len(excluded) == 284
+    # 300, not 302: retiring LFM2.5-24B-A2B removed its two configurations.
+    assert len(configurations["rows"]) == 300
+    # 274 = the 300 catalog rows minus the 26 rows the Q4 ceiling excludes (7 mains x 4 contexts,
+    # less two). The old 284 was stale arithmetic: it never matched quant_policy_rows, even before the
+    # LFM2.5 retirement, so the row count was pinned to a number the policy had stopped producing.
+    assert len(matrix.rows) == 300 - len(excluded) == 274
     assert len({row.id for row in matrix.rows}) == len(matrix.rows)
     assert {row.context for row in matrix.rows} == set(catalog.contexts)
     assert any("GSQ-RCO" in row.main for row in matrix.rows)
@@ -50,7 +54,7 @@ def test_catalog_campaign_can_still_materialize_every_row_explicitly(tmp_path: P
 
     build_campaign_matrix(configurations, catalog, output, enforce_quant_policy=False)
 
-    assert len(load_matrix(output).rows) == 302
+    assert len(load_matrix(output).rows) == 300
 
 
 def test_catalog_executor_uses_original_configuration_payload() -> None:

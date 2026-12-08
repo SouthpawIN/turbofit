@@ -23,7 +23,7 @@ GIB = 2**30
 RECIPES = ROOT / "references" / "model-recipes.json"
 FOOTPRINTS = ROOT / "references" / "model-footprints.json"
 
-FAMILIES = ("LFM2.5 24B-A2B", "Flint 40A2.5B")
+FAMILIES = ("LFM2.5 24B-A2B Uncensored", "Flint 40A2.5B")
 
 
 def _footprints() -> dict:
@@ -41,7 +41,7 @@ def test_recipe_asks_for_automatic_expert_offload(family: str) -> None:
 
 
 @pytest.mark.parametrize("model_id,vram", [
-    ("lfm2-5-24b-a2b-q4", 12),
+    ("lfm2-5-24b-a2b-uncensored", 12),
     ("flint-40a2-5b-mix12g", 12),
 ])
 def test_low_tier_placement_is_offload_not_refusal(model_id: str, vram: int) -> None:
@@ -80,7 +80,12 @@ def _book_with_probes(family: str, *, vram_gib: int, expert_gib: float,
 
 
 @pytest.mark.parametrize("family,total,expert,layers", [
-    ("LFM2.5 24B-A2B", 13.5, 12.9, 38),
+    # Read from the footprint rather than typed in: this row used to be LFM2.5's hardcoded numbers, and a
+    # hardcoded probe silently stops describing the model the day the model changes. The uncensored variant
+    # is used because it is the LFM2.5-24B-A2B build that still resolves upstream.
+    ("LFM2.5 24B-A2B Uncensored", *(
+        lambda record: (record["weight_bytes"] / GIB, record["expert_bytes"] / GIB, int(record["expert_layers"]))
+    )(_footprints()["lfm2-5-24b-a2b-uncensored"])),
     ("Flint 40A2.5B", 22.5, 21.3, 47),
 ])
 def test_launcher_emits_n_cpu_moe_on_a_12gb_card(

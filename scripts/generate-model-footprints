@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -74,10 +75,26 @@ def main() -> int:
         if isinstance(item, dict)
     }
     cache: dict[str, dict[str, int]] = {}
+    dead_pins: list[str] = []
 
     def listing(repo_id: str) -> dict[str, int]:
         if repo_id not in cache:
-            cache[repo_id] = {} if args.offline else pinned_siblings(repo_id, revisions[repo_id])
+            if args.offline:
+                cache[repo_id] = {}
+            else:
+                try:
+                    cache[repo_id] = pinned_siblings(repo_id, revisions[repo_id])
+                except (urllib.error.HTTPError, urllib.error.URLError) as error:
+                    # A pin rots when upstream renames, privatises or deletes a repo: the revision URL
+                    # 404s and every model behind it becomes unresolvable. One dead pin must not stop
+                    # the other 86 models from being remeasured, so that family degrades to "shard set
+                    # unknown" -- which keeps it out of offload placement, the honest outcome -- and
+                    # the pin is named in the summary rather than dying silently inside a traceback.
+                    dead_pins.append(
+                        f"{repo_id}@{revisions[repo_id][:12]}: "
+                        f"{getattr(error, 'code', type(error).__name__)}"
+                    )
+                    cache[repo_id] = {}
         return cache[repo_id]
 
     by_family: dict[str, list[Mapping[str, Any]]] = {}
@@ -159,6 +176,7 @@ def main() -> int:
         "expert_measured": len(measured),
         "expert_unmeasured": sorted(unmeasured),
         "expert_total_mismatch": sorted(mismatched),
+        "dead_pins": sorted(set(dead_pins)),
     }))
     return 0
 

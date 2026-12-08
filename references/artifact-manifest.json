@@ -1040,17 +1040,6 @@
       "size_bytes": 899283552
     },
     {
-      "destination": "LFM2.5 24B-A2B/LFM2.5-24B-A2B-Q4_K_M.gguf",
-      "families": [
-        "lfm2-5-24b-a2b-q4"
-      ],
-      "repo_id": "LiquidAI/LFM2.5-24B-A2B-GGUF",
-      "revision": "7be3a8c77b010e612c42089d0dc082962cecb3a6",
-      "path": "LFM2.5-24B-A2B-Q4_K_M.gguf",
-      "sha256": "d3334405b96228eb9908cdebb5c6194908f2da64282bda852afc3a3910c64e7d",
-      "size_bytes": 14526258464
-    },
-    {
       "destination": "LFM3 Omni 2B/LFM3-Omni-2B-Q4_K_M.gguf",
       "families": [
         "lfm3-omni-2b-q4"
@@ -1352,12 +1341,6 @@
     {
       "destination": "Qwen4-35B-A3B/Qwen4-35B-A3B-Q8_0/Qwen4-35B-A3B-Q8_0-00002-of-00002.gguf",
       "families": [
-        "qwen4-35b-a3b-iq2xs",
-        "qwen4-35b-a3b-iq3xxs",
-        "qwen4-35b-a3b-q3km",
-        "qwen4-35b-a3b-q4km",
-        "qwen4-35b-a3b-q5km",
-        "qwen4-35b-a3b-q6k",
         "qwen4-35b-a3b-q8"
       ],
       "repo_id": "bartowski/Qwen4-35B-A3B-GGUF",
@@ -1382,23 +1365,6 @@
       "path": "mmproj-Qwen4-35B-A3B-bf16.gguf",
       "sha256": "fa3362663e3f003bf4b5af85b263beab3f9ca2deb1375b4237445cba3e159b2e",
       "size_bytes": 902822112
-    },
-    {
-      "destination": "Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-f16.gguf",
-      "families": [
-        "qwen4-35b-a3b-iq2xs",
-        "qwen4-35b-a3b-iq3xxs",
-        "qwen4-35b-a3b-q3km",
-        "qwen4-35b-a3b-q4km",
-        "qwen4-35b-a3b-q5km",
-        "qwen4-35b-a3b-q6k",
-        "qwen4-35b-a3b-q8"
-      ],
-      "repo_id": "bartowski/Qwen4-35B-A3B-GGUF",
-      "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
-      "path": "mmproj-Qwen4-35B-A3B-f16.gguf",
-      "sha256": "96366d806953a079b225b2357bda77c5bed90712d0147e2815f6747667c7bbad",
-      "size_bytes": 899283168
     }
   ]
 }

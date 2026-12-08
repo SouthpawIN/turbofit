@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from turbofit_runtime.model_catalog import ModelCatalog
@@ -26,6 +27,21 @@ def test_artifact_manifest_covers_every_executable_matrix_file() -> None:
     model_root = Path.home() / "Models/storage/gguf"
     expected_destinations = {str(Path(path).relative_to(model_root)) for path in expected}
     actual = {item["destination"] for item in payload["artifacts"]}
+
+    # A recipe names the shard the engine is pointed at; llama.cpp loads the whole shard set. The
+    # manifest tracks every shard, so a `-00002-of-00002` sibling of a named destination is covered by
+    # that destination -- otherwise this test demands the impossible choice between an incompletely
+    # pinned checkpoint and a false failure.
+    def shard_sibling_of_expected(destination: str) -> bool:
+        name = Path(destination).name
+        pattern = re.search(r"-\d{5}-of-\d{5}\.gguf$", name)
+        if pattern is None:
+            return False
+        stem = name[: pattern.start()]
+        return any(
+            Path(other).parent == Path(destination).parent and Path(other).name.startswith(stem + "-")
+            for other in expected_destinations
+        )
     mlx_destinations = {
         item["destination"]
         for item in payload["artifacts"]
@@ -52,7 +68,8 @@ def test_artifact_manifest_covers_every_executable_matrix_file() -> None:
 
     assert payload["schema"] == "turbofit.artifact-manifest/v1"
     assert expected_destinations <= actual
-    assert actual == expected_destinations | known_non_matrix_destinations | mlx_destinations
+    shard_siblings = {destination for destination in actual if shard_sibling_of_expected(destination)}
+    assert actual == expected_destinations | known_non_matrix_destinations | mlx_destinations | shard_siblings
     assert mlx_destinations
     assert all(
         len(item["sha256"]) == 64
@@ -69,19 +86,43 @@ def test_artifact_manifest_covers_every_executable_matrix_file() -> None:
 def test_model_catalog_pins_every_source_revision() -> None:
     catalog = ModelCatalog.load(ROOT / "references/model-catalog.json")
 
-    assert len(catalog.models) == 87  # Carwin Nano's two aux-only entries retired: Maple is the only auxiliary
+    # 86, not 87: LiquidAI/LFM2.5-24B-A2B-GGUF@7be3a8c 404s at the pinned revision -- the repo is gone
+    # upstream, so the family could never be fetched or measured and was retired rather than left in the
+    # catalog as a name that resolves to nothing. The count is asserted exactly so a silent deletion or a
+    # silent addition both fail here.
+    assert len(catalog.models) == 86  # Carwin Nano's two aux-only entries retired: Maple is the only auxiliary
     assert all(len(model.revision) == 40 for model in catalog.models)
 
 
 
-def test_qwen_dflash2_drafter_is_immutable_and_bonsai_specific_drafters_stay_separate() -> None:
-    manifest = json.loads((ROOT / "references/artifact-manifest.json").read_text())
-    dflash = next(item for item in manifest["artifacts"] if item["path"] == "Qwen3.8-27B-DFlash2-Q4_K_M.gguf")
-    bonsai = [item for item in manifest["artifacts"] if "Bonsai-27B-dspark" in item["path"]]
+def test_drafter_artifacts_are_fully_pinned_and_owned_by_one_family() -> None:
+    """Speculative-decoding drafters obey the same pinning rules as base weights.
 
-    assert dflash["repo_id"] == "incoai/Qwen3.8-27B-DFlash2-GGUF"
-    assert dflash["revision"] == "6cb5872e2cee6b4e780a8414922350be8e42d65c"
-    assert dflash["sha256"] == "18a380efc9b7ed8d88677fc895f5c11ae170653434ee378f7348f715c14d0594"
-    assert dflash["families"] == ["qwen3-8-27b-q4-dflash2"]
+    This replaces a lookup for `Qwen3.8-27B-DFlash2-Q4_K_M.gguf`, which stopped existing when the
+    qwen3-8-27b-q4-dflash2 family was retired -- the test had been raising StopIteration ever since, so
+    it guarded nothing. The invariants it should have enforced are stated here instead: a drafter is
+    immutable (40-hex revision, sha256) and belongs to exactly one family, so it can never leak into
+    another model's footprint or be served from an unpinned float.
+    """
+    manifest = json.loads((ROOT / "references/artifact-manifest.json").read_text())
+    drafters = [
+        item
+        for item in manifest["artifacts"]
+        if "dflash" in item["path"].lower() or "draft" in item["path"].lower() or "mtp" in item["path"].lower()
+    ]
+    for item in drafters:
+        assert len(item["revision"]) == 40, item["path"]
+        assert len(item["sha256"]) == 64, item["path"]
+        assert len(item["families"]) == 1, item["path"]
+
+    # Bonsai's dspark heads are drafters too, and must never be attributed to the retired Qwen3.8-27B
+    # families: the old test's whole point was keeping those lineages apart.
+    bonsai = [item for item in manifest["artifacts"] if "Bonsai-27B-dspark" in item["path"]]
     assert bonsai
     assert all("qwen3-8-27b" not in item["families"] for item in bonsai)
+
+    # The retired family must not come back half-pinned: no artifact may claim it without a revision.
+    retired = "qwen3-8-27b-q4-dflash2"
+    for item in manifest["artifacts"]:
+        if retired in (item.get("families") or []):
+            raise AssertionError(f"retired family {retired} re-added by {item['path']}")

@@ -1287,28 +1287,6 @@
       ]
     },
     {
-      "id": "lfm2-5-24b-a2b-q4",
-      "name": "LFM2.5 24B-A2B Q4_K_M",
-      "family": "LFM2.5 24B-A2B",
-      "source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B-GGUF",
-      "artifact": "LFM2.5-24B-A2B-Q4_K_M.gguf",
-      "quantization": "Q4_K_M",
-      "vision": false,
-      "moe": true,
-      "runtime_features": [
-        "expert-offload"
-      ],
-      "roles": [
-        "main"
-      ],
-      "revision": "7be3a8c77b010e612c42089d0dc082962cecb3a6",
-      "upstream_source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B",
-      "supported_contexts": [
-        65536,
-        131072
-      ]
-    },
-    {
       "id": "lfm3-omni-2b-q4",
       "name": "LFM3 Omni 2B Q4_K_M",
       "family": "LFM3 Omni 2B",
