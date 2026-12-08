@@ -1,6 +1,32 @@
 # Changelog
 
-## Unreleased — the index is the four Hermes suites, and nothing else
+## Unreleased — placement is a policy now, and the goal is one document
+
+- **Residency first, streaming last — enforced, not described.**
+  `src/turbofit_runtime/placement.py` picks the first rung that fits
+  (`resident_vram > resident_unified > hybrid_ram > ram_only > stream_vram > disk_cpu`)
+  and `assert_residency_first()` raises if a streaming rung is ever chosen while a
+  resident one would fit. `ram_only` outranks `stream_vram` on purpose: resident RAM
+  costs no disk reads. Vendor-neutral by construction — CUDA, ROCm, Metal (one unified
+  pool), Vulkan and CPU-only hosts; dense models larger than the cards get whole-layer
+  offload instead of being declared unfittable. `scripts/turbofit-placement` exposes it
+  for any host and reads the storage medium, because on a streaming rung throughput is
+  disk bandwidth over per-token expert bytes. 16 tests, including "same capacity on
+  CUDA, ROCm and Vulkan must produce an identical plan".
+- **The spinning-rust question is settled by measurement.** This box's only disk reads
+  **237 MB/s** (`dd iflag=direct bs=16M`). Qwen4 FP8 needs **966 MB** of expert traffic
+  per token (3.02 MB/expert × topk 8 × 40 layers), which predicts 0.25 tok/s and measured
+  **0.23**. The Maple aux lane on the same platter does **26.15 tok/s** decode / 126.79
+  prefill with a cold sample of 26.95 — no cold penalty — because its working set fits RAM
+  after the first pass. A streaming lane is therefore usable exactly when the artifact fits
+  the pool it streams into, and a demo when it does not.
+- **`docs/GOALS.md` is the standing goal** (v0.3): mission, invariants, fit contract,
+  hardware lanes, engine audition order, adapters, the auto-fit pipeline, the tricks,
+  measurement rules, shipping surface, definition of done, the do-not list — with the
+  measured-evidence table kept as §12 and the traceability appendix tying each line to the
+  request that produced it.
+
+## Previous — the index is the four Hermes suites, and nothing else
 
 - **POCKET Darwin 180B runs on Strata — 180B UD-Q4_K_XL on one 24 GB card**
   (`FINAL-Bench/POCKET-Darwin-180B-GGUF` @ `0a6fbf3`, 4 shards, 110.9 GB).
