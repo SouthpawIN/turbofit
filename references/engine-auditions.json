@@ -198,6 +198,29 @@
       "endpoint": "cli ref.json",
       "decode_tps": 0.23,
       "detail": "second run from .coli_usage history: VRAM hit rate 67.1%, swaps 0, but the warm start reads the 3,431 hottest experts from the HDD first: 105.5 s for 24 tokens"
+    },
+    {
+      "engine": "colibri C (aux lane, HDD->RAM)",
+      "tier": "48 aux",
+      "ok": true,
+      "endpoint": "http://127.0.0.1:8089",
+      "ctx": 0,
+      "model": "",
+      "label": "maple-20b-a1b-hdd-to-ram",
+      "decode_tps": 26.15,
+      "cold_tps": 26.95,
+      "sample_tps": [
+        26.14,
+        26.15,
+        27.09
+      ],
+      "warmup_requests": 2,
+      "prefill_tps": 126.79,
+      "prompt_tokens": 30,
+      "completion_tokens": 96,
+      "wall_s": 3.87,
+      "denominator": "n_predict=96, temperature=0, cache_prompt=false; median of 3 samples after 2 warmups",
+      "when": "2026-12-07 18:52"
     }
   ],
   "detected": {
