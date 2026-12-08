@@ -740,6 +740,12 @@ Engine binaries are PM-pinned and never downloaded at boot. TurboFit tracks upst
 - Tailnet peer federation — [`docs/tailnet-federation.md`](docs/tailnet-federation.md)
 - Changelog — [`CHANGELOG.md`](CHANGELOG.md) · roadmap — [`ROADMAP.md`](ROADMAP.md) · full wiki topic — [bot-wiki](https://github.com/SouthpawIN/bot-wiki/blob/wiki/wiki-topics/turbofit/index.md)
 
+## Contributors
+
+TurboFit is built by more people than its maintainer. Every merged contribution is named in
+[CONTRIBUTORS.md](CONTRIBUTORS.md), generated from the merge history — if your work is here
+and you are not listed, that is a defect in the file, not a judgement about your work.
+
 ## Support the work
 
 TurboFit is free, MIT, and always will be — nothing is paywalled and no runtime path checks whether you donated. If it saved you a cloud bill or a weekend of picking quants, these keep the benchmarks running.
