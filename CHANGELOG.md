@@ -2,6 +2,8 @@
 
 ## Unreleased — placement is a policy now, and the goal is one document
 
+- **Windows AMD/Vulkan Auto no longer drops a reported 8 GiB card below its hardware band.** Strata's VRAM tier lookup now uses the same documented reporting allowance as hardware-profile matching, so an RX 6600 reporting 8,176 MiB can receive 8 GiB candidates; 8,175 MiB remains below the boundary. This fixes candidate discovery, not a performance claim.
+
 - **Fourteen catalog entries could not be downloaded at all.** Auditing every `source` against the Hub
   found 72 of 86 healthy and 14 unfetchable, in three shapes. Twelve Ternary Bonsai entries were pinned
   at `839bd570`, a revision the repo no longer serves — the repo is live at `86e89f34` and every file
