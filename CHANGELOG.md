@@ -2,6 +2,12 @@
 
 ## Unreleased — placement is a policy now, and the goal is one document
 
+- **Windows AMD/Vulkan Auto pressure is now observable without guessing ownership.** Use the
+  hardware inventory for physical capacity and Windows dedicated-memory counters for aggregate
+  usage; because WMI has no reliable PID attribution, external processes remain read-only and the
+  multi-adapter case fails closed until per-adapter identity is available. Saturated 32-bit
+  `AdapterRAM` values no longer masquerade as 4 GiB when authoritative capacity is available.
+
 - **Fourteen catalog entries could not be downloaded at all.** Auditing every `source` against the Hub
   found 72 of 86 healthy and 14 unfetchable, in three shapes. Twelve Ternary Bonsai entries were pinned
   at `839bd570`, a revision the repo no longer serves — the repo is live at `86e89f34` and every file

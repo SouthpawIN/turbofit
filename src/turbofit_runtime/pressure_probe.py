@@ -10,6 +10,7 @@ from io import StringIO
 from typing import Any, Callable
 
 from .hardware import HardwareFingerprint
+from .gpu import probe_gpus
 from .intel_xpu import probe_xpu_pressure
 from .pressure import CardMemory, GPUProcess, PressureSnapshot, measure_pressure
 
@@ -52,7 +53,7 @@ def probe_accelerator_pressure(
     desktop_baseline_mb: int = 256,
     safety_reserve_mb: int = 512,
 ) -> PressureSnapshot:
-    """Probe CUDA, ROCm, or unified-memory Metal pressure conservatively."""
+    """Probe NVIDIA, Windows AMD Vulkan, ROCm, Intel XPU, or unified-memory pressure."""
     managed_required_mb = normalize_managed_requirements(hardware, managed_required_mb)
     backends = {device.backend for device in hardware.devices}
     if backends == {"cuda"}:
@@ -75,7 +76,27 @@ def probe_accelerator_pressure(
             desktop_baseline_mb=desktop_baseline_mb,
             safety_reserve_mb=safety_reserve_mb,
         )
-    if backends == {"rocm"}:
+    if (
+        hardware.os == "windows"
+        and backends == {"vulkan"}
+        and all(device.vendor == "amd" for device in hardware.devices)
+    ):
+        if len(hardware.devices) != 1:
+            raise RuntimeError(
+                "Windows AMD Vulkan pressure requires exactly one discrete adapter; "
+                "per-adapter counter identity is unavailable"
+            )
+        samples = probe_gpus()
+        if len(samples) != 1:
+            raise RuntimeError(
+                "Windows AMD Vulkan usage inventory does not match the hardware fingerprint"
+            )
+        device = hardware.devices[0]
+        sample = samples[0]
+        # WMI counters do not include process IDs. Use immutable Vulkan capacity,
+        # preserve aggregate usage, and never target an external PID.
+        cards = (CardMemory(device.index, device.memory_total_mb, sample.used_mb),)
+    elif backends == {"rocm"}:
         cards = _parse_rocm_cards((command_runner or _run)(list(ROCM_PRESSURE_QUERY)))
     elif (backends == {"metal"} and len(hardware.devices) == 1) or not hardware.devices:
         try:
