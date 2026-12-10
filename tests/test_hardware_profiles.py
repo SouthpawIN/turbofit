@@ -85,6 +85,68 @@ def test_every_resolved_role_matches_its_rung_context() -> None:
                 assert component.command[component.command.index("-c") + 1] == str(rung.context)
 
 
+def test_windows_amd_rx6600_reporting_delta_does_not_hide_8gb_local_recommendation() -> None:
+    from turbofit_runtime.allowed_lineup import check_local_options, recommendable_mains_for_hardware
+    from turbofit_runtime.strata_tiers import tier_for_vram
+
+    fingerprint = HardwareFingerprint(
+        os="windows",
+        architecture="amd64",
+        system_ram_mb=65_455,
+        devices=(
+            AcceleratorDevice(
+                index=0,
+                uuid="amd-rx6600",
+                name="AMD Radeon RX 6600",
+                vendor="amd",
+                backend="vulkan",
+                memory_total_mb=8_176,
+                compute_capability=None,
+                bus_id=None,
+            ),
+        ),
+    )
+    profile = load_yaml_profile(ROOT / "runtime-profiles" / "8gb.yaml")
+
+    assert hardware_satisfies(fingerprint, profile.hardware)
+    assert tier_for_vram(8_176 / 1024) == 8
+    options = check_local_options(
+        vram_gb=8_176 / 1024,
+        host_ram_gb=fingerprint.system_ram_mb / 1024,
+        backend="vulkan",
+        vendor="amd",
+    )
+    assert "maple-preview-tq2" in {
+        str(item["alias"]) for item in options if item.get("role") == "main"
+    }
+    assert "maple-preview-tq2" in recommendable_mains_for_hardware(fingerprint)
+
+    below_delta = HardwareFingerprint(
+        os="windows",
+        architecture="amd64",
+        system_ram_mb=65_455,
+        devices=(
+            AcceleratorDevice(
+                index=0,
+                uuid="amd-rx6600-below-delta",
+                name="AMD Radeon RX 6600",
+                vendor="amd",
+                backend="vulkan",
+                memory_total_mb=8_175,
+                compute_capability=None,
+                bus_id=None,
+            ),
+        ),
+    )
+    assert tier_for_vram(8_175 / 1024) == 0
+    assert not check_local_options(
+        vram_gb=8_175 / 1024,
+        host_ram_gb=below_delta.system_ram_mb / 1024,
+        backend="vulkan",
+        vendor="amd",
+    )
+
+
 def test_48gb_ceiling_routes_main_and_aux_at_262k() -> None:
     profile = load_yaml_profile(ROOT / "runtime-profiles" / "48gb.yaml")
     ceiling = profile.rungs[0]
