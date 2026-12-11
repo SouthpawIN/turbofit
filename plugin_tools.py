@@ -851,6 +851,7 @@ def _live_usage() -> dict[str, Any]:
             "system_ram_mb": hardware.system_ram_mb,
             "host_usable_memory_mb": hardware.host_usable_memory_mb,
             "total_vram_mb": hardware.total_vram_mb,
+            "total_usable_memory_mb": hardware.total_usable_memory_mb,
             "topology_key": hardware.topology_key,
         }
     except Exception:
@@ -958,10 +959,31 @@ def status_snapshot(config: Mapping[str, Any], *, probe: bool = True) -> dict[st
         "tailnet": tailnet_status(),
         "platform": {"os": os.name, "sys_platform": sys.platform},
         "usage": usage,
+        "hardware": _hardware_summary(usage),
         "catalog": _provider_catalog(config),
         "scale_ladder": _local_scale_ladder(selection),
         "dials": _dials(selection, usage),
     }
+
+
+def _hardware_summary(usage: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    """Return a compact inventory from the same live host probe as status."""
+    host = usage.get("host") if isinstance(usage, Mapping) else None
+    if not isinstance(host, Mapping) or not host:
+        return None
+    summary = {
+        "system_ram_mb": host.get("system_ram_mb"),
+        "host_usable_memory_mb": host.get("host_usable_memory_mb"),
+        "total_vram_mb": host.get("total_vram_mb"),
+        "total_usable_memory_mb": host.get("total_usable_memory_mb"),
+        "topology_key": host.get("topology_key"),
+        "devices": usage.get("gpus", []) if isinstance(usage, Mapping) else [],
+    }
+    summary["inventory_available"] = all(
+        summary.get(key) is not None
+        for key in ("system_ram_mb", "host_usable_memory_mb", "total_vram_mb", "total_usable_memory_mb", "topology_key")
+    )
+    return summary
 
 
 def _dials(selection: Mapping[str, Any] | None, usage: Mapping[str, Any] | None) -> dict[str, Any]:

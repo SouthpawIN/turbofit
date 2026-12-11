@@ -72,8 +72,21 @@ function arcPath(fromDeg, toDeg, radius) {
 }
 
 function needleRotation(fraction) {
-  const clamped = Math.max(0, Math.min(1, Number(fraction) || 0))
+  if (fraction === null || fraction === undefined || !Number.isFinite(Number(fraction))) return null
+  const clamped = Math.max(0, Math.min(1, Number(fraction)))
   return GAUGE_SWEEP * clamped - (GAUGE_START_DEG - 90)
+}
+
+function gaugeSpanGb(hardware, hostUsage, liveUsableMb) {
+  const reportedMb = [
+    hardware && hardware.total_usable_memory_mb,
+    hostUsage && hostUsage.total_usable_memory_mb,
+    hostUsage && hostUsage.system_ram_mb,
+  ].map(Number).filter((value) => Number.isFinite(value) && value > 0)
+  const liveMb = liveUsableMb === null || liveUsableMb === undefined ? 0 : Number(liveUsableMb)
+  const knownMb = Math.max(0, ...reportedMb, Number.isFinite(liveMb) ? liveMb : 0)
+  const rawMaxMb = knownMb > 0 ? knownMb : 32768
+  return Math.max(24, Math.ceil(rawMaxMb / 1024 / 8) * 8)
 }
 
 function Gauge({
@@ -87,8 +100,9 @@ function Gauge({
   needleTransition,
 }) {
   const span = Math.max(24, Number(maxGb) || 32)
-  const live = Number.isFinite(Number(liveGb)) ? Math.max(0, Number(liveGb)) : 0
-  const fraction = live / span
+  const hasLive = liveGb !== null && liveGb !== undefined && Number.isFinite(Number(liveGb))
+  const live = hasLive ? Math.max(0, Number(liveGb)) : null
+  const fraction = hasLive ? live / span : null
 
   const zones = [
     { from: 0, to: 8, token: '--tf-zone-quiet', label: 'Maple' },
@@ -106,7 +120,7 @@ function Gauge({
         jsx('div', { className: 'font-medium', children: 'Fit gauge' }),
         jsx('span', {
           style: { color: 'var(--ui-text-tertiary)', fontSize: '11px' },
-          children: `${live.toFixed(0)} / ${span} GB usable`,
+          children: live === null ? 'Live memory unavailable' : `${live.toFixed(0)} / ${span} GB usable`,
         }),
       ] }),
       jsx('svg', {
@@ -171,7 +185,7 @@ function Gauge({
               children: zone.label,
             })
           }),
-          jsx('g', {
+          rotation === null ? null : jsx('g', {
             style: {
               transform: `rotate(${rotation}deg)`,
               transformOrigin: `${GAUGE_CENTER}px ${GAUGE_CENTER}px`,
@@ -225,7 +239,9 @@ function Gauge({
 }
 
 function Spark({ values }) {
-  const nums = (values || []).map((value) => Number(value) || 0)
+  const nums = (values || [])
+    .filter((value) => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value)))
+    .map(Number)
   if (nums.length < 2) return jsx('div', { style: { height: '36px' } })
   const max = Math.max(...nums, 1)
   const points = nums.map((value, index) => {
@@ -246,9 +262,10 @@ function Spark({ values }) {
 }
 
 function ScoreBar({ label, value, max = 100 }) {
-  const numeric = Number(value) || 0
+  const numeric = Number(value)
+  const hasValue = value !== null && value !== undefined && value !== '' && Number.isFinite(numeric)
   const ceiling = Number(max) || 100
-  const pct = Math.max(0, Math.min(100, (numeric / ceiling) * 100))
+  const pct = hasValue ? Math.max(0, Math.min(100, (numeric / ceiling) * 100)) : 0
   return jsxs('div', {
     className: 'flex flex-col gap-1',
     children: [
@@ -257,7 +274,7 @@ function ScoreBar({ label, value, max = 100 }) {
         style: { color: 'var(--ui-text-secondary)' },
         children: [
           jsx('span', { children: label }),
-          jsx('span', { children: Number.isFinite(numeric) ? String(value) : '—' }),
+          jsx('span', { children: hasValue ? String(value) : '—' }),
         ],
       }),
       jsx('div', {
@@ -273,6 +290,7 @@ function ScoreBar({ label, value, max = 100 }) {
             height: '100%',
             borderRadius: '99px',
             background: 'var(--ui-accent)',
+            opacity: hasValue ? 1 : 0.35,
           },
         }),
       }),
@@ -322,6 +340,9 @@ function TurbofitPage() {
   const [providerHttpsPort, setProviderHttpsPort] = useState('9443')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  const [loadError, setLoadError] = useState('')
+  const [loadingDashboard, setLoadingDashboard] = useState(true)
+  const [hardwareInfo, setHardwareInfo] = useState(null)
   const [smoke, setSmoke] = useState(null)
   const [replacement, setReplacement] = useState(null)
   const [audition, setAudition] = useState(null)
@@ -329,64 +350,102 @@ function TurbofitPage() {
 
   const refresh = useCallback(async () => {
     setBusy(true)
-    setMessage('')
+    setLoadingDashboard(true)
+    setLoadError('')
     try {
-      const [nextStatus, nextCombinations, nextRecommendations, nextMultimodal, nextReplacement] = await Promise.all([
+      const [statusResult, combinationResult, recommendationResult, multimodalResult, replacementResult] = await Promise.allSettled([
         api.rest('/status'),
         api.rest('/combinations'),
         api.rest(`/recommendations?preference=${encodeURIComponent(preference)}`),
         api.rest('/multimodal'),
-        api.rest('/local-models').catch(() => ({ offer: false })),
+        api.rest('/local-models'),
       ])
-      setStatus(nextStatus)
+      const failureNames = {
+        status: statusResult,
+        combinations: combinationResult,
+        recommendations: recommendationResult,
+        multimodal: multimodalResult,
+      }
+      const failures = Object.entries(failureNames)
+        .filter(([, result]) => result.status === 'rejected')
+        .map(([name]) => name)
+      setLoadError(failures.length
+        ? `Dashboard data unavailable: ${failures.join(', ')}. Check the Hermes connection and try Refresh.`
+        : '')
+
+      const nextStatus = statusResult.status === 'fulfilled' ? statusResult.value : null
+      if (statusResult.status === 'rejected') setStatus(null)
+      const nextCombinations = combinationResult.status === 'fulfilled' ? combinationResult.value : null
+      if (combinationResult.status === 'rejected') setCombinations([])
+      const nextRecommendations = recommendationResult.status === 'fulfilled' ? recommendationResult.value : null
+      if (recommendationResult.status === 'rejected') setRecommendations(null)
+      const nextMultimodal = multimodalResult.status === 'fulfilled' ? multimodalResult.value : null
+      if (multimodalResult.status === 'rejected') setMultimodal(null)
+      const nextReplacement = replacementResult.status === 'fulfilled' ? replacementResult.value : null
+      const nextInventory = nextStatus && nextStatus.hardware && nextStatus.hardware.inventory_available ? nextStatus.hardware : null
+      if (nextInventory) setHardwareInfo(nextInventory)
+      else if (statusResult.status === 'fulfilled') setHardwareInfo(null)
+      if (nextRecommendations && nextRecommendations.hardware && nextRecommendations.hardware.inventory_available) setHardwareInfo(nextRecommendations.hardware)
+      if (nextStatus) setStatus(nextStatus)
       const exact = (nextCombinations && nextCombinations.combinations) || []
-      setCombinations(exact)
-      setRecommendations(nextRecommendations)
-      setMultimodal(nextMultimodal)
+      if (nextCombinations) setCombinations(exact)
+      if (nextRecommendations) setRecommendations(nextRecommendations)
+      if (nextMultimodal) setMultimodal(nextMultimodal)
       setReplacement(nextReplacement && nextReplacement.offer ? nextReplacement : null)
-      const selectedModalities = { ...(nextMultimodal.selected || {}) }
-      ;['image', 'video', 'music', 'tts', 'stt'].forEach((modality) => {
-        if (!selectedModalities[modality]) {
-          const rows = (nextMultimodal.modalities && nextMultimodal.modalities[modality]) || []
-          const choice = rows.find((item) => item.recommended_fit) || rows.find((item) => item.fit)
-          if (choice) selectedModalities[modality] = choice.id
-        }
-      })
-      setMultimodalSelections(selectedModalities)
+      if (nextMultimodal) {
+        const selectedModalities = { ...(nextMultimodal.selected || {}) }
+        ;['image', 'video', 'music', 'tts', 'stt'].forEach((modality) => {
+          if (!selectedModalities[modality]) {
+            const rows = (nextMultimodal.modalities && nextMultimodal.modalities[modality]) || []
+            const choice = rows.find((item) => item.recommended_fit) || rows.find((item) => item.fit)
+            if (choice) selectedModalities[modality] = choice.id
+          }
+        })
+        setMultimodalSelections(selectedModalities)
+      }
       const provider = (nextStatus && nextStatus.provider) || {}
-      setPrimary(Boolean(provider.primary))
-      setFallback(Boolean(provider.fallback))
-      setBaseUrl(provider.base_url || 'http://127.0.0.1:8091/v1')
-      setFallbackChain(Array.isArray(provider.fallback_chain) ? provider.fallback_chain : [])
-      const usage = nextStatus && nextStatus.usage
-      if (usage) {
-        setUsageHistory((prev) => [...prev, {
-          tps: Number(usage.tps) || 0,
-          vram: ((usage.gpus || []).reduce((sum, gpu) => sum + (Number(gpu.used_mb) || 0), 0)),
-        }].slice(-24))
+      if (nextStatus) {
+        setPrimary(Boolean(provider.primary))
+        setFallback(Boolean(provider.fallback))
+        setBaseUrl(provider.base_url || 'http://127.0.0.1:8091/v1')
+        setFallbackChain(Array.isArray(provider.fallback_chain) ? provider.fallback_chain : [])
+        const usage = nextStatus.usage
+        if (usage) {
+          const rows = Array.isArray(usage.gpus) ? usage.gpus : []
+          const hasVram = rows.length > 0 && rows.every((gpu) =>
+            gpu && gpu.used_mb !== null && gpu.used_mb !== undefined && Number.isFinite(Number(gpu.used_mb)))
+          const tps = usage.tps !== null && usage.tps !== undefined && Number.isFinite(Number(usage.tps))
+            ? Number(usage.tps)
+            : null
+          const vram = hasVram ? rows.reduce((sum, gpu) => sum + Number(gpu.used_mb), 0) : null
+          setUsageHistory((prev) => [...prev, { tps, vram }].slice(-24))
+        }
       }
       const requested = (nextStatus && nextStatus.selection && nextStatus.selection.requested) || 'auto'
 
-      const exactId = requested.startsWith('manual-') ? requested.slice(7) : requested
-      const selected = exact.find((item) => item.profile === exactId)
-      if (selected) {
-        setSelectionMode('manual')
-        setMainModel(selected.main)
-        setAuxModel(selected.aux)
-        setContext(String(selected.context))
-      } else {
-        setSelectionMode('auto')
-        const first = exact.find((item) => item.fit) || exact[0]
-        if (first) {
-          setMainModel(first.main)
-          setAuxModel(first.aux)
-          setContext(String(first.context))
+      if (nextCombinations) {
+        const exactId = requested.startsWith('manual-') ? requested.slice(7) : requested
+        const selected = exact.find((item) => item.profile === exactId)
+        if (selected) {
+          setSelectionMode('manual')
+          setMainModel(selected.main)
+          setAuxModel(selected.aux)
+          setContext(String(selected.context))
+        } else {
+          setSelectionMode('auto')
+          const first = exact.find((item) => item.fit) || exact[0]
+          if (first) {
+            setMainModel(first.main)
+            setAuxModel(first.aux)
+            setContext(String(first.context))
+          }
         }
       }
     } catch (error) {
-      setMessage(String(error && error.message || error))
+      setLoadError(`Dashboard data unavailable: ${String(error && error.message || error)}`)
     } finally {
       setBusy(false)
+      setLoadingDashboard(false)
     }
   }, [preference])
 
@@ -527,7 +586,8 @@ function TurbofitPage() {
 
   const choices = ((recommendations && recommendations.recommendations) || {})[preference] || []
   const compatibleLanes = (recommendations && recommendations.compatible_lanes) || []
-  const hardware = (recommendations && recommendations.hardware) || {}
+  const hardware = hardwareInfo || (recommendations && recommendations.hardware) || {}
+  const hardwareAvailable = Boolean(hardwareInfo && hardwareInfo.inventory_available || (recommendations && recommendations.hardware && recommendations.hardware.inventory_available))
 
   const mainModels = [...new Set(combinations.map((item) => item.main))]
   const mainRows = combinations.filter((item) => item.main === mainModel)
@@ -536,17 +596,21 @@ function TurbofitPage() {
   const contexts = [...new Set(pairRows.map((item) => item.context))].sort((a, b) => a - b)
   const selectedCombination = pairRows.find((item) => String(item.context) === String(context))
 
-  // Live usable memory for the gauge needle: host pressure probe first, then
-  // GPU usage, then the static hardware fingerprint.
   const hostUsage = (status && status.usage && status.usage.host) || {}
-  const gpuUsedMb = ((status && status.usage && status.usage.gpus) || [])
-    .reduce((sum, gpu) => sum + (Number(gpu.used_mb) || 0), 0)
-  const liveUsableMb = Number(hostUsage.host_usable_memory_mb)
-    || (gpuUsedMb || 0)
-    || Number(hardware.total_usable_memory_mb)
-    || 0
-  const rawMaxMb = Number(hardware.total_usable_memory_mb) || 32768
-  const gaugeMaxGb = Math.max(24, Math.ceil(rawMaxMb / 1024 / 8) * 8)
+  const gpuSamples = status && status.usage && Array.isArray(status.usage.gpus) ? status.usage.gpus : null
+  const hasGpuSamples = Boolean(gpuSamples && gpuSamples.length > 0)
+  const hasGpuUsage = Boolean(hasGpuSamples && gpuSamples.every((gpu) =>
+    gpu && gpu.used_mb !== null && gpu.used_mb !== undefined && Number.isFinite(Number(gpu.used_mb))))
+  const gpuUsedMb = hasGpuUsage ? gpuSamples.reduce((sum, gpu) => sum + Number(gpu.used_mb), 0) : null
+  const hostUsableMbValue = hostUsage.host_usable_memory_mb
+  const hasHostUsage = Boolean(status && status.usage && status.usage.host
+    && hostUsableMbValue !== null && hostUsableMbValue !== undefined && Number.isFinite(Number(hostUsableMbValue)))
+  const hostUsableMb = hasHostUsage ? Number(hostUsableMbValue) : null
+  const hasGpuFreeSamples = Boolean(hasGpuSamples && gpuSamples.every((gpu) =>
+    gpu && gpu.free_mb !== null && gpu.free_mb !== undefined && Number.isFinite(Number(gpu.free_mb))))
+  const gpuFreeMb = hasGpuFreeSamples ? gpuSamples.reduce((sum, gpu) => sum + Number(gpu.free_mb), 0) : null
+  const liveUsableMb = hostUsableMb ?? gpuFreeMb
+  const gaugeMaxGb = gaugeSpanGb(hardware, hostUsage, liveUsableMb)
 
   return jsxs('div', {
     className: 'flex h-full flex-col gap-4 overflow-auto p-5 text-sm',
@@ -555,12 +619,31 @@ function TurbofitPage() {
         jsx('h1', { className: 'text-xl font-semibold', children: 'Turbofit' }),
         jsx('p', {
           style: { color: 'var(--ui-text-tertiary)' },
-          children: `Hardware: ${hardware.topology_key || 'scanning'} · usable memory ${hardware.total_usable_memory_mb || '—'} MiB`,
+          children: `Hardware: ${hardwareAvailable ? (hardware.topology_key || 'detected') : (loadingDashboard ? 'scanning' : 'unavailable')} · usable memory ${hardware.total_usable_memory_mb != null ? hardware.total_usable_memory_mb : '—'} MiB`,
         }),
       ] }),
+      loadError ? jsxs('div', {
+        role: 'alert',
+        style: { border: '1px solid #d9aa50', borderRadius: '6px', padding: '8px', color: 'var(--ui-text-secondary)' },
+        children: [
+          jsx('span', { children: loadError }),
+          jsx('button', {
+            type: 'button',
+            disabled: busy,
+            onClick: refresh,
+            style: { ...buttonStyle, marginLeft: '8px' },
+            children: 'Retry dashboard data',
+          }),
+        ],
+      }) : null,
+      loadingDashboard ? jsx('div', {
+        role: 'status',
+        style: { color: 'var(--ui-text-tertiary)' },
+        children: 'Loading Turbofit dashboard data…',
+      }) : null,
       jsx(Gauge, {
         maxGb: gaugeMaxGb,
-        liveGb: liveUsableMb / 1024,
+        liveGb: liveUsableMb === null ? null : liveUsableMb / 1024,
         mainModel,
         auxModel,
         context,
@@ -573,15 +656,15 @@ function TurbofitPage() {
         children: [
           jsxs('div', { style: { border: '1px solid var(--ui-stroke-secondary)', borderRadius: '6px', padding: '9px' }, children: [
             jsx('div', { className: 'font-medium', children: 'Speed' }),
-            jsx(ScoreBar, { label: 'tok/s', value: (status && status.usage && status.usage.tps) || 0, max: 80 }),
+            jsx(ScoreBar, { label: 'tok/s', value: status && status.usage ? status.usage.tps : null, max: 80 }),
             jsx(Spark, { values: usageHistory.map((item) => item.tps) }),
           ] }),
           jsxs('div', { style: { border: '1px solid var(--ui-stroke-secondary)', borderRadius: '6px', padding: '9px' }, children: [
             jsx('div', { className: 'font-medium', children: 'VRAM' }),
             jsx(ScoreBar, {
               label: 'used MiB',
-              value: ((status && status.usage && status.usage.gpus) || []).reduce((sum, gpu) => sum + (Number(gpu.used_mb) || 0), 0),
-              max: Math.max(1, ((status && status.usage && status.usage.gpus) || []).reduce((sum, gpu) => sum + (Number(gpu.total_mb) || 0), 0)),
+              value: hasGpuUsage ? gpuUsedMb : null,
+              max: Math.max(1, gpuSamples ? gpuSamples.reduce((sum, gpu) => sum + (Number(gpu.total_mb) || 0), 0) : 1),
             }),
             jsx(Spark, { values: usageHistory.map((item) => item.vram) }),
           ] }),
@@ -589,7 +672,7 @@ function TurbofitPage() {
             jsx('div', { className: 'font-medium', children: 'Host RAM' }),
             jsx(ScoreBar, {
               label: 'usable MiB',
-              value: (status && status.usage && status.usage.host && status.usage.host.host_usable_memory_mb) || 0,
+              value: status && status.usage && status.usage.host ? status.usage.host.host_usable_memory_mb : null,
               max: Math.max(1, (status && status.usage && status.usage.host && status.usage.host.system_ram_mb) || 1),
             }),
           ] }),
@@ -905,7 +988,7 @@ function TurbofitPage() {
           ],
         })) : jsx('div', {
           style: { color: 'var(--ui-text-tertiary)' },
-          children: 'No evidence-backed configuration currently fits this hardware.',
+          children: loadError ? 'Recommendations unavailable until TurboFit data can be loaded.' : 'No evidence-backed configuration currently fits this hardware.',
         }),
       ] }),
       compatibleLanes.length ? jsxs('section', { className: 'flex flex-col gap-2', children: [
