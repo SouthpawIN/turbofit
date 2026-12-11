@@ -220,7 +220,6 @@ def test_plain_http_provider_url_is_limited_to_loopback_or_tailnet() -> None:
 def test_status_includes_tailnet_publication_state(monkeypatch) -> None:
     import plugin_tools
     monkeypatch.setattr(plugin_tools, "ensure_recommended_models", lambda **_: {"ok": True, "families": ["bonsai-27b"], "artifacts": []})
-
     monkeypatch.setattr(plugin_tools, "tailnet_status", lambda: {
         "available": True,
         "connected": True,
@@ -233,6 +232,7 @@ def test_status_includes_tailnet_publication_state(monkeypatch) -> None:
 
     assert status["tailnet"]["connected"] is True
     assert status["tailnet"]["dns_name"] == "host.example.ts.net"
+    assert status["hardware"] is None
 
 
 def test_apply_configuration_can_publish_tailnet_and_use_remote_provider_url(monkeypatch) -> None:
@@ -391,6 +391,43 @@ def test_install_desktop_plugin_copies_native_desktop_surface(tmp_path: Path) ->
     assert "api.rest('/configure'" in text
 
 
+def test_dashboard_hardware_summary_marks_partial_inventory_unavailable() -> None:
+    from plugin_tools import _hardware_summary
+
+    summary = _hardware_summary({
+        "host": {
+            "system_ram_mb": 65536,
+            "host_usable_memory_mb": 61440,
+            "total_vram_mb": None,
+            "total_usable_memory_mb": None,
+            "topology_key": None,
+        },
+        "gpus": [],
+    })
+
+    assert summary is not None
+    assert summary["inventory_available"] is False
+
+
+def test_dashboard_hardware_summary_includes_usable_capacity() -> None:
+    from plugin_tools import _hardware_summary
+
+    summary = _hardware_summary({
+        "host": {
+            "system_ram_mb": 65536,
+            "host_usable_memory_mb": 61440,
+            "total_vram_mb": 8192,
+            "total_usable_memory_mb": 69632,
+            "topology_key": "windows-amd-vulkan-8gb",
+        },
+        "gpus": [],
+    })
+
+    assert summary is not None
+    assert summary["inventory_available"] is True
+    assert summary["total_usable_memory_mb"] == 69632
+
+
 def test_desktop_plugin_source_has_status_recommendation_and_fallback_controls() -> None:
     text = (ROOT / "desktop" / "plugin.js").read_text()
 
@@ -432,6 +469,25 @@ def test_desktop_plugin_source_has_status_recommendation_and_fallback_controls()
     assert "Audition engines" in text
     assert "api.rest(`/audition?" in text
     assert "Engine audition" in text
+    assert "Promise.allSettled" in text
+    assert "Dashboard data unavailable" in text
+    assert "Live memory unavailable" in text
+    assert "Recommendations unavailable until TurboFit data can be loaded" in text
+
+
+def test_dashboard_telemetry_preserves_missing_values_as_unavailable() -> None:
+    text = (ROOT / "desktop" / "plugin.js").read_text()
+
+    assert "liveGb !== null && liveGb !== undefined" in text
+    assert "value: hasGpuUsage ? gpuUsedMb : null" in text
+    assert "status && status.usage ? status.usage.tps : null" in text
+    assert "status.usage.host.host_usable_memory_mb : null" in text
+    assert "hostUsage.host_usable_memory_mb" in text
+    assert "liveGb: liveUsableMb === null ? null : liveUsableMb / 1024" in text
+    assert "const liveUsableMb = hostUsableMb ?? gpuFreeMb" in text
+    assert "loadingDashboard ? 'scanning' : 'unavailable'" in text
+    assert "children: 'Retry dashboard data'" in text
+    assert "setLoadingDashboard(true)" in text
 
 
 def test_apply_configuration_can_install_bundled_turbosouth(monkeypatch) -> None:
