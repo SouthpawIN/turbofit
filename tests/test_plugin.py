@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -426,6 +427,26 @@ def test_dashboard_hardware_summary_includes_usable_capacity() -> None:
     assert summary is not None
     assert summary["inventory_available"] is True
     assert summary["total_usable_memory_mb"] == 69632
+
+
+def test_dashboard_gauge_never_shows_live_memory_above_its_scale() -> None:
+    text = (ROOT / "desktop" / "plugin.js").read_text()
+    start = text.index("function gaugeSpanGb(")
+    end = text.index("\n}\n", start) + 2
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("Node.js is required to exercise the dashboard gauge helper")
+
+    code = text[start:end] + """
+const assert = require('node:assert/strict')
+assert.equal(gaugeSpanGb({}, { total_usable_memory_mb: 69632 }, 62464), 72)
+assert.equal(gaugeSpanGb({}, { system_ram_mb: 65536 }, 62464), 64)
+assert.equal(gaugeSpanGb({}, {}, 62464), 64)
+assert.equal(gaugeSpanGb({ total_usable_memory_mb: 32768 }, {}, 62464), 64)
+assert.equal(gaugeSpanGb({}, {}, null), 32)
+"""
+    result = subprocess.run([node, "-e", code], text=True, capture_output=True)
+    assert result.returncode == 0, result.stderr
 
 
 def test_desktop_plugin_source_has_status_recommendation_and_fallback_controls() -> None:

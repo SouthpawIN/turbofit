@@ -77,6 +77,18 @@ function needleRotation(fraction) {
   return GAUGE_SWEEP * clamped - (GAUGE_START_DEG - 90)
 }
 
+function gaugeSpanGb(hardware, hostUsage, liveUsableMb) {
+  const reportedMb = [
+    hardware && hardware.total_usable_memory_mb,
+    hostUsage && hostUsage.total_usable_memory_mb,
+    hostUsage && hostUsage.system_ram_mb,
+  ].map(Number).filter((value) => Number.isFinite(value) && value > 0)
+  const liveMb = liveUsableMb === null || liveUsableMb === undefined ? 0 : Number(liveUsableMb)
+  const knownMb = Math.max(0, ...reportedMb, Number.isFinite(liveMb) ? liveMb : 0)
+  const rawMaxMb = knownMb > 0 ? knownMb : 32768
+  return Math.max(24, Math.ceil(rawMaxMb / 1024 / 8) * 8)
+}
+
 function Gauge({
   maxGb,
   liveGb,
@@ -598,8 +610,7 @@ function TurbofitPage() {
     gpu && gpu.free_mb !== null && gpu.free_mb !== undefined && Number.isFinite(Number(gpu.free_mb))))
   const gpuFreeMb = hasGpuFreeSamples ? gpuSamples.reduce((sum, gpu) => sum + Number(gpu.free_mb), 0) : null
   const liveUsableMb = hostUsableMb ?? gpuFreeMb
-  const rawMaxMb = Number(hardware.total_usable_memory_mb) || 32768
-  const gaugeMaxGb = Math.max(24, Math.ceil(rawMaxMb / 1024 / 8) * 8)
+  const gaugeMaxGb = gaugeSpanGb(hardware, hostUsage, liveUsableMb)
 
   return jsxs('div', {
     className: 'flex h-full flex-col gap-4 overflow-auto p-5 text-sm',
