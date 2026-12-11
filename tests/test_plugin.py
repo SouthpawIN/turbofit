@@ -751,6 +751,7 @@ def test_plugin_registers_status_configure_and_slash_command() -> None:
     }
     assert all(item["toolset"] == "turbofit" for item in ctx.tools)
     assert [item[0] for item in ctx.commands] == ["turbofit"]
+    assert "rescan" in ctx.commands[0][3]
     assert ctx.skills == [("turbofit", ROOT / "SKILL.md")]
 
 
@@ -847,6 +848,89 @@ def test_recommendation_snapshot_exposes_unmeasured_compatible_lanes(monkeypatch
     assert payload["compatible_lanes"][0]["validation_required"] is True
     assert payload["ok"] is True
     assert any("portable-fit" in command for command in calls)
+
+
+def test_recommendation_snapshot_can_force_fresh_hardware_probe(monkeypatch) -> None:
+    import plugin_tools
+    from turbofit_runtime.hardware import HardwareFingerprint
+
+    calls = []
+    hardware = HardwareFingerprint("windows", "amd64", 32_768)
+    monkeypatch.setattr(plugin_tools, "probe_hardware", lambda **kwargs: calls.append(kwargs) or hardware)
+    monkeypatch.setattr(plugin_tools, "hardware_cache_status", lambda: {"cached": True})
+    monkeypatch.setattr(plugin_tools, "ensure_recommended_models", lambda **_: {"ok": True, "families": [], "artifacts": []})
+
+    class Result:
+        stdout = "[]"
+        stderr = ""
+        returncode = 0
+
+    monkeypatch.setattr(plugin_tools.subprocess, "run", lambda *_args, **_kwargs: Result())
+    result = plugin_tools.recommendation_snapshot(refresh_hardware=True)
+
+    assert calls == [{"refresh": True}]
+    assert result["hardware_cache"] == {"cached": True}
+
+
+def test_hardware_inventory_snapshot_refreshes_without_exposing_device_ids(monkeypatch) -> None:
+    import plugin_tools
+    from turbofit_runtime.hardware import AcceleratorDevice, HardwareFingerprint
+
+    calls = []
+    hardware = HardwareFingerprint(
+        "windows",
+        "amd64",
+        32_768,
+        devices=(AcceleratorDevice(
+            index=0,
+            uuid="private-device-uuid",
+            name="AMD RX 6600",
+            vendor="amd",
+            backend="vulkan",
+            memory_total_mb=8_176,
+            compute_capability=None,
+            bus_id="private-pci-id",
+        ),),
+    )
+    monkeypatch.setattr(plugin_tools, "probe_hardware", lambda **kwargs: calls.append(kwargs) or hardware)
+    monkeypatch.setattr(plugin_tools, "hardware_cache_status", lambda: {"cached": True, "age_seconds": 0})
+
+    result = plugin_tools.hardware_inventory_snapshot(refresh=True)
+
+    assert calls == [{"refresh": True}]
+    assert result["selection_unchanged"] is True
+    assert result["hardware"]["devices"] == [{
+        "index": 0,
+        "name": "AMD RX 6600",
+        "vendor": "amd",
+        "backend": "vulkan",
+        "memory_total_mb": 8_176,
+        "compute_capability": None,
+    }]
+    assert "private-device-uuid" not in json.dumps(result)
+    assert "private-pci-id" not in json.dumps(result)
+
+
+def test_slash_turbofit_rescan_refreshes_hardware_without_changing_selection(monkeypatch) -> None:
+    plugin = _load_plugin_module()
+    calls = []
+    monkeypatch.setattr(
+        plugin,
+        "hardware_inventory_snapshot",
+        lambda **kwargs: calls.append(kwargs) or {
+            "ok": True,
+            "selection_unchanged": True,
+            "hardware_cache": {"cached": True},
+        },
+    )
+    monkeypatch.setattr(plugin, "recommendation_snapshot", lambda **_kwargs: pytest.fail("rescan must not recommend or apply a profile"))
+    monkeypatch.setattr(plugin, "_apply", lambda *_args, **_kwargs: pytest.fail("rescan must not change the active profile"))
+
+    result = json.loads(plugin._slash_turbofit("rescan"))
+
+    assert result["ok"] is True
+    assert result["selection_unchanged"] is True
+    assert calls == [{"refresh": True}]
 
 
 def test_slash_turbofit_no_args_scans_and_auto_applies_top_recommendation(monkeypatch) -> None:

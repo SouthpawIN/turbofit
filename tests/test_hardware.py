@@ -1,7 +1,12 @@
 from __future__ import annotations
 
-import subprocess
 import json
+import os
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 
@@ -628,3 +633,128 @@ def test_apple_silicon_without_enumerated_gpu_is_unified_not_cpu() -> None:
     assert intel_mac.memory_pool_kind == "cpu"
     linux = HardwareFingerprint(os="linux", architecture="x86_64", system_ram_mb=32768)
     assert linux.memory_pool_kind == "cpu"
+
+
+def test_default_hardware_probe_caches_fingerprint_for_one_hour(tmp_path, monkeypatch) -> None:
+    import turbofit_runtime.hardware as hardware_module
+
+    monkeypatch.setenv("TURBOFIT_HARDWARE_CACHE", str(tmp_path / "hardware.json"))
+    now = [1_000.0]
+    monkeypatch.setattr(hardware_module, "_hardware_cache_now", lambda: now[0])
+    calls = []
+    fingerprints = iter((
+        HardwareFingerprint("windows", "amd64", 32_768),
+        HardwareFingerprint("windows", "amd64", 65_536),
+    ))
+
+    def scan(**_kwargs):
+        calls.append(True)
+        return next(fingerprints)
+
+    monkeypatch.setattr(hardware_module, "_probe_hardware_uncached", scan)
+
+    first = probe_hardware()
+    now[0] += hardware_module.HARDWARE_CACHE_TTL_SECONDS - 1
+    second = probe_hardware()
+    assert first == second
+    assert len(calls) == 1
+    assert hardware_module.hardware_cache_status() == {
+        "cached": True,
+        "age_seconds": hardware_module.HARDWARE_CACHE_TTL_SECONDS - 1,
+        "ttl_seconds": hardware_module.HARDWARE_CACHE_TTL_SECONDS,
+    }
+
+    now[0] += 1
+    third = probe_hardware()
+    assert third.system_ram_mb == 65_536
+    assert len(calls) == 2
+
+
+def test_explicit_refresh_replaces_cached_fingerprint(tmp_path, monkeypatch) -> None:
+    import turbofit_runtime.hardware as hardware_module
+
+    monkeypatch.setenv("TURBOFIT_HARDWARE_CACHE", str(tmp_path / "hardware.json"))
+    now = [2_000.0]
+    monkeypatch.setattr(hardware_module, "_hardware_cache_now", lambda: now[0])
+    scans = iter((
+        HardwareFingerprint("windows", "amd64", 32_768),
+        HardwareFingerprint("windows", "amd64", 65_536),
+    ))
+    monkeypatch.setattr(hardware_module, "_probe_hardware_uncached", lambda **_kwargs: next(scans))
+
+    assert probe_hardware().system_ram_mb == 32_768
+    now[0] += 10
+    assert probe_hardware(refresh=True).system_ram_mb == 65_536
+    assert probe_hardware().system_ram_mb == 65_536
+    assert hardware_module.hardware_cache_status()["age_seconds"] == 0
+
+
+def test_parallel_default_probes_share_one_scan(tmp_path, monkeypatch) -> None:
+    import turbofit_runtime.hardware as hardware_module
+
+    monkeypatch.setenv("TURBOFIT_HARDWARE_CACHE", str(tmp_path / "hardware.json"))
+    calls = []
+
+    def scan(**_kwargs):
+        calls.append(True)
+        time.sleep(0.02)
+        return HardwareFingerprint("windows", "amd64", 32_768)
+
+    monkeypatch.setattr(hardware_module, "_probe_hardware_uncached", scan)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        results = list(pool.map(lambda _index: probe_hardware(), range(8)))
+
+    assert len(calls) == 1
+    assert all(result == results[0] for result in results)
+
+
+def test_injected_probe_bypasses_persisted_hardware_cache(tmp_path, monkeypatch) -> None:
+    import turbofit_runtime.hardware as hardware_module
+
+    monkeypatch.setenv("TURBOFIT_HARDWARE_CACHE", str(tmp_path / "hardware.json"))
+    cached = HardwareFingerprint("windows", "amd64", 32_768)
+    hardware_module._write_hardware_cache(cached, hardware_module._hardware_cache_now())
+
+    injected = probe_hardware(
+        command_runner=lambda _command: (_ for _ in ()).throw(FileNotFoundError()),
+        os_name="darwin",
+        architecture="arm64",
+        system_ram_mb=16_384,
+        kernel_release="test",
+    )
+    assert injected.os == "darwin"
+    assert injected.system_ram_mb == 16_384
+    assert probe_hardware().os == "windows"
+
+
+def test_hardware_cache_is_shared_across_processes(tmp_path, monkeypatch) -> None:
+    import turbofit_runtime.hardware as hardware_module
+
+    cache_path = tmp_path / "hardware.json"
+    monkeypatch.setenv("TURBOFIT_HARDWARE_CACHE", str(cache_path))
+    hardware_module._write_hardware_cache(
+        HardwareFingerprint("windows", "amd64", 32_768),
+        hardware_module._hardware_cache_now(),
+    )
+    root = Path(__file__).parents[1]
+    env = {
+        **os.environ,
+        "TURBOFIT_HARDWARE_CACHE": str(cache_path),
+        "PYTHONPATH": str(root / "src"),
+    }
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from turbofit_runtime.hardware import probe_hardware; "
+            "print(probe_hardware().system_ram_mb)",
+        ],
+        cwd=root,
+        env=env,
+        text=True,
+        capture_output=True,
+        check=True,
+        timeout=15,
+    )
+
+    assert result.stdout.strip() == "32768"

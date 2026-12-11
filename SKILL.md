@@ -26,7 +26,9 @@ Use this bundled plugin skill when configuring or inspecting Turbofit for Hermes
 7. Set `install_freetoken: true` only on Linux x86_64 + NVIDIA driver 580+ + CUDA toolkit 13+ to install pinned FreeToken 0.1.2 as a text-only MoE **candidate**. It never changes Auto until exact on-box campaigns promote a supported model recipe.
 8. Start a new Hermes session after provider changes.
 
-The same controls are available in Hermes Desktop under **Turbofit** and through `/turbofit status|update|shift|serve|tiers|setup`.
+The same controls are available in Hermes Desktop under **Turbofit** and through `/turbofit rescan|status|update|shift|serve|tiers|setup`.
+
+Hardware identity is cached locally for one hour; changing pressure/usage is never cached as hardware identity. Run `/turbofit rescan` after a hardware or driver change to refresh the inventory immediately. It reports the refreshed hardware without changing the active selection; `/turbofit scan` retains its recommendation/apply behavior.
 
 `/turbofit setup` refreshes Hermes Desktop. A refused `http://127.0.0.1:8091/v1/models` means the Turbofit runtime is down — not the Hermes messaging gateway. Diagnose that from TurboSouth or Desktop with `turbofit_status`. Setup downloads recommended models if they are missing.
 
