@@ -60,7 +60,7 @@ def recipe_book(tmp_path: Path) -> RecipeBook:
 
 
 def test_register_mtp_native_profile(tmp_path: Path) -> None:
-    item = row("qwen3-8-27b-q4-mtp", "Carwin Nano", 65_536)
+    item = row("qwen3-8-27b-gsq-rco-iq3s", "Carwin Nano", 65_536)
     profiles = tmp_path / "profiles.json"
     registry = ProfileRegistry(recipes=recipe_book(tmp_path), profiles_path=profiles)
 
@@ -86,7 +86,7 @@ def test_register_dspark_native_profile(tmp_path: Path) -> None:
 
 
 def test_register_qwen_dedicated_pair_pins_main_to_second_gpu(tmp_path: Path) -> None:
-    item = row("qwen3-8-27b-q4-mtp", "Carwin Nano", 262_144)
+    item = row("qwen3-8-27b-gsq-rco-iq3s", "Carwin Nano", 262_144)
     profiles = tmp_path / "profiles.json"
     registry = ProfileRegistry(recipes=recipe_book(tmp_path), profiles_path=profiles)
 
@@ -97,7 +97,7 @@ def test_register_qwen_dedicated_pair_pins_main_to_second_gpu(tmp_path: Path) ->
     assert profile["runtime_string"] == f"turbofit-runtime use {item.id}"
     main = next(component for component in profile["components"] if component["role"] == "main")
     assert main["gpu"] == "1"
-    assert main["command"][main["command"].index("--model-draft") + 1].endswith("mtp-Qwen3.8-27B-Q4_0.gguf")
+    assert main["command"][main["command"].index("--model-draft") + 1].endswith("Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf")
 
 
 def test_register_native_profile_preserves_runtime_arguments(tmp_path: Path) -> None:

@@ -123,19 +123,39 @@ def test_ternary_bonsai_uses_pinned_prism_runtime() -> None:
 
 def test_qwen_262k_uses_pinned_mtp_sidecar_and_projector() -> None:
     resolved = RecipeBook.load(RECIPES, platform_name="linux").resolve(
-        row("qwen3-8-27b-q4-mtp", "Carwin Nano", 262_144)
+        row("qwen3-8-27b-gsq-rco-iq3s", "Carwin Nano", 262_144)
     )
 
     aux, main = resolved.components
     assert aux.gpu == "0"
     assert main.gpu == "1"
-    assert main.command[main.command.index("--model-draft") + 1].endswith("mtp-Qwen3.8-27B-Q4_0.gguf")
-    assert main.command[main.command.index("--mmproj") + 1].endswith("mmproj-Qwen3.8-27B-Q8_0.gguf")
+    assert main.command[main.command.index("--model-draft") + 1].endswith("Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf")
+    assert main.command[main.command.index("--mmproj") + 1].endswith("mmproj-Qwen3.8-27B-BF16.gguf")
     assert main.command[main.command.index("--spec-type") + 1] == "draft-mtp"
 
 
-def test_qwen_38_dflash2_uses_pinned_runtime_and_dedicated_drafter() -> None:
-    component = RecipeBook.load(RECIPES, platform_name="linux").resolve_catalog_configuration({
+def test_qwen_38_dflash2_uses_pinned_runtime_and_dedicated_drafter(tmp_path: Path) -> None:
+    # The shipped catalogue no longer carries a DFlash2 variant, but the launcher still
+    # supports the lane. Declare one here so the launch path stays covered.
+    data = json.loads(RECIPES.read_text())
+    data["variants"]["qwen3-8-27b-q4-dflash2"] = {
+        "family": "Qwen 3.8 27B",
+        "alias": "qwen3-8-27b-q4-dflash2",
+        "binary": (
+            "~/.local/share/turbofit/runtimes/"
+            "dflash2-llama.cpp-1deefcca395743049c3820ab8f9b15043f3e9446/build-cuda/bin/llama-server"
+        ),
+        "model": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/Qwen3.8-27B-Q4_K_M.gguf",
+        "projector": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/mmproj-Qwen3.8-27B-Q8_0.gguf",
+        "draft": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B/Qwen3.8-27B-DFlash2-Q4_K_M.gguf",
+        "dflash_target_family": "Qwen 3.8 27B",
+        "draft_n_max": 7,
+        "methods": {"65536": "dflash2"},
+    }
+    path = tmp_path / "recipes.json"
+    path.write_text(json.dumps(data))
+
+    component = RecipeBook.load(path, platform_name="linux").resolve_catalog_configuration({
         "id": "qwen3-8-27b-q4-dflash2--auto--64k",
         "main": "qwen3-8-27b-q4-dflash2",
         "auxiliary": "auto",
@@ -192,7 +212,7 @@ def test_recipe_rejects_cross_family_qwen_dflash2_on_bonsai(tmp_path: Path) -> N
 
 def test_one_million_context_applies_matching_four_x_yarn_to_both_models() -> None:
     resolved = RecipeBook.load(RECIPES, platform_name="linux").resolve(
-        row("qwen3-8-27b-q4-mtp", "Carwin Nano", 1_048_576)
+        row("Qwen 3.8 27B", "Carwin Nano", 1_048_576)
     )
 
     assert len(resolved.components) == 2
@@ -207,15 +227,15 @@ def test_one_million_context_applies_matching_four_x_yarn_to_both_models() -> No
     assert aux.command[aux.command.index("--n-cpu-moe") + 1] == "5"
     assert aux.command[aux.command.index("--spec-type") + 1] == "draft-mtp"
     assert main.gpu == "1"
-    assert main.command[main.command.index("--model-draft") + 1].endswith("mtp-Qwen3.8-27B-Q4_0.gguf")
-    assert main.command[main.command.index("--spec-type") + 1] == "draft-mtp"
+    assert main.method == "baseline"
+    assert "--model-draft" not in main.command
 
 
 def test_every_resolved_component_enables_jinja_tool_calling() -> None:
     book = RecipeBook.load(RECIPES, platform_name="linux")
     cases = (
         row("Carwin Nano", "auto", 131_072),
-        row("qwen3-8-27b-q4-mtp", "Carwin Nano", 131_072),
+        row("qwen3-8-27b-gsq-rco-iq3s", "Carwin Nano", 131_072),
         row("Ternary Bonsai", "1 Bit Bonsai", 65_536),
     )
 
@@ -228,7 +248,7 @@ def test_every_resolved_component_has_bounded_turbohaul_microbatching() -> None:
     book = RecipeBook.load(RECIPES, platform_name="linux")
     cases = (
         row("Carwin Nano", "auto", 131_072),
-        row("qwen3-8-27b-q4-mtp", "cyber-tiel-coder-35b-a3b-ud-q4-k-xl", 262_144),
+        row("qwen3-8-27b-gsq-rco-iq3s", "cyber-tiel-coder-35b-a3b-ud-q4-k-xl", 262_144),
         row("qwen3-8-27b-gsq-rco-iq3s", "auto", 65_536),
     )
 
@@ -353,11 +373,11 @@ def test_requested_fp16_and_q4_variants_resolve_real_artifact_names() -> None:
 
 def test_recipe_compiles_deterministic_profile_name_and_aliases() -> None:
     resolved = RecipeBook.load(RECIPES, platform_name="linux").resolve(
-        row("qwen3-8-27b-q4-mtp", "Carwin Nano", 131_072)
+        row("qwen3-8-27b-gsq-rco-iq3s", "Carwin Nano", 131_072)
     )
 
-    assert resolved.profile_name == "qwen3-8-27b-q4-mtp-carwin-nano-128k"
-    assert resolved.main_alias == "qwen3-8-27b-q4-mtp"
+    assert resolved.profile_name == "qwen3-8-27b-gsq-rco-iq3s-carwin-nano-128k"
+    assert resolved.main_alias == "qwen3-8-27b-gsq-rco-iq3s"
     assert resolved.aux_alias == "carwin-nano"
     assert resolved.aux_mode == "dedicated"
 
@@ -366,7 +386,7 @@ def test_cpu_only_qwen_1m_uses_host_memory_and_cpu_binary() -> None:
     hardware = HardwareFingerprint("linux", "x86_64", 393216)
     component = RecipeBook.load(
         RECIPES, platform_name="linux", backend_name="cpu", hardware=hardware,
-    ).resolve(row("qwen3-8-27b-q4-mtp", "auto", 1_048_576)).components[0]
+    ).resolve(row("Qwen 3.8 27B", "auto", 1_048_576)).components[0]
 
     assert component.command[0].endswith("build-cpu/bin/llama-server")
     assert component.command[component.command.index("-ngl") + 1] == "0"
@@ -398,7 +418,7 @@ def test_dedicated_gpu_qwen_1m_places_large_kv_cache_in_detected_host_ram() -> N
     )
     component = RecipeBook.load(
         RECIPES, platform_name="linux", backend_name="cuda", hardware=hardware,
-    ).resolve(row("qwen3-8-27b-q4-mtp", "auto", 1_048_576)).components[0]
+    ).resolve(row("Qwen 3.8 27B", "auto", 1_048_576)).components[0]
 
     assert component.gpu == "0,1"
     assert "--no-kv-offload" in component.command
@@ -412,7 +432,7 @@ def test_unified_memory_qwen_1m_uses_one_shared_pool_without_host_gpu_double_cou
     )
     component = RecipeBook.load(
         RECIPES, platform_name="linux", backend_name="cuda", hardware=hardware,
-    ).resolve(row("qwen3-8-27b-q4-mtp", "auto", 1_048_576)).components[0]
+    ).resolve(row("Qwen 3.8 27B", "auto", 1_048_576)).components[0]
 
     assert component.gpu == "0"
     assert "--no-kv-offload" not in component.command
@@ -421,7 +441,7 @@ def test_unified_memory_qwen_1m_uses_one_shared_pool_without_host_gpu_double_cou
     direct = RecipeBook.load(
         RECIPES, platform_name="linux", backend_name="cuda", hardware=hardware,
     ).resolve_component(
-        "qwen3-8-27b-q4-mtp", role="main", gpu="0,1", port=11605,
+        "Qwen 3.8 27B", role="main", gpu="0,1", port=11605,
         context=1_048_576,
     )
     assert direct.gpu == "0"

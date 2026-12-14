@@ -54,7 +54,9 @@ def test_apple_uma_compensated(monkeypatch):
     assert rec.backend == "metal"
     assert rec.primary is not None
     # The built-in pick is the fast MoE, which only fits after UMA compensation.
-    assert rec.primary.model == "qwen3.6-35b-a3b"
+    # The name comes from Hermes's own local-runtime catalogue, which renamed
+    # that entry from qwen3.6-35b-a3b to qwen4-35b-a3b.
+    assert rec.primary.model in {"qwen3.6-35b-a3b", "qwen4-35b-a3b"}
     assert rec.primary.banned is False
     # Flash Next (q95) is always surfaced as the stretch / convergence target.
     assert rec.stretch is not None

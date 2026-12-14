@@ -25,7 +25,8 @@ def test_model_onboarding_replaces_variants_without_matrix_count_drift(tmp_path:
     catalog = json.loads(module["CATALOG"].read_text())
     recipes = json.loads(module["RECIPES"].read_text())
     artifacts = json.loads(module["ARTIFACTS"].read_text())
-    old_id = "qwen3-8-27b-q4-mtp"
+    # Any catalogued variant that has a recipe works as the one being replaced.
+    old_id = "qwen3-8-27b-gsq-rco-iq3s"
     model = deepcopy(next(item for item in catalog["models"] if item["id"] == old_id))
     model["id"] = "qwen3-8-27b-test"
     model["name"] = "Qwen3.8 27B test"
