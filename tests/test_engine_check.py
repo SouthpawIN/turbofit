@@ -10,13 +10,19 @@ from turbofit_runtime.engine_check import (
 from turbofit_runtime.hardware import AcceleratorDevice, HardwareFingerprint
 
 
-def machine(os_name: str, architecture: str, *, backend: str | None = None) -> HardwareFingerprint:
+def machine(
+    os_name: str,
+    architecture: str,
+    *,
+    backend: str | None = None,
+    vendor: str | None = None,
+) -> HardwareFingerprint:
     devices = () if backend is None else (
         AcceleratorDevice(
             index=0,
             uuid="device-0",
             name="accelerator",
-            vendor="apple" if backend == "metal" else "nvidia",
+            vendor=vendor or ("apple" if backend == "metal" else "nvidia"),
             backend=backend,
             memory_total_mb=24_576,
             compute_capability="8.6" if backend == "cuda" else None,
@@ -28,6 +34,38 @@ def machine(os_name: str, architecture: str, *, backend: str | None = None) -> H
 
 def by_id(reports):
     return {report.engine_id: report for report in reports}
+
+
+def test_strata_matches_platform_backend_and_maps_amd_vulkan_inventory() -> None:
+    amd_windows = by_id(check_engines(
+        machine("windows", "amd64", backend="vulkan", vendor="amd")
+    ))["strata"]
+    amd_linux = by_id(check_engines(
+        machine("linux", "x86_64", backend="vulkan", vendor="amd")
+    ))["strata"]
+    intel_windows = by_id(check_engines(
+        machine("windows", "amd64", backend="vulkan", vendor="intel")
+    ))["strata"]
+
+    # AMD's device probe reports Vulkan, but Strata runs through HIP on AMD.
+    # Vulkan alone is not a Strata backend: Windows Intel Arc is unsupported.
+    assert amd_windows.compatible
+    assert "AMD" in amd_windows.reason and "HIP" in amd_windows.reason
+    assert amd_linux.compatible
+    assert "AMD" in amd_linux.reason and "HIP" in amd_linux.reason
+    assert not intel_windows.compatible
+    assert "Vulkan" in intel_windows.reason
+
+    # Keep the platform-native alternatives aligned with Strata's packages.
+    assert by_id(check_engines(
+        machine("linux", "x86_64", backend="sycl", vendor="intel")
+    ))["strata"].compatible
+    assert not by_id(check_engines(
+        machine("windows", "amd64", backend="sycl", vendor="intel")
+    ))["strata"].compatible
+    assert by_id(check_engines(
+        machine("darwin", "arm64", backend="metal", vendor="apple")
+    ))["strata"].compatible
 
 
 def test_registry_contains_every_turbofit_check_engine() -> None:

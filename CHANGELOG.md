@@ -2,6 +2,12 @@
 
 ## Unreleased — placement is a policy now, and the goal is one document
 
+- **TurboFit Check no longer mistakes arbitrary Vulkan devices for a Strata backend.** Strata uses
+  CUDA/ROCm on Linux and Windows, SYCL on Linux, and Metal on Apple Silicon. Windows/Linux AMD
+  inventory may surface only as Vulkan even though Strata uses HIP there, so that proxy is now
+  vendor-gated; Windows Intel Vulkan is correctly rejected. This is a platform/backend screen, not
+  exact GPU-package validation or a performance claim.
+
 - **Fourteen catalog entries could not be downloaded at all.** Auditing every `source` against the Hub
   found 72 of 86 healthy and 14 unfetchable, in three shapes. Twelve Ternary Bonsai entries were pinned
   at `839bd570`, a revision the repo no longer serves — the repo is live at `86e89f34` and every file
