@@ -18,6 +18,7 @@ from turbofit_runtime.request_normalisation import (  # noqa: E402
     apply_stream_usage_default,
     caller_controls_reasoning,
     normalise_reasoning_budget,
+    strip_reasoning_effort_if_disabled,
 )
 
 
@@ -139,3 +140,26 @@ def test_disabled_reasoning_in_gateway_normalises_to_zero():
     )
     assert out["thinking_budget_tokens"] == 0
     assert out["reasoning"]["enabled"] is False
+
+
+def test_disabled_thinking_removes_generic_effort_but_preserves_template_controls():
+    payload = {
+        "reasoning_effort": "low",
+        "reasoning": {"enabled": True, "effort": "high", "summary": "auto"},
+        "chat_template_kwargs": {"enable_thinking": False, "thinking_mode": "disabled"},
+    }
+    out = strip_reasoning_effort_if_disabled(payload)
+    assert "reasoning_effort" not in out
+    assert out["reasoning"] == {"enabled": False, "summary": "auto"}
+    assert out["chat_template_kwargs"] == payload["chat_template_kwargs"]
+    assert payload["reasoning_effort"] == "low"
+    assert payload["reasoning"]["effort"] == "high"
+
+
+def test_enabled_thinking_keeps_generic_effort_metadata():
+    payload = {
+        "reasoning_effort": "high",
+        "reasoning": {"enabled": True, "effort": "high"},
+        "chat_template_kwargs": {"enable_thinking": True},
+    }
+    assert strip_reasoning_effort_if_disabled(payload) == payload

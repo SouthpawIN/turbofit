@@ -96,6 +96,7 @@ from turbofit_runtime.request_normalisation import (  # noqa: E402
     apply_stream_usage_default,
     caller_controls_reasoning,
     normalise_reasoning_budget,
+    strip_reasoning_effort_if_disabled,
 )
 RUNTIME_CLI = os.environ.get("TURBOFIT_RUNTIME_CLI", str(SCRIPT_DIR / "turbofit-runtime"))
 RECOMMENDER = os.environ.get("TURBOFIT_RECOMMENDER", str(SCRIPT_DIR / "turbofit-runtime-recommend"))
@@ -1950,19 +1951,25 @@ class GatewayHandler(BaseHTTPRequestHandler):
                 # backend for a final usage frame; explicit false survives.
                 payload = apply_stream_usage_default(payload)
                 if role == "main":
-                    if not MAIN_ENABLE_THINKING and not caller_controls_reasoning(payload):
+                    force_thinking_off = (
+                        not MAIN_ENABLE_THINKING and not caller_controls_reasoning(payload)
+                    )
+                    if force_thinking_off:
                         template_kwargs = dict(payload.get("chat_template_kwargs") or {})
                         template_kwargs.update(enable_thinking=False, thinking_mode="disabled")
                         payload["chat_template_kwargs"] = template_kwargs
                         payload["reasoning_format"] = "none"
                         payload["think"] = False
+                    # Effort metadata is not a template-level control. If this
+                    # request disables thinking, remove only that contradictory
+                    # effort metadata while preserving explicit template flags.
+                    payload = strip_reasoning_effort_if_disabled(
+                        payload, force_disabled=force_thinking_off
+                    )
                     # TF3: backend-aware finite reasoning budget. Only the
                     # configured affected backend is normalised: explicit
                     # budgets win after clamping, disabled maps to 0, effort
-                    # maps to a finite budget. Template-level caller controls
-                    # are never removed by the gateway (the helper only sets
-                    # thinking_budget_tokens; it does not touch
-                    # chat_template_kwargs or think).
+                    # maps to a finite budget.
                     policy = reasoning_policy_for(backend)
                     if policy:
                         payload = normalise_reasoning_budget(payload, policy)

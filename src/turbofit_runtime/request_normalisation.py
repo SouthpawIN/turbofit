@@ -109,6 +109,48 @@ def caller_controls_reasoning(payload: Dict[str, Any]) -> bool:
     return False
 
 
+def strip_reasoning_effort_if_disabled(
+    payload: Dict[str, Any], *, force_disabled: bool = False
+) -> Dict[str, Any]:
+    """Drop generic effort metadata when the request explicitly disables thinking.
+
+    Some chat templates reject ``reasoning_effort`` even when a separate
+    template flag disables thinking. Preserve the caller's template controls,
+    but remove the contradictory generic effort fields before forwarding.
+    """
+    out = dict(payload)
+    kwargs = out.get("chat_template_kwargs")
+    reasoning = out.get("reasoning")
+    mode = ""
+    if isinstance(kwargs, dict):
+        mode = str(kwargs.get("thinking_mode") or "").strip().lower()
+    disabled = (
+        force_disabled
+        or out.get("think") is False
+        or (
+            type(out.get("thinking_budget_tokens")) is int
+            and out["thinking_budget_tokens"] == 0
+        )
+        or (
+            type(out.get("reasoning_budget")) is int
+            and out["reasoning_budget"] == 0
+        )
+        or (isinstance(reasoning, dict) and reasoning.get("enabled") is False)
+        or (isinstance(kwargs, dict) and kwargs.get("enable_thinking") is False)
+        or mode in {"off", "disabled", "none"}
+    )
+    if not disabled:
+        return out
+
+    out.pop("reasoning_effort", None)
+    if isinstance(reasoning, dict):
+        reasoning = dict(reasoning)
+        reasoning.pop("effort", None)
+        reasoning["enabled"] = False
+        out["reasoning"] = reasoning
+    return out
+
+
 def apply_stream_usage_default(payload: Dict[str, Any]) -> Dict[str, Any]:
     """Return a copy defaulting ``stream_options.include_usage`` for streams."""
     out = dict(payload)
