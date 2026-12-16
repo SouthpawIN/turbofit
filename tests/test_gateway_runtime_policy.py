@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
 import os
 import sys
@@ -51,6 +52,33 @@ def test_gateway_reads_utf8_bom_runtime_state(tmp_path, monkeypatch) -> None:
     assert GATEWAY.active_profile() == "bom-profile"
     assert GATEWAY.active_context_length() == 131072
     assert GATEWAY.runtime_override("main")["alias"] == "main"
+
+
+def test_local_model_catalog_reads_live_context_from_port_only_route(tmp_path, monkeypatch) -> None:
+    state = tmp_path / "runtime-state.json"
+    write_state(
+        state,
+        {
+            "main": {"kind": "local", "alias": "qwen4-test", "port": 18092},
+            "aux": {"kind": "shared-main"},
+        },
+    )
+    monkeypatch.setattr(GATEWAY, "RUNTIME_STATE", str(state))
+    calls = []
+
+    def fake_urlopen(url, timeout):
+        calls.append((url, timeout))
+        return io.BytesIO(
+            json.dumps({"default_generation_settings": {"n_ctx": 131072}}).encode()
+        )
+
+    monkeypatch.setattr(GATEWAY, "urlopen", fake_urlopen)
+
+    models = GATEWAY._discover_local_models()
+
+    assert calls == [("http://127.0.0.1:18092/props", 1.5)]
+    assert models[0]["id"] == "qwen4-test"
+    assert models[0]["context_length"] == 131072
 
 
 def test_nous_api_auth_uses_hermes_refresh_aware_runtime_credentials(monkeypatch) -> None:
