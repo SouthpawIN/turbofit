@@ -69,3 +69,35 @@ def test_windows_installer_gateway_readiness_matches_live_health_schema(monkeypa
         f"`ok` field, found: {sorted(checked) or ['nothing']}"
     )
     assert checked <= set(health)
+
+
+def test_windows_native_route_keeps_custom_model_alias_in_gateway(monkeypatch) -> None:
+    calls = []
+
+    def backend_state(port, expected_model_id=None):
+        calls.append((port, expected_model_id))
+        return "ready"
+
+    monkeypatch.setattr(GATEWAY, "backend_state", backend_state)
+    state = {
+        "active": "hardware-windows-native",
+        "rung_id": "windows-native-qwen4-35b-a3b-iq2xs-4096",
+        "routes": {
+            "main": {
+                "kind": "local",
+                "alias": "qwen4-35b-a3b-iq2xs",
+                "port": 8092,
+            },
+            "aux": {"kind": "shared-main"},
+        },
+    }
+
+    main = GATEWAY._runtime_policy_route(state, "main")
+    aux = GATEWAY._runtime_policy_route(state, "aux")
+
+    assert calls == [(8092, "qwen4-35b-a3b-iq2xs"), (8092, "qwen4-35b-a3b-iq2xs")]
+    assert main["alias"] == "qwen4-35b-a3b-iq2xs"
+    assert main["runtime_profile"] == "hardware-windows-native"
+    assert main["runtime_rung"] == "windows-native-qwen4-35b-a3b-iq2xs-4096"
+    assert aux["alias"] == "qwen4-35b-a3b-iq2xs"
+    assert aux["mode"] == "shared-main"
