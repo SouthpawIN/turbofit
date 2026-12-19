@@ -22,6 +22,9 @@ from typing import Callable
 ENDPOINT_NAME = "lifecycle-endpoint.json"
 STATE_NAME = "lifecycle-state.json"
 MAX_BODY_BYTES = 65536
+# A load refused because the card cannot hold it. Distinct from "error": the
+# recipe is fine and the controller is fine, the GPU is full.
+INSUFFICIENT_VRAM = "insufficient-vram"
 # Leases older than this are treated as abandoned by a dead holder instead of
 # orphaning every future owner. Recent leases still fail closed: the holder may
 # be alive and its residency must be reconciled by the operator.
@@ -186,9 +189,19 @@ class IdleLifecycle:
                 self._record_state(role, "ready")
         except Exception as exc:
             flight["error"] = exc
+            # A refusal the backend can name publishes its own residency state
+            # (with the reason and the recipe it applies to); anything else is a
+            # plain error. The retry cooldown stays short so the wake succeeds on
+            # its own the moment the card has room again.
+            declared = getattr(exc, "residency_state", None)
             with self._lock:
                 self._wake_retry_after[role] = self.clock() + 5.0
-                self._record_state(role, "error")
+                if declared:
+                    self._record_state(role, declared, message=str(exc),
+                                       backing_model=getattr(exc, "alias", None),
+                                       context_length=getattr(exc, "context_length", None))
+                else:
+                    self._record_state(role, "error")
             raise
         finally:
             with self._lock:
@@ -226,10 +239,27 @@ class IdleLifecycle:
         with self._lock:
             yield not (self._leases or self._wake_gates or self._orphaned)
 
-    def _record_state(self, role, state):
-        previous = self._observations.get(role, {})
-        self._observations[role] = dict(previous, residency=state,
-                                       observed_at=self.wall(), _monotonic=self.clock())
+    def _record_state(self, role, state, *, message=None, backing_model=None,
+                      context_length=None):
+        """Publish one role observation, plus what a refusal needs to be readable.
+
+        ``message`` carries the reason a role is not resident (a card admission
+        refusal states its own arithmetic), and the binding fields let
+        ``observe`` keep that reason across ticks for the same bound recipe.
+        """
+        observation = dict(self._observations.get(role, {}))
+        observation["residency"] = state
+        observation["observed_at"] = self.wall()
+        observation["_monotonic"] = self.clock()
+        if message:
+            observation["residency_message"] = str(message)
+        else:
+            observation.pop("residency_message", None)
+        if backing_model:
+            observation["backing_model"] = str(backing_model)
+        if context_length:
+            observation["context_length"] = int(context_length)
+        self._observations[role] = observation
 
     def observe(self, snapshots):
         """Publish owner observations, never restoring telemetry from disk.
@@ -249,13 +279,17 @@ class IdleLifecycle:
                 old = self._observations.get(role, {})
                 state = item["residency"]
                 same = all(old.get(k) == item.get(k) for k in ("backing_model", "context_length"))
+                carried = old.get("residency")
                 if same and state == "unknown":
-                    if old.get("residency") in {"idle", "error"}:
-                        state = old["residency"]
+                    if carried in {"idle", "error", INSUFFICIENT_VRAM}:
+                        state = carried
                     elif old.get("residency") == "ready":
                         state = "error"
                 self._observations[role] = dict(item)
-                self._record_state(role, state)
+                self._record_state(
+                    role, state,
+                    message=old.get("residency_message") if state != item["residency"] else None,
+                )
 
     def status(self):
         with self._lock:
