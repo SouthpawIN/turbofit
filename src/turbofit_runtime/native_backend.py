@@ -14,14 +14,50 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Optional, Sequence
 
 from .artifacts import inspect_artifact
 from .backend import CampaignBackend
+from .gpu import GPUSample, fit_per_card, probe_gpus
+from .native_lifecycle import INSUFFICIENT_VRAM
 from .recipes import RecipeBook, ResolvedComponent
 from .reconciler import ReconcileError, ReconcilerState
 from .routes import RuntimeResolutions, build_route_state, publish_route_state
 from .runtime_profile import LAUNCHER_SYSTEMD_UNIT, AuxMode, Turbofile
+
+
+class InsufficientVRAMError(ReconcileError):
+    """The target card cannot hold this load: refuse instead of loading into OOM.
+
+    Raised before any child is spawned, so a shortage costs a clear refusal
+    rather than a llama-server started into a CUDA OOM retry loop. Carries the
+    arithmetic that produced the refusal and the role binding (alias plus
+    context) so the lifecycle can publish ``insufficient-vram`` for this exact
+    recipe instead of a generic ``error``.
+    """
+
+    residency_state = INSUFFICIENT_VRAM
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        role: str,
+        alias: str,
+        context_length: int,
+        gpu: int,
+        required_mb: int,
+        margin_mb: int,
+        free_mb: int,
+    ) -> None:
+        super().__init__(message)
+        self.role = role
+        self.alias = alias
+        self.context_length = int(context_length)
+        self.gpu = gpu
+        self.required_mb = required_mb
+        self.margin_mb = margin_mb
+        self.free_mb = free_mb
 
 
 @dataclass(frozen=True)
@@ -252,11 +288,15 @@ class NativeRuntimeBackend:
         clock: Callable[[], float] = time.monotonic,
         verification_timeout_s: float = 900.0,
         identity_reader: Callable[[int], Optional[str]] | None = None,
+        vram_probe: Callable[[], Sequence[GPUSample]] | None = None,
+        vram_margin_mb: int = 1024,
     ) -> None:
         if current_state.profile_id != profile.id:
             raise ValueError("backend state profile does not match profile")
         if verification_timeout_s < 0:
             raise ValueError("verification_timeout_s must be non-negative")
+        if isinstance(vram_margin_mb, bool) or not isinstance(vram_margin_mb, int) or vram_margin_mb < 0:
+            raise ValueError("vram_margin_mb must be a non-negative integer")
         self.profile = profile
         self.resolutions = resolutions
         self.recipe_book = recipe_book
@@ -268,6 +308,12 @@ class NativeRuntimeBackend:
         self.sleep = sleep
         self.clock = clock
         self.verification_timeout_s = verification_timeout_s
+        # Card admission: the resolution's measured ``expected_vram_mb`` is the
+        # real residency of the recipe on that card (weights plus KV, not the
+        # weights buffer alone), and the margin covers the CUDA context and
+        # allocator fragmentation on top of a measured peak.
+        self.vram_probe = vram_probe or probe_gpus
+        self.vram_margin_mb = vram_margin_mb
         self._identity_reader: Callable[[int], Optional[str]] = (
             identity_reader or process_start_identity
         )
@@ -645,6 +691,9 @@ class NativeRuntimeBackend:
                 and resident.command == component.command
                 and self._is_owned(resident) and self._healthy(resident) and self._is_owned(resident)):
             return
+        # Admission precedes the stop: replace nothing, and spawn nothing, for a
+        # load the card cannot hold.
+        self._admit(role, item, component)
         if not self._stop(role):
             raise ReconcileError("cannot replace unhealthy owned runtime")
         try:
@@ -787,13 +836,56 @@ class NativeRuntimeBackend:
             return {"main": roles["main"]}
         return roles
 
+    def _admit(self, role: str, item: dict[str, int | str], component: ResolvedComponent) -> None:
+        """Refuse a resident load the target card cannot hold.
+
+        The requirement is the resolution's measured ``expected_vram_mb`` for
+        this role's recipe (weights plus KV plus draft state as measured on the
+        card), plus ``vram_margin_mb``. A card that cannot be read is not
+        evidence of a shortage, so an unreadable probe launches as before;
+        only a positive shortfall refuses.
+        """
+        required = item.get("expected_vram_mb")
+        if isinstance(required, bool) or not isinstance(required, int) or required <= 0:
+            return
+        card = int(component.gpu) if str(component.gpu).isdigit() else 0
+        try:
+            snapshot = tuple(self.vram_probe())
+        except (OSError, ValueError, subprocess.SubprocessError):
+            snapshot = ()
+        if not any(sample.gpu == card for sample in snapshot):
+            print(json.dumps({"warning": "vram admission unchecked; no sample for card",
+                              "role": role, "gpu": card}, sort_keys=True),
+                  file=sys.stderr, flush=True)
+            return
+        fit = fit_per_card(
+            {card: int(required)}, snapshot, safety_floor_mb=self.vram_margin_mb, live=True
+        ).cards[card]
+        if fit.fits:
+            return
+        free_mb = fit.budget_mb + self.vram_margin_mb
+        raise InsufficientVRAMError(
+            f"insufficient VRAM for {component.alias} on GPU{card}: "
+            f"needs {fit.required_mb} MiB plus {self.vram_margin_mb} MiB margin, "
+            f"{free_mb} MiB free; refusing to load",
+            role=role,
+            alias=component.alias,
+            context_length=int(item.get("context") or component.context),
+            gpu=card,
+            required_mb=fit.required_mb,
+            margin_mb=self.vram_margin_mb,
+            free_mb=free_mb,
+        )
+
     def activate_local(self, rung_id: str) -> None:
         rung = next((item for item in self.profile.rungs if item.id == rung_id), None)
         if rung is None or rung.aux_mode is AuxMode.API:
             raise ReconcileError(f"invalid local rung: {rung_id}")
         unit = self._unit_rung(rung)
-        self.reset_managed()
         if unit is not None:
+            # Externally managed unit rungs own their artifacts and launch
+            # recipe; do not require native resolutions before starting them.
+            self.reset_managed()
             if not self._unit_active(unit) and not self._systemctl("start", unit):
                 raise ReconcileError(f"could not start declared unit {unit}")
             if not self._wait_unit_healthy(rung):
@@ -802,10 +894,17 @@ class NativeRuntimeBackend:
             self._target_aux_mode = rung.aux_mode
             return
         roles = self._launch_roles(rung)
+        launches = {role: (item, self._component(role, item, rung.context))
+                    for role, item in roles.items()}
+        # Admit before reset_managed(): a rung that cannot fit must not cost the
+        # model that is currently serving.
+        for role, (item, component) in launches.items():
+            self._admit(role, item, component)
+        self.reset_managed()
         for role in ("aux", "main"):
-            item = roles.get(role)
-            if item is not None:
-                self._start(self._component(role, item, rung.context))
+            launch = launches.get(role)
+            if launch is not None:
+                self._start(launch[1])
         self._target_rung_id = rung_id
 
     def activate_api(self, main_policy: str, aux_policy: str) -> None:

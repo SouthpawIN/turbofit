@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from turbofit_runtime import native_backend as nb
+from turbofit_runtime.gpu import GPUSample
 from turbofit_runtime.native_backend import NativeRuntimeBackend, OwnedRuntime
 from turbofit_runtime.profile_io import load_yaml_profile
 from turbofit_runtime.recipes import RecipeBook
@@ -33,6 +34,10 @@ def backend(tmp_path: Path, identity_reader=None) -> NativeRuntimeBackend:
         manager_port=8092,
         current_state=ReconcilerState(profile.id, 0, "local:main", "local:main"),
         verification_timeout_s=0,
+        vram_probe=lambda: tuple(
+            GPUSample(gpu=index, total_mb=24576, used_mb=0, free_mb=24576, utilization_pct=0)
+            for index in (0, 1)
+        ),
         **kwargs,
     )
 

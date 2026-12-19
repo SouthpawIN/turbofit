@@ -642,6 +642,7 @@ def provider_model_metadata():
             route = routes.get("main")
         backing = None
         residency = "unknown"
+        residency_message = None
         freshness = {"age_s": None, "max_age_s": 15.0, "stale": True}
         observed_at = None
         if isinstance(route, dict) and route.get("kind") == "local":
@@ -665,11 +666,19 @@ def provider_model_metadata():
                                          "stale": fresh.get("stale") is not False or age > maximum}
                             observed_at = stamp
                             if not freshness["stale"] and observation.get("residency") in {
-                                "ready", "loading", "idle", "error", "unknown"
+                                "ready", "loading", "idle", "error", "unknown",
+                                "insufficient-vram",
                             }:
                                 residency = observation["residency"]
+                                message = observation.get("residency_message")
+                                if isinstance(message, str) and message:
+                                    # A named refusal (card admission) is more
+                                    # useful to an operator than the bare state.
+                                    residency_message = message
         result[role] = {"role": role, "backing_model": backing, "residency": residency,
                         "mode": mode, "observed_at": observed_at, "freshness": freshness}
+        if residency_message:
+            result[role]["residency_message"] = residency_message
     return result
 
 
