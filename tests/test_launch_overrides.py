@@ -128,6 +128,31 @@ def test_slot_similarity_and_parallel_overrides_are_typed() -> None:
     assert flag_value(aux.command, "--ctx-checkpoints") == "32"
 
 
+def test_poll_launch_overrides_emit_exact_flags() -> None:
+    data = book().data
+    data["models"]["test-main"]["launch_overrides"] = {
+        "poll": 0,
+        "spec_draft_poll": 0,
+    }
+    component = RecipeBook(data, platform_name="linux", backend_name="cuda").resolve_named(
+        "t", "test-main", "test-aux", 262_144
+    ).components[1]
+
+    assert flag_value(component.command, "--poll") == "0"
+    assert flag_value(component.command, "--spec-draft-poll") == "0"
+
+
+@pytest.mark.parametrize("key", ["poll", "spec_draft_poll"])
+@pytest.mark.parametrize("bad", ["0", -1, True])
+def test_poll_launch_overrides_reject_invalid_values(key: str, bad: object) -> None:
+    data = book().data
+    data["models"]["test-main"]["launch_overrides"] = {key: bad}
+    with pytest.raises(ValueError, match=f"launch override {key}"):
+        RecipeBook(data, platform_name="linux", backend_name="cuda").resolve_named(
+            "t", "test-main", "test-aux", 262_144
+        )
+
+
 # --- TF-2: independent role contexts ----------------------------------------
 
 

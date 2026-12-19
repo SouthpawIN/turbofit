@@ -47,9 +47,12 @@ LAUNCH_OVERRIDE_FLAGS: dict[str, tuple[str, ...]] = {
     "no_context_shift": ("--no-context-shift",),
     "cache_type_k": ("--cache-type-k",),
     "cache_type_v": ("--cache-type-v",),
+    "poll": ("--poll",),
+    "spec_draft_poll": ("--spec-draft-poll",),
 }
 _LAUNCH_OVERRIDE_INT_KEYS = frozenset({"threads", "threads_batch", "parallel", "checkpoints", "mtp_n_max",
-                                     "batch_size", "ubatch_size", "cache_ram", "cache_reuse"})
+                                     "batch_size", "ubatch_size", "cache_ram", "cache_reuse",
+                                     "poll", "spec_draft_poll"})
 _LAUNCH_OVERRIDE_FLOAT_KEYS = frozenset({"slot_similarity"})
 _LAUNCH_OVERRIDE_STR_KEYS = frozenset({"cache_type_k", "cache_type_v"})
 _LAUNCH_OVERRIDE_BOOL_KEYS = frozenset({"no_context_shift", "no_perf"})
@@ -846,6 +849,8 @@ class RecipeBook:
             ("slot_similarity", "--slot-prompt-similarity"),
             ("cache_type_k", "--cache-type-k"),
             ("cache_type_v", "--cache-type-v"),
+            ("poll", "--poll"),
+            ("spec_draft_poll", "--spec-draft-poll"),
         ):
             if override_key in launch_overrides:
                 value = launch_overrides[override_key]
