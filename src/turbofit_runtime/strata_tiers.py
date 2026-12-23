@@ -869,10 +869,13 @@ def context_slug(context: int) -> str:
 
 
 def tier_for_vram(vram_gb: float) -> int:
-    """The hardware tier a VRAM figure belongs to (largest tier <= the figure)."""
+    """The hardware tier a VRAM figure belongs to, honoring Auto's VRAM tolerance."""
+    from .recommend import vram_reporting_tolerance_mb
+
+    reported_mb = float(vram_gb) * 1024
     tier = 0
     for candidate in TIERS:
-        if float(vram_gb) >= candidate:
+        if reported_mb >= candidate * 1024 - vram_reporting_tolerance_mb(candidate):
             tier = candidate
     return tier
 

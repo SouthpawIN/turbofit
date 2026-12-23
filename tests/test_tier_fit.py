@@ -45,6 +45,13 @@ def test_missing_shard_without_a_listing_is_reported_incomplete() -> None:
     assert complete is False
 
 
+def test_windows_vulkan_8176_mib_maps_to_8gb_but_8175_does_not() -> None:
+    from turbofit_runtime.strata_tiers import tier_for_vram
+
+    assert tier_for_vram(8176 / 1024) == 8
+    assert tier_for_vram(8175 / 1024) == 0
+
+
 def test_fit_floor_is_64k_and_never_32k() -> None:
     budget = tier_budget_bytes(8)
     weights = budget - kv_bytes(MIN_CONTEXT) - 1
