@@ -10,6 +10,7 @@ This is the headless path when Hermes Dashboard is blocked or Desktop has no `/t
 - Git, CMake, and Ninja
 - Visual Studio Build Tools with C++ support
 - NVIDIA CUDA toolkit for `-Backend cuda`; otherwise use `-Backend cpu`
+- Vulkan requires `-Backend vulkan` and an explicit `-Binary` pointing to a working Vulkan `llama-server.exe`; this installer does not build the Vulkan backend
 
 ## One-shot path
 
@@ -42,7 +43,22 @@ Prefer Dashboard **Turbofit → Apply** when possible so selection matches curre
 6. registers **TurbofitRuntime** + **TurbofitGateway** as limited user scheduled tasks;
 7. verifies model and gateway health before returning.
 
-Advanced users may pass `-Binary`, `-Model`, `-Context`, `-Port`, or `-GatewayPort` explicitly. Set `TURBOFIT_MODEL_ROOT` to override the default `%USERPROFILE%\Models\storage\gguf` destination.
+Advanced users may pass `-Binary`, `-Context`, `-Port`, or `-GatewayPort` explicitly. A custom `-Model` must be paired with `-ModelAlias`; the installer uses that same alias for both llama-server and the gateway route, and fails rather than silently routing to a mismatched model. Optional `-GpuLayers`, `-Fit`, `-CpuMoeLayers`, and `-Device` pass explicit launch settings (defaults preserve the existing behavior). Set `TURBOFIT_MODEL_ROOT` to override the default `%USERPROFILE%\Models\storage\gguf` destination.
+
+### Explicit Qwen4 GGUF candidate (Vulkan)
+
+This example shows an opt-in, **text-only** Qwen4-35B-A3B IQ2_XS setup using settings from a Windows/RX 6600 Vulkan smoke run; it does not configure the Qwen4 vision projector. It is **not** an Auto recommendation or a general hardware guarantee; a standalone model run does not establish a gateway route until a real request succeeds through `http://127.0.0.1:8091`. Use a Vulkan-capable binary verified for the target machine.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\install-windows-native-service.ps1 `
+  -Backend vulkan `
+  -Binary "C:\path\to\llama-server.exe" `
+  -Model "$env:USERPROFILE\Models\storage\gguf\Qwen4-35B-A3B\Qwen4-35B-A3B-IQ2_XS.gguf" `
+  -ModelAlias qwen4-35b-a3b-iq2xs `
+  -Context 4096 -GpuLayers 999 -Fit off -CpuMoeLayers 20 -Device Vulkan0
+```
+
+This intentionally replaces the installer-managed main route and uses the default runtime/gateway ports (8092/8091) and scheduled-task names. Run it only when deliberately switching that Windows service, after resolving any existing runtime/port ownership. It does not promote Qwen4 in the recommendation policy; success still requires a real completion through the configured gateway.
 
 ## Health check
 

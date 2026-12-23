@@ -2,6 +2,11 @@
 param(
     [Parameter(Mandatory = $false)] [string] $Binary,
     [Parameter(Mandatory = $false)] [string] $Model,
+    [Parameter(Mandatory = $false)] [string] $ModelAlias,
+    [ValidateRange(0, 999)] [int] $CpuMoeLayers = 0,
+    [ValidatePattern("^(auto|[0-9]+)$")] [string] $GpuLayers = "auto",
+    [ValidateSet("on", "off")] [string] $Fit = "on",
+    [Parameter(Mandatory = $false)] [string] $Device,
     [ValidateRange(1, 65535)] [int] $Port = 8092,
     [ValidateRange(1, 65535)] [int] $GatewayPort = 8091,
     [ValidateSet("cuda", "vulkan", "cpu")] [string] $Backend = "cuda",
@@ -41,8 +46,17 @@ if (-not $Model) {
     $ModelRoot = if ($env:TURBOFIT_MODEL_ROOT) { $env:TURBOFIT_MODEL_ROOT } else { Join-Path $env:USERPROFILE "Models\storage\gguf" }
     $Model = Join-Path $ModelRoot "Bonsai-27B\Bonsai-27B-Q1_0.gguf"
 }
+if ($PSBoundParameters.ContainsKey("Model") -ne $PSBoundParameters.ContainsKey("ModelAlias")) {
+    throw "Pass -Model and -ModelAlias together so the server and gateway route cannot diverge."
+}
+if (-not $PSBoundParameters.ContainsKey("Model")) {
+    $ModelAlias = "bonsai-27b-1bit-128k-main"
+}
+if ([string]::IsNullOrWhiteSpace($ModelAlias)) {
+    throw "ModelAlias must not be empty"
+}
 if (-not (Test-Path -LiteralPath $Model -PathType Leaf)) {
-    throw "Model is missing; run scripts/download-artifacts --family bonsai-27b first: $Model"
+    throw "Model is missing: $Model"
 }
 
 New-Item -ItemType Directory -Force -Path $InstallRoot | Out-Null
@@ -56,6 +70,11 @@ $GatewayLogPath = Join-Path $InstallRoot "gateway.log"
 $config = [ordered]@{
     binary = (Resolve-Path -LiteralPath $Binary).Path
     model = (Resolve-Path -LiteralPath $Model).Path
+    alias = $ModelAlias
+    cpu_moe_layers = $CpuMoeLayers
+    gpu_layers = $GpuLayers
+    fit = $Fit
+    device = $Device
     port = $Port
     context = $Context
     backend = $Backend
@@ -70,14 +89,20 @@ $arguments = @(
     "--model", $config.model,
     "--host", "127.0.0.1",
     "--port", [string]$config.port,
-    "--alias", "bonsai-27b-1bit-128k-main",
+    "--alias", $config.alias,
     "--ctx-size", [string]$config.context,
-    "--gpu-layers", $(if ($config.backend -eq "cpu") { "0" } else { "auto" }),
-    "--fit", "on",
+    "--gpu-layers", $(if ($config.backend -eq "cpu") { "0" } else { $config.gpu_layers }),
+    "--fit", $config.fit,
     "--flash-attn", "auto",
     "--jinja",
     "--metrics"
 )
+if ($config.cpu_moe_layers -gt 0) {
+    $arguments += @("--n-cpu-moe", [string]$config.cpu_moe_layers)
+}
+if (-not [string]::IsNullOrWhiteSpace([string]$config.device)) {
+    $arguments += @("--device", [string]$config.device)
+}
 $nativeErrorPreference = $ErrorActionPreference
 $ErrorActionPreference = "Continue"
 & $config.binary @arguments *>> $config.log
@@ -88,13 +113,17 @@ exit $exitCode
 $launcher = $launcher.Replace("__CONFIG__", $ConfigPath.Replace("'", "''"))
 Set-Content -LiteralPath $LauncherPath -Value $launcher -Encoding UTF8
 
+$RungId = "windows-native-$ModelAlias-$Context"
+if ($ModelAlias -eq "bonsai-27b-1bit-128k-main" -and $Context -eq 131072) {
+    $RungId = "local-bonsai-131072"
+}
 $routes = [ordered]@{
     schema = "turbofit.runtime-routes/v1"
     active = "hardware-windows-native"
-    rung_id = "local-bonsai-131072"
+    rung_id = $RungId
     rung_index = 0
     routes = [ordered]@{
-        main = [ordered]@{ kind = "local"; alias = "bonsai-27b-1bit-128k-main"; port = $Port }
+        main = [ordered]@{ kind = "local"; alias = $ModelAlias; port = $Port }
         aux = [ordered]@{ kind = "shared-main" }
     }
 }
