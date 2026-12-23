@@ -90,7 +90,7 @@ def test_model_catalog_pins_every_source_revision() -> None:
     # upstream, so the family could never be fetched or measured and was retired rather than left in the
     # catalog as a name that resolves to nothing. The count is asserted exactly so a silent deletion or a
     # silent addition both fail here.
-    assert len(catalog.models) == 86  # Carwin Nano's two aux-only entries retired: Maple is the only auxiliary
+    assert len(catalog.models) == 104  # 86 + 18 GSQ-RCO / abliterated roster entries added 2026-12-23
     assert all(len(model.revision) == 40 for model in catalog.models)
 
 

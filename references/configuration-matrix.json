@@ -2100,6 +2100,384 @@
       "auxiliary": "maple-preview-tq2",
       "context": 1048576,
       "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-gsq-rco-q3k--maple-preview-tq2--64k",
+      "main": "qwen4-35b-a3b-gsq-rco-q3k",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-gsq-rco-q3k--maple-preview-tq2--128k",
+      "main": "qwen4-35b-a3b-gsq-rco-q3k",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-gsq-rco-q3k--maple-preview-tq2--262k",
+      "main": "qwen4-35b-a3b-gsq-rco-q3k",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-gsq-rco-q3k--maple-preview-tq2--1m",
+      "main": "qwen4-35b-a3b-gsq-rco-q3k",
+      "auxiliary": "maple-preview-tq2",
+      "context": 1048576,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-abliterated--maple-preview-tq2--64k",
+      "main": "qwen4-35b-a3b-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-abliterated--maple-preview-tq2--128k",
+      "main": "qwen4-35b-a3b-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-abliterated--maple-preview-tq2--262k",
+      "main": "qwen4-35b-a3b-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen4-35b-a3b-abliterated--maple-preview-tq2--1m",
+      "main": "qwen4-35b-a3b-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 1048576,
+      "status": "candidate"
+    },
+    {
+      "id": "inkling-2-mini-gsq-rco-iq3s--maple-preview-tq2--64k",
+      "main": "inkling-2-mini-gsq-rco-iq3s",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "inkling-2-mini-gsq-rco-iq3s--maple-preview-tq2--128k",
+      "main": "inkling-2-mini-gsq-rco-iq3s",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "inkling-2-mini-gsq-rco-iq3s--maple-preview-tq2--262k",
+      "main": "inkling-2-mini-gsq-rco-iq3s",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "inkling-2-mini-gsq-rco-iq3s--maple-preview-tq2--1m",
+      "main": "inkling-2-mini-gsq-rco-iq3s",
+      "auxiliary": "maple-preview-tq2",
+      "context": 1048576,
+      "status": "candidate"
+    },
+    {
+      "id": "inkling-2-mini-abliterated--maple-preview-tq2--64k",
+      "main": "inkling-2-mini-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "inkling-2-mini-abliterated--maple-preview-tq2--128k",
+      "main": "inkling-2-mini-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "inkling-2-mini-abliterated--maple-preview-tq2--262k",
+      "main": "inkling-2-mini-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "inkling-2-mini-abliterated--maple-preview-tq2--1m",
+      "main": "inkling-2-mini-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 1048576,
+      "status": "candidate"
+    },
+    {
+      "id": "glm-5-3-flash-gsq-rco-35--maple-preview-tq2--64k",
+      "main": "glm-5-3-flash-gsq-rco-35",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "glm-5-3-flash-gsq-rco-35--maple-preview-tq2--128k",
+      "main": "glm-5-3-flash-gsq-rco-35",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "glm-5-3-flash-abliterated--maple-preview-tq2--64k",
+      "main": "glm-5-3-flash-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "glm-5-3-flash-abliterated--maple-preview-tq2--128k",
+      "main": "glm-5-3-flash-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "deepseek-v4-1-flash-1017-coder-gsq--maple-preview-tq2--64k",
+      "main": "deepseek-v4-1-flash-1017-coder-gsq",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "deepseek-v4-1-flash-1017-coder-gsq--maple-preview-tq2--128k",
+      "main": "deepseek-v4-1-flash-1017-coder-gsq",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "deepseek-v4-1-flash-1017-coder-gsq--maple-preview-tq2--262k",
+      "main": "deepseek-v4-1-flash-1017-coder-gsq",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "deepseek-v4-1-flash-1017-abliterated--maple-preview-tq2--64k",
+      "main": "deepseek-v4-1-flash-1017-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "deepseek-v4-1-flash-1017-abliterated--maple-preview-tq2--128k",
+      "main": "deepseek-v4-1-flash-1017-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "deepseek-v4-1-flash-1017-abliterated--maple-preview-tq2--262k",
+      "main": "deepseek-v4-1-flash-1017-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "deepseek-v4-1-flash-1017-uncensored-gsq--maple-preview-tq2--64k",
+      "main": "deepseek-v4-1-flash-1017-uncensored-gsq",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "deepseek-v4-1-flash-1017-uncensored-gsq--maple-preview-tq2--128k",
+      "main": "deepseek-v4-1-flash-1017-uncensored-gsq",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "deepseek-v4-1-flash-1017-uncensored-gsq--maple-preview-tq2--262k",
+      "main": "deepseek-v4-1-flash-1017-uncensored-gsq",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen3-8-27b-abliterated--maple-preview-tq2--64k",
+      "main": "qwen3-8-27b-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen3-8-27b-abliterated--maple-preview-tq2--128k",
+      "main": "qwen3-8-27b-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen3-8-27b-abliterated--maple-preview-tq2--262k",
+      "main": "qwen3-8-27b-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen3-8-27b-abliterated--maple-preview-tq2--1m",
+      "main": "qwen3-8-27b-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 1048576,
+      "status": "candidate"
+    },
+    {
+      "id": "arete-27b-gsq-rco--maple-preview-tq2--64k",
+      "main": "arete-27b-gsq-rco",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "arete-27b-gsq-rco--maple-preview-tq2--128k",
+      "main": "arete-27b-gsq-rco",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "nanbeige-33b-heretic-gsq--maple-preview-tq2--64k",
+      "main": "nanbeige-33b-heretic-gsq",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "nanbeige-33b-heretic-gsq--maple-preview-tq2--128k",
+      "main": "nanbeige-33b-heretic-gsq",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "lfm2-5-24b-a2b-gsq--maple-preview-tq2--64k",
+      "main": "lfm2-5-24b-a2b-gsq",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "lfm2-5-24b-a2b-gsq--maple-preview-tq2--128k",
+      "main": "lfm2-5-24b-a2b-gsq",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "lfm3-omni-2b-abliterated--maple-preview-tq2--64k",
+      "main": "lfm3-omni-2b-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen3-5-35b-a3b-abliterated--maple-preview-tq2--64k",
+      "main": "qwen3-5-35b-a3b-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen3-5-35b-a3b-abliterated--maple-preview-tq2--128k",
+      "main": "qwen3-5-35b-a3b-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "qwen3-5-35b-a3b-abliterated--maple-preview-tq2--262k",
+      "main": "qwen3-5-35b-a3b-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "laguna-s2-1-abliterated--maple-preview-tq2--64k",
+      "main": "laguna-s2-1-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "laguna-s2-1-abliterated--maple-preview-tq2--128k",
+      "main": "laguna-s2-1-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "laguna-s2-1-abliterated--maple-preview-tq2--262k",
+      "main": "laguna-s2-1-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "laguna-s2-1-abliterated--maple-preview-tq2--1m",
+      "main": "laguna-s2-1-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 1048576,
+      "status": "candidate"
+    },
+    {
+      "id": "glm-5-2-abliterated--maple-preview-tq2--64k",
+      "main": "glm-5-2-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "glm-5-2-abliterated--maple-preview-tq2--128k",
+      "main": "glm-5-2-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "glm-5-2-abliterated--maple-preview-tq2--262k",
+      "main": "glm-5-2-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
+    },
+    {
+      "id": "glm-5-2-abliterated--maple-preview-tq2--1m",
+      "main": "glm-5-2-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 1048576,
+      "status": "candidate"
+    },
+    {
+      "id": "ternary-bonsai-2-27b-abliterated--maple-preview-tq2--64k",
+      "main": "ternary-bonsai-2-27b-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 65536,
+      "status": "candidate"
+    },
+    {
+      "id": "ternary-bonsai-2-27b-abliterated--maple-preview-tq2--128k",
+      "main": "ternary-bonsai-2-27b-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 131072,
+      "status": "candidate"
+    },
+    {
+      "id": "ternary-bonsai-2-27b-abliterated--maple-preview-tq2--262k",
+      "main": "ternary-bonsai-2-27b-abliterated",
+      "auxiliary": "maple-preview-tq2",
+      "context": 262144,
+      "status": "candidate"
     }
   ]
 }

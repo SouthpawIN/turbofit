@@ -174,6 +174,58 @@ FAMILY_RULES: tuple[FamilyRule, ...] = (
         ),
     ),
     FamilyRule(
+        family="GLM 5.3 Flash GSQ-RCO",
+        recipe_alias="glm-5-3-flash-gsq-rco",
+        min_vram_gb=24,
+        min_ram_gib=None,
+        documented_models=frozenset({"glm-5-3-flash-gsq-rco-35"}),
+        source=(
+            "pfeifferj/GLM-5.3-Flash-GSQ-RCO-GGUF card: 3.5bit build 137.07 GB "
+            "with BF16 vision projector; pack-derived RAM floor"
+        ),
+    ),
+    FamilyRule(
+        family="GLM 5.3 Flash Abliterated",
+        recipe_alias="glm-5-3-flash-abliterated",
+        min_vram_gb=24,
+        min_ram_gib=None,
+        documented_models=frozenset({"glm-5-3-flash-abliterated"}),
+        source=(
+            "huihui-ai/Huihui-GLM-5.3-Flash-abliterated-GGUF card: UD-Q4_K_XL "
+            "served through Strata; pack-derived RAM floor"
+        ),
+    ),
+    FamilyRule(
+        family="DeepSeek V4.1 Flash Coder GSQ-RCO",
+        recipe_alias="qwen3-8-flash-next-strata",
+        min_vram_gb=96,
+        min_ram_gib=None,
+        source=(
+            "ISTA-DASLab DeepSeek V4.1 Flash 1017 Coder GSQ-RCO card: Coder "
+            "IQ2_XXS 67.17 GiB + Engram; same 96 GB+ Strata rung as DeepSeek V4.1 Flash"
+        ),
+    ),
+    FamilyRule(
+        family="DeepSeek V4.1 Flash Abliterated",
+        recipe_alias="qwen3-8-flash-next-strata",
+        min_vram_gb=96,
+        min_ram_gib=None,
+        source=(
+            "huihui-ai DeepSeek V4.1 Flash 1017 abliterated card: UD-IQ1_M; "
+            "same 96 GB+ Strata rung as DeepSeek V4.1 Flash"
+        ),
+    ),
+    FamilyRule(
+        family="DeepSeek V4.1 Flash Uncensored GSQ-RCO",
+        recipe_alias="qwen3-8-flash-next-strata",
+        min_vram_gb=96,
+        min_ram_gib=None,
+        source=(
+            "AtomicChat DeepSeek V4.1 Flash 1017 Uncensored GSQ-RCO card: "
+            "IQ2_XXS, runs with Strata; same 96 GB+ Strata rung"
+        ),
+    ),
+    FamilyRule(
         family="Darwin 180B RSI",
         recipe_alias="darwin-180b-rsi-strata",
         min_vram_gb=96,

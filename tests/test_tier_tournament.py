@@ -154,9 +154,14 @@ def test_192gb_and_above_keep_qwen_candidates_and_fit_is_honest() -> None:
         assert any("qwen3-8-" in item for item in by_tier[vram]["candidates"])
 
     # A large IQ1_M checkpoint (112 GiB) cannot be ranked below the 128 GB band.
+    # Smaller DeepSeek quants (the Coder GSQ-RCO IQ2_XXS, 67 GiB) may fit
+    # earlier bands; the fit check below still proves every listed row fits.
     for vram in (8, 12, 16, 24, 32, 48, 64, 96):
-        assert all("deepseek" not in item for item in by_tier[vram]["candidates"])
-    assert any("deepseek" in item for item in by_tier[128]["candidates"])
+        assert all(
+            "deepseek-v4-1-flash-1017-iq1m" not in item
+            for item in by_tier[vram]["candidates"]
+        )
+    assert any("deepseek-v4-1-flash-1017-iq1m" in item for item in by_tier[128]["candidates"])
 
     # Every listed main only ever appears in a band its weights + 64K KV fit.
     weights = {key: value["weight_bytes"] for key, value in footprints["models"].items()}
