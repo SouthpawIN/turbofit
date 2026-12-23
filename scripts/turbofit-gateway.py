@@ -695,7 +695,13 @@ def _live_n_ctx(route):
     """Read the running llama-server n_ctx. Main and aux must share this window."""
     base_url = str((route or {}).get("base_url") or "").rstrip("/")
     if not base_url:
-        return None
+        try:
+            port = int((route or {}).get("port") or 0)
+        except (TypeError, ValueError):
+            return None
+        if not 0 < port <= 65535 or port == SELF_PORT:
+            return None
+        base_url = f"http://127.0.0.1:{port}"
     try:
         with urlopen(base_url + "/props", timeout=1.5) as handle:
             data = json.loads(handle.read().decode())
