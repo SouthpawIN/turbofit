@@ -298,11 +298,27 @@ def _compatibility(
             compatible = True
             reason = "MrTrenchTrucker Turbohaul Manager on Linux NVIDIA CUDA"
     elif spec.engine_id == "strata":
-        # Strata 0.2.10 ships signed Windows installers, a notarized macOS dmg
-        # (Metal), Linux x86_64 and Linux ARM64 (DGX Spark), plus Intel SYCL --
-        # and 8 GB cards start at 128K context. The old Linux-x86_64-CUDA-only
-        # rule refused machines Strata now runs on.
-        accelerator = bool(backends & {"cuda", "rocm", "metal", "sycl", "vulkan"})
+        # Match the backend to Strata's actual package: CUDA/ROCm on Linux and
+        # Windows, Linux SYCL for Intel, and Metal on Apple Silicon. Windows' AMD
+        # inventory probe reports Vulkan rather than HIP, so accept Vulkan only
+        # when the device vendor confirms the packaged AMD HIP route. Vulkan by
+        # itself is not a Strata backend (notably, Windows Intel Arc is unsupported).
+        amd_vulkan_inventory = (
+            os_name in {"linux", "windows"}
+            and any(
+                device.backend == "vulkan" and device.vendor.lower() == "amd"
+                for device in hardware.devices
+            )
+        )
+        platform_backends = {
+            "linux": {"cuda", "rocm", "sycl"},
+            "windows": {"cuda", "rocm"},
+            "darwin": {"metal"},
+        }
+        accelerator = (
+            bool(backends & platform_backends.get(os_name, set()))
+            or amd_vulkan_inventory
+        )
         linux_or_dgx = os_name == "linux" and architecture in {
             "x86_64", "amd64", "aarch64", "arm64",
         }
@@ -311,10 +327,16 @@ def _compatibility(
         if not (linux_or_dgx or windows or mac):
             reason = "Strata requires Linux (x86_64/ARM64), Windows or Apple Silicon"
         elif not accelerator:
-            reason = "Strata needs a CUDA, ROCm, Metal, SYCL or Vulkan accelerator"
+            reason = (
+                "Strata needs CUDA, ROCm/HIP, Linux SYCL or Apple Metal; "
+                "Vulkan inventory is accepted only for AMD HIP devices"
+            )
         else:
             compatible = True
-            reason = "Niko1221 Strata 0.2.10 (DFlash2 drafter, expert tiering, 8 GB+ cards)"
+            if amd_vulkan_inventory and not (backends & platform_backends.get(os_name, set())):
+                reason = "Niko1221 Strata AMD HIP package (Windows/Linux inventory backend is Vulkan)"
+            else:
+                reason = "Niko1221 Strata (DFlash2 drafter, expert tiering, 8 GB+ cards)"
     elif spec.engine_id == "prism-llama.cpp":
         compatible = os_name in {"linux", "windows", "darwin"}
         reason = "PrismML llama.cpp fork (CUDA, Metal, CPU)" if compatible else "Prism llama.cpp requires Linux, Windows, or macOS"
