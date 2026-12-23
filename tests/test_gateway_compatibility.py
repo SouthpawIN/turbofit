@@ -38,6 +38,16 @@ class FakeUpstream(BaseHTTPRequestHandler):
         captured["payload"] = json.loads(self.rfile.read(length) or b"{}")
         captured["path"] = self.path
         mode = captured.setdefault("mode", "sse")
+        if mode == "reject_reasoning_effort" and "reasoning_effort" in captured["payload"]:
+            body = json.dumps({
+                "error": {"message": "unsupported reasoning_effort"}
+            }).encode()
+            self.send_response(400)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if mode == "error":
             body = json.dumps({"error": {"message": "boom"}}).encode()
             self.send_response(500)
@@ -143,6 +153,49 @@ def test_tf3_no_policy_leaves_reasoning_fields_untouched(fake_stack):
     response = post(client, payload)
     response.read()
     assert "thinking_budget_tokens" not in captured["payload"]
+
+
+def test_forced_off_main_route_drops_generic_reasoning_effort(
+    fake_stack, monkeypatch
+):
+    monkeypatch.setattr(GATEWAY, "MAIN_ENABLE_THINKING", False)
+    client, captured = fake_stack
+    captured["mode"] = "reject_reasoning_effort"
+    response = post(
+        client,
+        {
+            "model": "active:main",
+            "messages": [{"role": "user", "content": "hi"}],
+            "reasoning_effort": "medium",
+        },
+    )
+    assert response.status == 200
+    response.read()
+    forwarded = captured["payload"]
+    assert forwarded["think"] is False
+    assert forwarded["chat_template_kwargs"]["enable_thinking"] is False
+    assert "reasoning_effort" not in forwarded
+
+
+def test_explicitly_disabled_template_drops_generic_reasoning_effort(
+    fake_stack, monkeypatch
+):
+    monkeypatch.setattr(GATEWAY, "MAIN_ENABLE_THINKING", True)
+    client, captured = fake_stack
+    response = post(
+        client,
+        {
+            "model": "active:main",
+            "messages": [{"role": "user", "content": "hi"}],
+            "reasoning_effort": "low",
+            "chat_template_kwargs": {"enable_thinking": False},
+        },
+    )
+    assert response.status == 200
+    response.read()
+    forwarded = captured["payload"]
+    assert forwarded["chat_template_kwargs"]["enable_thinking"] is False
+    assert "reasoning_effort" not in forwarded
 
 
 def test_tf3_explicit_caller_controls_are_preserved_not_squashed(
