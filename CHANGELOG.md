@@ -2,6 +2,29 @@
 
 ## Unreleased — placement is a policy now, and the goal is one document
 
+- **Eighteen GSQ-RCO, best-GGUF and abliterated variants joined the roster, each quant picked
+  from its model card.** Qwen4-35B-A3B adds ISTA-DASLab's GSQ-RCO **Q3_K** (the card's
+  recommendation, 15.47 GiB) and SC117's abliterated GSQ-RCO **IQ3_S**; Inkling 2 Mini adds
+  ISTA-DASLab's GSQ-RCO **IQ3_S** ("Recommended; closest to the base model", 10.64 GiB) and
+  huihui-ai's abliterated GSQ-RCO **IQ3_S**; GLM 5.3 Flash adds pfeifferj's GSQ-RCO **3.5bit**
+  (the better-perplexity build, 127.66 GiB) and huihui-ai's abliterated **UD-Q4_K_XL**; DeepSeek
+  V4.1 Flash 1017 adds ISTA-DASLab's Coder GSQ-RCO **IQ2_XXS**, huihui-ai's abliterated
+  **UD-IQ1_M** and AtomicChat's uncensored GSQ-RCO **IQ2_XXS**; plus Qwen 3.8 27B abliterated
+  GSQ-RCO **IQ3_S** (+MTP), Arete 27B GSQ-RCO **IQ3_S** (the card's ⭐ pick), Nanbeige 4.3 33B
+  Heretic GSQ-RCO **IQ3_M** (the card's "Recommended Flagship"), LFM2.5 24B-A2B Uncensored
+  GSQ-RCO **IQ3_XS** (the card's recommendation), LFM3 Omni 2B abliterated **Q4_K_M**, Qwen 3.5
+  35B-A3B abliterated **Q4_K_M**, Laguna S2.1 abliterated **Q4_K**, GLM 5.2 abliterated
+  **UD-IQ1_M**, and Ternary Bonsai 2 27B Abliterated v2 **PQ2_0 (MTP)**. Families with no
+  GSQ-RCO repo keep their GGUF entries (Flint, Qwen 3.6/3.5, MiniMax M3, Nemotron Bolt 74B,
+  GLM 5.2, Cyber-Tiel, Maple); Darwin 180B's only GSQ-RCO is a different R3 checkpoint, so it
+  was not conflated with the RSI entry. All eighteen are selectable alternatives in
+  `ALLOWED_MAIN`; no band default and no ladder rung changed. Catalog is 104 variants / 354
+  matrix rows; artifact manifest, footprints and tier tournaments regenerated at pinned
+  revisions. The manifest rebuild also restored three projector links the older file had
+  dropped (`qwen3-8-27b-gsq-rco-iq2s`, `qwen3-8-27b-gsq-rco-iq2xs`,
+  `ternary-bonsai-2-27b-f16`), each adding its mmproj to `weight_bytes` — the previous
+  figures understated those three by one projector.
+
 - **TurboFit Check no longer mistakes arbitrary Vulkan devices for a Strata backend.** Strata uses
   CUDA/ROCm on Linux and Windows, SYCL on Linux, and Metal on Apple Silicon. Windows/Linux AMD
   inventory may surface only as Vulkan even though Strata uses HIP there, so that proxy is now

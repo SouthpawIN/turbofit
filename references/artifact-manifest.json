@@ -1,7 +1,98 @@
 {
   "schema": "turbofit.artifact-manifest/v1",
-  "generated_at": "2026-12-07T12:56:53.899805+00:00",
+  "generated_at": "2026-12-23T00:36:55.689397+00:00",
   "artifacts": [
+    {
+      "destination": "Arete 27B Uncensored V2/arete-v2-Q4_K_M.gguf",
+      "families": [
+        "arete-27b-uncensored-v2"
+      ],
+      "repo_id": "SargeDev/Arete-27B-Uncensored-V2-GGUF",
+      "revision": "41f719aa5be73310453c6a85e9f659ad26761656",
+      "path": "arete-v2-Q4_K_M.gguf",
+      "sha256": "ca36764097e013ed997596a6a62f7d3363431729594e453aaaf0e077f472fadb",
+      "size_bytes": 16810714496
+    },
+    {
+      "destination": "Arete-27B-GSQ-RCO/Arete-27B-GSQ-RCO-IQ3_S.gguf",
+      "families": [
+        "arete-27b-gsq-rco"
+      ],
+      "repo_id": "UraionLabs/Arete-27B-GSQ-RCO-GGUF",
+      "revision": "7d7978f0e5bc8a8edad0011ab34dfc4de3b73226",
+      "path": "Arete-27B-GSQ-RCO-IQ3_S.gguf",
+      "sha256": "0875cd1cea78ae79b3719009ad6bd78f22a3723b7fcade7e0f67356263050015",
+      "size_bytes": 11771547072
+    },
+    {
+      "destination": "Arete-27B-GSQ-RCO/mmproj-Arete-27B-BF16.gguf",
+      "families": [
+        "arete-27b-gsq-rco"
+      ],
+      "repo_id": "UraionLabs/Arete-27B-GSQ-RCO-GGUF",
+      "revision": "7d7978f0e5bc8a8edad0011ab34dfc4de3b73226",
+      "path": "mmproj-Arete-27B-BF16.gguf",
+      "sha256": "fac34047f11392760117cadc7121e3db56955bd7f8553c6e1e1cc2ac3a3494bc",
+      "size_bytes": 931145856
+    },
+    {
+      "destination": "Arete-27B/NousResearch_Arete-27B-Q3_K_S.gguf",
+      "families": [
+        "arete-27b-q3"
+      ],
+      "repo_id": "bartowski/NousResearch_Arete-27B-GGUF",
+      "revision": "9762c8502a79bd2b8634735d75f426b9febe092c",
+      "path": "NousResearch_Arete-27B-Q3_K_S.gguf",
+      "sha256": "d8d70f021c5bbbe0fa550434058798574d41beeaf79a80a5bead73b65716cd00",
+      "size_bytes": 12500900864
+    },
+    {
+      "destination": "Arete-27B/NousResearch_Arete-27B-Q4_K_M.gguf",
+      "families": [
+        "arete-27b-q4"
+      ],
+      "repo_id": "bartowski/NousResearch_Arete-27B-GGUF",
+      "revision": "9762c8502a79bd2b8634735d75f426b9febe092c",
+      "path": "NousResearch_Arete-27B-Q4_K_M.gguf",
+      "sha256": "6f186a1fe0c4f741acb3a35b5df96bc2fc7279651f48500246e56079418f091b",
+      "size_bytes": 17203416064
+    },
+    {
+      "destination": "Arete-27B/NousResearch_Arete-27B-Q5_K_M.gguf",
+      "families": [
+        "arete-27b-q5"
+      ],
+      "repo_id": "bartowski/NousResearch_Arete-27B-GGUF",
+      "revision": "9762c8502a79bd2b8634735d75f426b9febe092c",
+      "path": "NousResearch_Arete-27B-Q5_K_M.gguf",
+      "sha256": "c55830a7b604295bef54703760daacef18f5bda4902383bf9099e69c5a376c0c",
+      "size_bytes": 20684893184
+    },
+    {
+      "destination": "Arete-27B/NousResearch_Arete-27B-Q8_0.gguf",
+      "families": [
+        "arete-27b-q8"
+      ],
+      "repo_id": "bartowski/NousResearch_Arete-27B-GGUF",
+      "revision": "9762c8502a79bd2b8634735d75f426b9febe092c",
+      "path": "NousResearch_Arete-27B-Q8_0.gguf",
+      "sha256": "0eda873a5b19cddb40e598117b6d31f98a0c0bfdc26a4e7b518064a35a03021b",
+      "size_bytes": 28665068544
+    },
+    {
+      "destination": "Arete-27B/mmproj-NousResearch_Arete-27B-f16.gguf",
+      "families": [
+        "arete-27b-q3",
+        "arete-27b-q4",
+        "arete-27b-q5",
+        "arete-27b-q8"
+      ],
+      "repo_id": "bartowski/NousResearch_Arete-27B-GGUF",
+      "revision": "9762c8502a79bd2b8634735d75f426b9febe092c",
+      "path": "mmproj-NousResearch_Arete-27B-f16.gguf",
+      "sha256": "0c9844f4193e2d25642dc62c5921aef23fd71855b8283cb2b2543a77934966f8",
+      "size_bytes": 927607104
+    },
     {
       "destination": "Bonsai-27B/Bonsai-27B-F16.gguf",
       "families": [
@@ -107,6 +198,193 @@
       "size_bytes": 629246880
     },
     {
+      "destination": "Cyber-Tiel-Coder-35B-A3B/Cyber-Tiel-Coder-35B-A3B-UD-IQ3_XXS.gguf",
+      "families": [
+        "cyber-tiel-coder-35b-a3b-ud-iq3-xxs"
+      ],
+      "repo_id": "peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF",
+      "revision": "e59f05c5bda27883c2846bd6163acba3f5e00a8e",
+      "path": "Cyber-Tiel-Coder-35B-A3B-UD-IQ3_XXS.gguf",
+      "sha256": "b6c8ee8debbc344b863709eff1c9e82ce0202851159a61501ee12c2aab65ab48",
+      "size_bytes": 13211177984
+    },
+    {
+      "destination": "Cyber-Tiel-Coder-35B-A3B/Cyber-Tiel-Coder-35B-A3B-UD-IQ4_XS.gguf",
+      "families": [
+        "cyber-tiel-coder-35b-a3b-ud-q8-k-xl"
+      ],
+      "repo_id": "peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF",
+      "revision": "e59f05c5bda27883c2846bd6163acba3f5e00a8e",
+      "path": "Cyber-Tiel-Coder-35B-A3B-UD-IQ4_XS.gguf",
+      "sha256": "7a064f83186ebb058014e5bf7e60a4af96ebb27bdf156080de450d106817153b",
+      "size_bytes": 17730532352
+    },
+    {
+      "destination": "Cyber-Tiel-Coder-35B-A3B/Cyber-Tiel-Coder-35B-A3B-UD-Q3_K_XL.gguf",
+      "families": [
+        "cyber-tiel-coder-35b-a3b-ud-q6-k-xl"
+      ],
+      "repo_id": "peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF",
+      "revision": "e59f05c5bda27883c2846bd6163acba3f5e00a8e",
+      "path": "Cyber-Tiel-Coder-35B-A3B-UD-Q3_K_XL.gguf",
+      "sha256": "1016769b07e0a0032a133158ed449c549c3e31194be9e0bd9843a904a1c4d792",
+      "size_bytes": 16845534208
+    },
+    {
+      "destination": "Cyber-Tiel-Coder-35B-A3B/Cyber-Tiel-Coder-35B-A3B-UD-Q4_K_M.gguf",
+      "families": [
+        "cyber-tiel-coder-35b-a3b-ud-q4-k-xl"
+      ],
+      "repo_id": "peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF",
+      "revision": "e59f05c5bda27883c2846bd6163acba3f5e00a8e",
+      "path": "Cyber-Tiel-Coder-35B-A3B-UD-Q4_K_M.gguf",
+      "sha256": "fb4bc6c873afb6106b5eacc670a06fcd45052228c858de812d0426c8cea536dc",
+      "size_bytes": 22134551552
+    },
+    {
+      "destination": "Cyber-Tiel-Coder-35B-A3B/Cyber-Tiel-Coder-35B-A3B-UD-Q4_K_S.gguf",
+      "families": [
+        "cyber-tiel-coder-35b-a3b-ud-q5-k-xl"
+      ],
+      "repo_id": "peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF",
+      "revision": "e59f05c5bda27883c2846bd6163acba3f5e00a8e",
+      "path": "Cyber-Tiel-Coder-35B-A3B-UD-Q4_K_S.gguf",
+      "sha256": "8ff5f1de2150957002608df69fb617459779fdfeab97f9c2e98a288edbebef1a",
+      "size_bytes": 20893037568
+    },
+    {
+      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
+      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
+      "destination": "Darwin-180B-RSI/MQ-Q5-SSD-PLE-BF16/Darwin-180B-RSI-MQ-Q5-SSD-PLE-BF16-00001-of-00003.gguf",
+      "families": [
+        "darwin-180b-rsi-strata"
+      ],
+      "path": "MQ-Q5-SSD-PLE-BF16/Darwin-180B-RSI-MQ-Q5-SSD-PLE-BF16-00001-of-00003.gguf",
+      "size_bytes": 32066883744,
+      "sha256": "a2e760539586f3c366e8d28843f7237095b0498059b8229b59704a14e4e30479"
+    },
+    {
+      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
+      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
+      "destination": "Darwin-180B-RSI/MQ-Q5-SSD-PLE-BF16/Darwin-180B-RSI-MQ-Q5-SSD-PLE-BF16-00002-of-00003.gguf",
+      "families": [
+        "darwin-180b-rsi-strata"
+      ],
+      "path": "MQ-Q5-SSD-PLE-BF16/Darwin-180B-RSI-MQ-Q5-SSD-PLE-BF16-00002-of-00003.gguf",
+      "size_bytes": 31811595296,
+      "sha256": "9776c2f7e64c33d6621888467e258d3355b6a009622e22e4118a93b49129c4d2"
+    },
+    {
+      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
+      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
+      "destination": "Darwin-180B-RSI/MQ-Q5-SSD-PLE-BF16/Darwin-180B-RSI-MQ-Q5-SSD-PLE-BF16-00003-of-00003.gguf",
+      "families": [
+        "darwin-180b-rsi-strata"
+      ],
+      "path": "MQ-Q5-SSD-PLE-BF16/Darwin-180B-RSI-MQ-Q5-SSD-PLE-BF16-00003-of-00003.gguf",
+      "size_bytes": 19396505568,
+      "sha256": "f4e07c0897781d3c9c191e0e03840c9336397d54a93b0600d8a87e634639b45e"
+    },
+    {
+      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
+      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
+      "destination": "Darwin-180B-RSI/PLE-FP8/ple-fp8-00001-of-00004.bin",
+      "families": [
+        "darwin-180b-rsi-strata"
+      ],
+      "path": "PLE-FP8/ple-fp8-00001-of-00004.bin",
+      "size_bytes": 12800098304,
+      "sha256": "c142a2b9a48e2722b48254755862b40d7a5f353c86f9b171b57c53f253281987"
+    },
+    {
+      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
+      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
+      "destination": "Darwin-180B-RSI/PLE-FP8/ple-fp8-00002-of-00004.bin",
+      "families": [
+        "darwin-180b-rsi-strata"
+      ],
+      "path": "PLE-FP8/ple-fp8-00002-of-00004.bin",
+      "size_bytes": 12800098304,
+      "sha256": "4e939f267346750081964f62d4870482c53b0a14d2b94357a372506338e48794"
+    },
+    {
+      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
+      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
+      "destination": "Darwin-180B-RSI/PLE-FP8/ple-fp8-00003-of-00004.bin",
+      "families": [
+        "darwin-180b-rsi-strata"
+      ],
+      "path": "PLE-FP8/ple-fp8-00003-of-00004.bin",
+      "size_bytes": 12800098304,
+      "sha256": "3970d23f4267e554a42e28c942b829244a9a2478a13d1b07553c82889b567670"
+    },
+    {
+      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
+      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
+      "destination": "Darwin-180B-RSI/PLE-FP8/ple-fp8-00004-of-00004.bin",
+      "families": [
+        "darwin-180b-rsi-strata"
+      ],
+      "path": "PLE-FP8/ple-fp8-00004-of-00004.bin",
+      "size_bytes": 12800098304,
+      "sha256": "e6e7b80b5833e2f5273682720603237a117756f8911e9a8695566290e4615a4f"
+    },
+    {
+      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
+      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
+      "destination": "Darwin-180B-RSI/PLE-FP8/ple-fp8-weight-scale.bf16.bin",
+      "families": [
+        "darwin-180b-rsi-strata"
+      ],
+      "path": "PLE-FP8/ple-fp8-weight-scale.bf16.bin",
+      "size_bytes": 2,
+      "sha256": "04777a33e7b513e33f2d1232226f575f290746c992717c6e79233a6903790521"
+    },
+    {
+      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
+      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
+      "destination": "Darwin-180B-RSI/PLE-FP8/ple-manifest.json",
+      "families": [
+        "darwin-180b-rsi-strata"
+      ],
+      "path": "PLE-FP8/ple-manifest.json",
+      "size_bytes": 83031,
+      "sha256": "2d8691368642a43a39d4008007b323e980194989a49428176d01645e54c2b0e6"
+    },
+    {
+      "destination": "Flint 40B-A2.5B Abliterated/Flint-40B-A2.5B-abliterated-Q4_K_M.gguf",
+      "families": [
+        "flint-40b-abliterated"
+      ],
+      "repo_id": "dima6312/Flint-40B-A2.5B-abliterated-GGUF",
+      "revision": "1be756925ce786f5d7eb10725195764a46d596fc",
+      "path": "Flint-40B-A2.5B-abliterated-Q4_K_M.gguf",
+      "sha256": "5ac7c931803a9fff117c5cde1cda6b7bd840f5678b28a31cfe77870e9c201cf7",
+      "size_bytes": 24166842272
+    },
+    {
+      "destination": "Flint-40A2.5B/Flint-40B-A2.5B-abliterated-Q4_K_M.gguf",
+      "families": [
+        "flint-40a2-5b-mix12g"
+      ],
+      "repo_id": "dima6312/Flint-40B-A2.5B-abliterated-GGUF",
+      "revision": "1be756925ce786f5d7eb10725195764a46d596fc",
+      "path": "Flint-40B-A2.5B-abliterated-Q4_K_M.gguf",
+      "sha256": "5ac7c931803a9fff117c5cde1cda6b7bd840f5678b28a31cfe77870e9c201cf7",
+      "size_bytes": 24166842272
+    },
+    {
+      "destination": "Flint-40A2.5B/Flint-40B-A2.5B-abliterated-Q5_K_M.gguf",
+      "families": [
+        "flint-40a2-5b-mix24g"
+      ],
+      "repo_id": "dima6312/Flint-40B-A2.5B-abliterated-GGUF",
+      "revision": "1be756925ce786f5d7eb10725195764a46d596fc",
+      "path": "Flint-40B-A2.5B-abliterated-Q5_K_M.gguf",
+      "sha256": "ebfb6ca6c90d31566476679ddb9507614fdef1da94797d9a707034f5d71615be",
+      "size_bytes": 28314255264
+    },
+    {
       "destination": "GLM-5.2-2.788bpw/GLM-5.2-GGUF-2.788bpw-muzzy-imatrix.gguf",
       "families": [
         "glm-5-2-2-788bpw"
@@ -116,6 +394,171 @@
       "path": "GLM-5.2-GGUF-2.788bpw-muzzy-imatrix.gguf",
       "sha256": "ab7c20106e1a84540f8151062db1c2d6fab71fbc119d8d44af68552ccfa0bd19",
       "size_bytes": 262521465440
+    },
+    {
+      "destination": "GLM-5.2-Abliterated/UD-IQ1_M/GLM-5.2-UD-IQ1_M-00001-of-00006.gguf",
+      "families": [
+        "glm-5-2-abliterated"
+      ],
+      "repo_id": "huihui-ai/Huihui-GLM-5.2-abliterated-GGUF",
+      "revision": "87fd8afeb98985ad50dfd311bd6f250105cf397a",
+      "path": "UD-IQ1_M/GLM-5.2-UD-IQ1_M-00001-of-00006.gguf",
+      "sha256": "e16a262199ae650398bd154d7dc108a7bd03da07bfafc51dc410dc0b68d9a258",
+      "size_bytes": 9423744
+    },
+    {
+      "destination": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF/Qwen3.8-27B-GSQ-RCO-IQ2_S-mtp.gguf",
+      "families": [
+        "qwen3-8-27b-gsq-rco-iq2s"
+      ],
+      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
+      "revision": "d562806dbafae37109975e970aae91b43e73b440",
+      "path": "Qwen3.8-27B-GSQ-RCO-IQ2_S-mtp.gguf",
+      "sha256": "e6406238a5cc0043775cd1963b6f9e5b8707400276e38d9fde742304906b1330",
+      "size_bytes": 9607981120
+    },
+    {
+      "destination": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF/Qwen3.8-27B-GSQ-RCO-IQ2_XS-mtp.gguf",
+      "families": [
+        "qwen3-8-27b-gsq-rco-iq2xs"
+      ],
+      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
+      "revision": "d562806dbafae37109975e970aae91b43e73b440",
+      "path": "Qwen3.8-27B-GSQ-RCO-IQ2_XS-mtp.gguf",
+      "sha256": "f3369f8d36968ab7dd12f5ff11452680aef9371aa19c9922d22ccd5e58c2d9c8",
+      "size_bytes": 8771311680
+    },
+    {
+      "destination": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF/Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf",
+      "families": [
+        "qwen3-8-27b-gsq-rco-iq3s"
+      ],
+      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
+      "revision": "d562806dbafae37109975e970aae91b43e73b440",
+      "path": "Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf",
+      "sha256": "58fd826723939933dc86f45b7fe04545cbc2de1c70f6fe2cdd3858c87a98c12f",
+      "size_bytes": 12120016960
+    },
+    {
+      "destination": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF/Qwen3.8-27B-GSQ-RCO-IQ3_XXS-mtp.gguf",
+      "families": [
+        "qwen3-8-27b-gsq-rco-iq3xxs"
+      ],
+      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
+      "revision": "d562806dbafae37109975e970aae91b43e73b440",
+      "path": "Qwen3.8-27B-GSQ-RCO-IQ3_XXS-mtp.gguf",
+      "sha256": "63f29a2189a6b4cc31f81e093d3856ad293a5583114439f41ae1ed7af4093262",
+      "size_bytes": 10442827840
+    },
+    {
+      "destination": "Inkling-2-Mini-Abliterated/Huihui-Inkling-2-Mini-abliterated-GSQ-RCO-IQ3_S.gguf",
+      "families": [
+        "inkling-2-mini-abliterated"
+      ],
+      "repo_id": "huihui-ai/Huihui-Inkling-2-Mini-abliterated-GGUF",
+      "revision": "6d8e0e402357e249dca44ff401f6aac1a0bda256",
+      "path": "GSQ-RCO/Huihui-Inkling-2-Mini-abliterated-GSQ-RCO-IQ3_S.gguf",
+      "sha256": "2c687e58494b6822d64a5b0a02b41e5e65a8e251aa6356f9122677cd8430c28a",
+      "size_bytes": 11432116480
+    },
+    {
+      "destination": "Inkling-2-Mini-GSQ-RCO/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+      "families": [
+        "inkling-2-mini-gsq-rco-iq3s"
+      ],
+      "repo_id": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+      "revision": "8b0c21abbd86a247864dfe7053506a0cd05441bb",
+      "path": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+      "sha256": "8a3515374c3cd9b65a1677b17e805bb1e32df8e98756e5f0d2fe1837d62aa4cb",
+      "size_bytes": 11425259648
+    },
+    {
+      "destination": "Inkling-2-Mini-GSQ-RCO/mmproj-Inkling-2-Mini-BF16.gguf",
+      "families": [
+        "inkling-2-mini-gsq-rco-iq3s"
+      ],
+      "repo_id": "ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+      "revision": "8b0c21abbd86a247864dfe7053506a0cd05441bb",
+      "path": "mmproj-Inkling-2-Mini-BF16.gguf",
+      "sha256": "4f8608d079a581c585b502b456630d935066e2382c53aa4b2aef0a231505b4ba",
+      "size_bytes": 641806176
+    },
+    {
+      "destination": "Inkling-2-Small",
+      "families": [
+        "inkling-2-small"
+      ],
+      "repo_id": "thinkingmachines/Inkling-2-Small",
+      "revision": "ef5bf64c1b8e7d0e57b284e10c6891f8db6304c4",
+      "path": "",
+      "sha256": "snapshot:ef5bf64c1b8e7d0e57b284e10c6891f8db6304c4",
+      "size_bytes": 393489000000
+    },
+    {
+      "destination": "LFM2.5 24B-A2B Uncensored/LFM2.5-24B-A2B-Uncensored-AD-Q4_K_M.gguf",
+      "families": [
+        "lfm2-5-24b-a2b-uncensored"
+      ],
+      "repo_id": "AtomicChat/LFM2.5-24B-A2B-Uncensored-GGUF",
+      "revision": "b0f357bb729bcf03269e7f138cd4d30060515dee",
+      "path": "LFM2.5-24B-A2B-Uncensored-AD-Q4_K_M.gguf",
+      "sha256": "17a5de7f9718d8f6133ef08579d35845dd69bb51f329204ead0fc0ee97a75a41",
+      "size_bytes": 15359771360
+    },
+    {
+      "destination": "LFM2.5-24B-A2B-GSQ-RCO/LFM2.5-24B-A2B-GSQ-RCO-IQ3_XS.gguf",
+      "families": [
+        "lfm2-5-24b-a2b-gsq"
+      ],
+      "repo_id": "abenzerps/LFM2.5-24B-A2B-Uncensored-GSQ-RCO-GGUF",
+      "revision": "cd214d2dcffa7ec08b7622c9ddd246c86612c789",
+      "path": "LFM2.5-24B-A2B-GSQ-RCO-IQ3_XS.gguf",
+      "sha256": "e506e02c72bf58a74fb763fd922fecdd3b5ce1c2518187186c8bc8a921f8abb9",
+      "size_bytes": 10535010720
+    },
+    {
+      "destination": "LFM3 Omni 2B Abliterated/LFM3-Omni-2B-abliterated.Q4_K_M.gguf",
+      "families": [
+        "lfm3-omni-2b-abliterated"
+      ],
+      "repo_id": "mradermacher/LFM3-Omni-2B-abliterated-GGUF",
+      "revision": "2b275ea6d6fe5408fb12b7cde70ae1ed5a2cddab",
+      "path": "LFM3-Omni-2B-abliterated.Q4_K_M.gguf",
+      "sha256": "2b71f7da03b3640a2d2ebac22ae7ed4abc3338480d6556ea49dc9a7225cb8c75",
+      "size_bytes": 1099631680
+    },
+    {
+      "destination": "LFM3 Omni 2B/LFM3-Omni-2B-Q4_K_M.gguf",
+      "families": [
+        "lfm3-omni-2b-q4"
+      ],
+      "repo_id": "LiquidAI/LFM3-Omni-2B-GGUF",
+      "revision": "d508b88f08a5b4286f2d2805a6a8d69a0ff44c72",
+      "path": "LFM3-Omni-2B-Q4_K_M.gguf",
+      "sha256": "9f8d30e9d4fd7a9349d586e077988229b3ca0a0e4ad730897563d1eccc9893e2",
+      "size_bytes": 1099630080
+    },
+    {
+      "destination": "LFM3 Omni 2B/mmproj-LFM3-Omni-2B-Q4_K_M.gguf",
+      "families": [
+        "lfm3-omni-2b-q4"
+      ],
+      "repo_id": "LiquidAI/LFM3-Omni-2B-GGUF",
+      "revision": "d508b88f08a5b4286f2d2805a6a8d69a0ff44c72",
+      "path": "mmproj-LFM3-Omni-2B-Q4_K_M.gguf",
+      "sha256": "0a746c0794782a16d4456b230c2a0b5888a2d94a6677211edbed7d7a4177a39a",
+      "size_bytes": 291586720
+    },
+    {
+      "destination": "Laguna-S-2.1-Abliterated/Laguna-S-2.1-abliterated-Q4_K.gguf",
+      "families": [
+        "laguna-s2-1-abliterated"
+      ],
+      "repo_id": "huihui-ai/Huihui-Laguna-S-2.1-abliterated-GGUF",
+      "revision": "e7e8b1dc3df8036c2f9f20f622b4202160d004bc",
+      "path": "Laguna-S-2.1-abliterated-Q4_K.gguf",
+      "sha256": "ebb5b5b6944d4de59fe96c320bc4ed443ca6fac461e9ad4e1f119fb568a32541",
+      "size_bytes": 68248760416
     },
     {
       "destination": "Laguna-S-2.1/laguna-s-2.1-F16.gguf",
@@ -138,6 +581,17 @@
       "path": "laguna-s-2.1-Q4_K_M.gguf",
       "sha256": "7da520c5f44bc3c79d4eeebfd1151ba7114c5d7568e72a995638417093c5753f",
       "size_bytes": 75173103200
+    },
+    {
+      "destination": "Maple-Preview/maple-tq2_0.gguf",
+      "families": [
+        "maple-preview-tq2"
+      ],
+      "repo_id": "stamsam/maple-preview-gguf",
+      "revision": "0afcb98771d39ab4de25252ee006ea9f9eab1920",
+      "path": "maple-tq2_0.gguf",
+      "sha256": "09d219202562dbd17722dc8e3273527a021182ab7f892c2a06aac459a8f3a090",
+      "size_bytes": 5454482432
     },
     {
       "destination": "MiniMax-M3/UD-Q4_K_M/MiniMax-M3-UD-Q4_K_M-00001-of-00007.gguf",
@@ -217,93 +671,304 @@
       "size_bytes": 18751471744
     },
     {
-      "destination": "Ternary-Bonsai-27B/Ternary-Bonsai-27B-F16.gguf",
+      "destination": "Nanbeige4.3-33B-Heretic/Nanbeige-4.3-33B-Heretic-GSQ-RCO-IQ3_M.gguf",
       "families": [
-        "ternary-bonsai-27b-fp16",
-        "ternary-bonsai-27b-fp16-dspark-bf16",
-        "ternary-bonsai-27b-fp16-dspark-q4",
-        "ternary-bonsai-27b-fp16-vision-bf16",
-        "ternary-bonsai-27b-fp16-vision-bf16-dspark-q4",
-        "ternary-bonsai-27b-fp16-vision-dspark"
+        "nanbeige-33b-heretic-gsq"
       ],
-      "repo_id": "prism-ml/Ternary-Bonsai-27B-gguf",
-      "revision": "abbae723028d71be674e71e1a71201a6f43fab22",
-      "path": "Ternary-Bonsai-27B-F16.gguf",
-      "sha256": "f659ca3dd7e28ada5d8b5f3637862d0d51ef433bde032ec4c8990ed27c91a385",
-      "size_bytes": 53808280640
+      "repo_id": "Luni/Nanbeige-4.3-33B-Heretic-GSQ-RCO-GGUF",
+      "revision": "b4bc44411fcc6722e5d8fea1210039f14738f085",
+      "path": "Nanbeige-4.3-33B-Heretic-GSQ-RCO-IQ3_M.gguf",
+      "sha256": "70576aab5ffaefcdd1e8234f6cd9b204ff3aeeaaa0d0568e1674087aee4485ce",
+      "size_bytes": 15236145728
     },
     {
-      "destination": "Ternary-Bonsai-27B/Ternary-Bonsai-27B-Q2_0.gguf",
+      "destination": "Nanbeige4.3-33B/Nanbeige4.3-33B-GSQ-RCO-IQ3_XS.gguf",
       "families": [
-        "ternary-bonsai-27b",
-        "ternary-bonsai-27b-compact-vision-bf16",
-        "ternary-bonsai-27b-compact-vision-bf16-dspark-bf16",
-        "ternary-bonsai-27b-compact-vision-bf16-dspark-q4",
-        "ternary-bonsai-27b-dspark",
-        "ternary-bonsai-27b-dspark-bf16"
+        "nanbeige-33b-iq3xs"
       ],
-      "repo_id": "prism-ml/Ternary-Bonsai-27B-gguf",
-      "revision": "abbae723028d71be674e71e1a71201a6f43fab22",
-      "path": "Ternary-Bonsai-27B-Q2_0.gguf",
-      "sha256": "868c11714cf8fe47f5ec9eeb2be0ab1a337112886f92ee0ede6b855c4fa31757",
-      "size_bytes": 7165121600
+      "repo_id": "abenzerps/Nanbeige4.3-33B-GSQ-RCO-GGUF",
+      "revision": "76c254c0f736c65acdf9444ce9e15d8d654ad9c0",
+      "path": "Nanbeige4.3-33B-GSQ-RCO-IQ3_XS.gguf",
+      "sha256": "5f21cd1215500c39cf403de7892c773fb8dbd252d272ccab5eb0377132160179",
+      "size_bytes": 14809050208
     },
     {
-      "destination": "Ternary-Bonsai-27B/Ternary-Bonsai-27B-dspark-Q4_1.gguf",
+      "destination": "Nanbeige4.3-33B/Nanbeige4.3-33B-GSQ-RCO-IQ4_XS.gguf",
       "families": [
-        "ternary-bonsai-27b-compact-vision-bf16-dspark-q4",
-        "ternary-bonsai-27b-dspark",
-        "ternary-bonsai-27b-fp16-dspark-q4",
-        "ternary-bonsai-27b-fp16-vision-bf16-dspark-q4"
+        "nanbeige-33b-iq4xs"
       ],
-      "repo_id": "prism-ml/Ternary-Bonsai-27B-gguf",
-      "revision": "abbae723028d71be674e71e1a71201a6f43fab22",
-      "path": "Ternary-Bonsai-27B-dspark-Q4_1.gguf",
-      "sha256": "c4810091d244eddc61a0cc4966e584b0959f141e3c66c0d371a6652d9f647da9",
-      "size_bytes": 1946393568
+      "repo_id": "abenzerps/Nanbeige4.3-33B-GSQ-RCO-GGUF",
+      "revision": "76c254c0f736c65acdf9444ce9e15d8d654ad9c0",
+      "path": "Nanbeige4.3-33B-GSQ-RCO-IQ4_XS.gguf",
+      "sha256": "70398568d04d414360cb6c6d6808deb74c54594b7f405497f350e8ad9f025701",
+      "size_bytes": 18691697760
     },
     {
-      "destination": "Ternary-Bonsai-27B/Ternary-Bonsai-27B-dspark-bf16.gguf",
+      "destination": "Nemotron Bolt 74B Abliterated/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-Abliterated-24GB.gguf",
       "families": [
-        "ternary-bonsai-27b-compact-vision-bf16-dspark-bf16",
-        "ternary-bonsai-27b-dspark-bf16",
-        "ternary-bonsai-27b-fp16-dspark-bf16",
-        "ternary-bonsai-27b-fp16-vision-dspark"
+        "nemotron-bolt-74b-abliterated"
       ],
-      "repo_id": "prism-ml/Ternary-Bonsai-27B-gguf",
-      "revision": "abbae723028d71be674e71e1a71201a6f43fab22",
-      "path": "Ternary-Bonsai-27B-dspark-bf16.gguf",
-      "sha256": "d5ce05b0e7e23804279fb0b451e330e71c06d977657802a0e22d71433f30dbad",
-      "size_bytes": 7291885792
+      "repo_id": "BoldingBuilds/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-Abliterated-24GB-GGUF",
+      "revision": "b6360e7379899484c800116f6bcf85448fc4925b",
+      "path": "NVIDIA-Nemotron-3.5-Bolt-74B-A9B-Abliterated-24GB.gguf",
+      "sha256": "666250fc4f8c07bfbdde5e80785cc69fd1c208f12ccdf8d988d472e3ee24ddcc",
+      "size_bytes": 22018326528
     },
     {
-      "destination": "Ternary-Bonsai-27B/Ternary-Bonsai-27B-mmproj-BF16.gguf",
+      "destination": "Nemotron Bolt 74B-A9B/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB.gguf",
       "families": [
-        "ternary-bonsai-27b",
-        "ternary-bonsai-27b-compact-vision-bf16",
-        "ternary-bonsai-27b-compact-vision-bf16-dspark-bf16",
-        "ternary-bonsai-27b-compact-vision-bf16-dspark-q4",
-        "ternary-bonsai-27b-dspark",
-        "ternary-bonsai-27b-fp16-vision-bf16",
-        "ternary-bonsai-27b-fp16-vision-bf16-dspark-q4",
-        "ternary-bonsai-27b-fp16-vision-dspark"
+        "nemotron-bolt-74b-24gb"
       ],
-      "repo_id": "prism-ml/Ternary-Bonsai-27B-gguf",
-      "revision": "abbae723028d71be674e71e1a71201a6f43fab22",
-      "path": "Ternary-Bonsai-27B-mmproj-BF16.gguf",
-      "sha256": "acaf5b55d24ebd38c71fa220dc58c9a36776ec543b17728a4b322fc8d92f1de4",
-      "size_bytes": 931145760
+      "repo_id": "nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF",
+      "revision": "e0fecb69cb3e5e4c5e8a056fa2aec98c78e91246",
+      "path": "NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB.gguf",
+      "sha256": "91d63363e782c8a3d5f4be42816eba8e0d42dd2530bd07a7d0d2dc440599af75",
+      "size_bytes": 22018326528
     },
     {
-      "destination": "Maple-Preview/maple-tq2_0.gguf",
+      "destination": "Nemotron Bolt 74B-A9B/mmproj-NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB.gguf",
       "families": [
-        "maple-preview-tq2"
+        "nemotron-bolt-74b-24gb"
       ],
-      "repo_id": "stamsam/maple-preview-gguf",
-      "revision": "0afcb98771d39ab4de25252ee006ea9f9eab1920",
-      "path": "maple-tq2_0.gguf",
-      "sha256": "09d219202562dbd17722dc8e3273527a021182ab7f892c2a06aac459a8f3a090",
-      "size_bytes": 5454482432
+      "repo_id": "nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF",
+      "revision": "e0fecb69cb3e5e4c5e8a056fa2aec98c78e91246",
+      "path": "mmproj-NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB.gguf",
+      "sha256": "0ee891eadc7bf0cae6289b249c74eb1ef420534351f6ef8b64d49f0ca6a926b0",
+      "size_bytes": 1733692736
+    },
+    {
+      "destination": "POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00001-of-00004.gguf",
+      "families": [
+        "darwin-180b-pocket-q4-xl-strata"
+      ],
+      "repo_id": "FINAL-Bench/POCKET-Darwin-180B-GGUF",
+      "revision": "0a6fbf3e420801c827095c665996850137f9497e",
+      "path": "POCKET-Darwin-180B-UD-Q4_K_XL-00001-of-00004.gguf",
+      "sha256": "8dd7789f02ff62e07f3a4dbd546d21fa6dc45cdbaac367631571d80cac8206a5",
+      "size_bytes": 10946609
+    },
+    {
+      "destination": "POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00002-of-00004.gguf",
+      "families": [
+        "darwin-180b-pocket-q4-xl-strata"
+      ],
+      "repo_id": "FINAL-Bench/POCKET-Darwin-180B-GGUF",
+      "revision": "0a6fbf3e420801c827095c665996850137f9497e",
+      "path": "POCKET-Darwin-180B-UD-Q4_K_XL-00002-of-00004.gguf",
+      "sha256": "8d2a48cace8791b2655173f8b507eb985471834511908006da6b4166b2155794",
+      "size_bytes": 49859583136
+    },
+    {
+      "destination": "POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00003-of-00004.gguf",
+      "families": [
+        "darwin-180b-pocket-q4-xl-strata"
+      ],
+      "repo_id": "FINAL-Bench/POCKET-Darwin-180B-GGUF",
+      "revision": "0a6fbf3e420801c827095c665996850137f9497e",
+      "path": "POCKET-Darwin-180B-UD-Q4_K_XL-00003-of-00004.gguf",
+      "sha256": "0adc56c67b89cbfcaa67780e78fc0a15666ef2a1ebf5cdc51611fc1198ae256f",
+      "size_bytes": 49376141504
+    },
+    {
+      "destination": "POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00004-of-00004.gguf",
+      "families": [
+        "darwin-180b-pocket-q4-xl-strata"
+      ],
+      "repo_id": "FINAL-Bench/POCKET-Darwin-180B-GGUF",
+      "revision": "0a6fbf3e420801c827095c665996850137f9497e",
+      "path": "POCKET-Darwin-180B-UD-Q4_K_XL-00004-of-00004.gguf",
+      "sha256": "0f45b1445b2a4d032d44766936107031d2f503b6bc7eb7fcf80f35232477ab5b",
+      "size_bytes": 12087983520
+    },
+    {
+      "destination": "Qwen 3.5 35B-A3B Abliterated/Huihui-Qwen3.5-35B-A3B-abliterated.Q4_K_M.gguf",
+      "families": [
+        "qwen3-5-35b-a3b-abliterated"
+      ],
+      "repo_id": "mradermacher/Huihui-Qwen3.5-35B-A3B-abliterated-GGUF",
+      "revision": "c7e3d847d132643fbde5fab97a08a48c578043ec",
+      "path": "Huihui-Qwen3.5-35B-A3B-abliterated.Q4_K_M.gguf",
+      "sha256": "f3321b73521fbab3b95c2b05d8ea940042933527d8056f7d1f6c3bf569011cea",
+      "size_bytes": 21169118016
+    },
+    {
+      "destination": "Qwen 3.5 35B-A3B Abliterated/Huihui-Qwen3.5-35B-A3B-abliterated.mmproj-f16.gguf",
+      "families": [
+        "qwen3-5-35b-a3b-abliterated"
+      ],
+      "repo_id": "mradermacher/Huihui-Qwen3.5-35B-A3B-abliterated-GGUF",
+      "revision": "c7e3d847d132643fbde5fab97a08a48c578043ec",
+      "path": "Huihui-Qwen3.5-35B-A3B-abliterated.mmproj-f16.gguf",
+      "sha256": "5d16c59baba77510779993dba610cc771280dfd7301f1d348ecdf50cb6171326",
+      "size_bytes": 899283616
+    },
+    {
+      "destination": "Qwen 3.5 35B-A3B/Qwen3.5-35B-A3B-UD-Q4_K_M.gguf",
+      "families": [
+        "qwen3-5-35b-a3b-q4"
+      ],
+      "repo_id": "unsloth/Qwen3.5-35B-A3B-MTP-GGUF",
+      "revision": "63af8373893a7a73c6dfcb84cb63d815981da5e0",
+      "path": "Qwen3.5-35B-A3B-UD-Q4_K_M.gguf",
+      "sha256": "a20c5a9f0cee94d24af3553e7828df1337c7d24213789911c74e1f4936894936",
+      "size_bytes": 22627735712
+    },
+    {
+      "destination": "Qwen 3.5 35B-A3B/mmproj-F16.gguf",
+      "families": [
+        "qwen3-5-35b-a3b-q4"
+      ],
+      "repo_id": "unsloth/Qwen3.5-35B-A3B-MTP-GGUF",
+      "revision": "63af8373893a7a73c6dfcb84cb63d815981da5e0",
+      "path": "mmproj-F16.gguf",
+      "sha256": "a7ade071fb7bf589befc486621d12e517598c301d63664a123e5f4a4f7235704",
+      "size_bytes": 899283552
+    },
+    {
+      "destination": "Qwen 3.6 35B-A3B Abliterated/Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf",
+      "families": [
+        "qwen3-6-35b-a3b-abliterated"
+      ],
+      "repo_id": "huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF",
+      "revision": "1fbb5305060b5365c84879612a619d0d2c0b137a",
+      "path": "Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf",
+      "sha256": "63b75afb4b68fc61059c78115b580037074de88146e0762f4a496081e410cf81",
+      "size_bytes": 21712409824
+    },
+    {
+      "destination": "Qwen 3.8 27B Unleashed/Qwen3.8-27B-Unleashed-UD-Q4_K_M.gguf",
+      "families": [
+        "qwen3-8-27b-unleashed"
+      ],
+      "repo_id": "outsourc-e/Qwen3.8-27B-Unleashed-GGUF",
+      "revision": "67a999218fd7002f11bf82bc81d6289beea60841",
+      "path": "Qwen3.8-27B-Unleashed-UD-Q4_K_M.gguf",
+      "sha256": "996c66cdd53346c1c8a7db2c61eeb3ff4bd341120469f12a50d79bf32c4ba35d",
+      "size_bytes": 16519489376
+    },
+    {
+      "destination": "Qwen 3.8 Flash Next Abliterated/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-IQ3_S-00001-of-00002.gguf",
+      "families": [
+        "qwen3-8-flash-next-abliterated"
+      ],
+      "repo_id": "SC117/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF",
+      "revision": "90a3350cd800ec1fe0d1660a38414ad9e985782f",
+      "path": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-IQ3_S-00001-of-00002.gguf",
+      "sha256": "40f369eca301ec6ea318dbb671b3132c26a2f0b89aa5458a7051b33215ee296c",
+      "size_bytes": 55063448064
+    },
+    {
+      "destination": "Qwen3.6-35B-A3B/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+      "families": [
+        "qwen3-6-35b-a3b-q4"
+      ],
+      "repo_id": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+      "revision": "5bc3e238d916f48a861bac2f8a1990a0e9b7e98d",
+      "path": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+      "sha256": "0b21525e972670ed59e1812e170b27c26355381f0656ecc4e25617ece7dac58b",
+      "size_bytes": 22663387424
+    },
+    {
+      "destination": "Qwen3.6-35B-A3B/mmproj-F16.gguf",
+      "families": [
+        "qwen3-6-35b-a3b-q4"
+      ],
+      "repo_id": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
+      "revision": "5bc3e238d916f48a861bac2f8a1990a0e9b7e98d",
+      "path": "mmproj-F16.gguf",
+      "sha256": "71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160",
+      "size_bytes": 899283584
+    },
+    {
+      "destination": "Qwen3.8-27B-Abliterated/Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_S-mtp.gguf",
+      "families": [
+        "qwen3-8-27b-abliterated"
+      ],
+      "repo_id": "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF",
+      "revision": "c4b90228246aef7ecc6cb2be9d80575a911a0f3a",
+      "path": "Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_S-mtp.gguf",
+      "sha256": "eea0638e283433e27b0edbd409b552be467a75ecc777d91c51db554c0a644c19",
+      "size_bytes": 12120016416
+    },
+    {
+      "destination": "Qwen3.8-27B-Abliterated/Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_S.gguf",
+      "families": [
+        "qwen3-8-27b-abliterated"
+      ],
+      "repo_id": "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF",
+      "revision": "c4b90228246aef7ecc6cb2be9d80575a911a0f3a",
+      "path": "Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_S.gguf",
+      "sha256": "329e01fc79dc8a49465e40adef8ed925935093b3dc8f7ee6da0c88ac7b5d3692",
+      "size_bytes": 11771546208
+    },
+    {
+      "destination": "Qwen3.8-27B-Abliterated/mmproj-model-bf16.gguf",
+      "families": [
+        "qwen3-8-27b-abliterated"
+      ],
+      "repo_id": "huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF",
+      "revision": "c4b90228246aef7ecc6cb2be9d80575a911a0f3a",
+      "path": "mmproj-model-bf16.gguf",
+      "sha256": "c9a09064683620bea3d3bfed5d4462e1a97a7d2fff7e5045d6862a0a85eeb5b5",
+      "size_bytes": 931145888
+    },
+    {
+      "destination": "Qwen3.8-27B-GSQ-RCO/Qwen3.8-27B-GSQ-RCO-IQ2_S.gguf",
+      "families": [
+        "qwen3-8-27b-gsq-rco-iq2s"
+      ],
+      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
+      "revision": "d562806dbafae37109975e970aae91b43e73b440",
+      "path": "Qwen3.8-27B-GSQ-RCO-IQ2_S.gguf",
+      "sha256": "16c9802111aa9ef3acde465188d6d601f8db128ee3d828ad983a5caca4135ecb",
+      "size_bytes": 9259510912
+    },
+    {
+      "destination": "Qwen3.8-27B-GSQ-RCO/Qwen3.8-27B-GSQ-RCO-IQ2_XS.gguf",
+      "families": [
+        "qwen3-8-27b-gsq-rco-iq2xs"
+      ],
+      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
+      "revision": "d562806dbafae37109975e970aae91b43e73b440",
+      "path": "Qwen3.8-27B-GSQ-RCO-IQ2_XS.gguf",
+      "sha256": "f0ae5006da0ce6225935339e4e989369f94de95d2263cf969519f8420c9ae02c",
+      "size_bytes": 8422841472
+    },
+    {
+      "destination": "Qwen3.8-27B-GSQ-RCO/Qwen3.8-27B-GSQ-RCO-IQ3_S.gguf",
+      "families": [
+        "qwen3-8-27b-gsq-rco-iq3s"
+      ],
+      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
+      "revision": "d562806dbafae37109975e970aae91b43e73b440",
+      "path": "Qwen3.8-27B-GSQ-RCO-IQ3_S.gguf",
+      "sha256": "64b53b64c7aa39f20a7e54bd80582fe595b1d745624ee8a72e92508c0326d810",
+      "size_bytes": 11771546784
+    },
+    {
+      "destination": "Qwen3.8-27B-GSQ-RCO/Qwen3.8-27B-GSQ-RCO-IQ3_XXS.gguf",
+      "families": [
+        "qwen3-8-27b-gsq-rco-iq3xxs"
+      ],
+      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
+      "revision": "d562806dbafae37109975e970aae91b43e73b440",
+      "path": "Qwen3.8-27B-GSQ-RCO-IQ3_XXS.gguf",
+      "sha256": "fdfcb6a29b11188956dfbfd904223588a6c1b77eb250c3e8a36e1bd269df91f7",
+      "size_bytes": 10094357632
+    },
+    {
+      "destination": "Qwen3.8-27B-GSQ-RCO/mmproj-Qwen3.8-27B-BF16.gguf",
+      "families": [
+        "qwen3-8-27b-gsq-rco-iq2s",
+        "qwen3-8-27b-gsq-rco-iq2xs",
+        "qwen3-8-27b-gsq-rco-iq3s",
+        "qwen3-8-27b-gsq-rco-iq3xxs"
+      ],
+      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
+      "revision": "d562806dbafae37109975e970aae91b43e73b440",
+      "path": "mmproj-Qwen3.8-27B-BF16.gguf",
+      "sha256": "13cb7bebccbd04afc8f4090cb949ecf8937cdf7377c5799b1a0c594e7c0d3e16",
+      "size_bytes": 931146528
     },
     {
       "destination": "Qwen3.8-27B-Uncensored-MLX/8-bit/README.md",
@@ -493,773 +1158,37 @@
       "size_bytes": 6722759
     },
     {
-      "destination": "Cyber-Tiel-Coder-35B-A3B/Cyber-Tiel-Coder-35B-A3B-UD-IQ3_XXS.gguf",
+      "destination": "Qwen4-35B-A3B-Abliterated/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-abliterated-00001-of-00002.gguf",
       "families": [
-        "cyber-tiel-coder-35b-a3b-ud-iq3-xxs"
+        "qwen4-35b-a3b-abliterated"
       ],
-      "repo_id": "peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF",
-      "revision": "e59f05c5bda27883c2846bd6163acba3f5e00a8e",
-      "path": "Cyber-Tiel-Coder-35B-A3B-UD-IQ3_XXS.gguf",
-      "sha256": "b6c8ee8debbc344b863709eff1c9e82ce0202851159a61501ee12c2aab65ab48",
-      "size_bytes": 13211177984
+      "repo_id": "SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF",
+      "revision": "6e9fe5b00021fe8b28d062e8467598b855819dc0",
+      "path": "Qwen4-35B-A3B-GSQ-RCO-IQ3_S-abliterated-00001-of-00002.gguf",
+      "sha256": "a1f258fcbb23f8e8aa598e2d42a90fb83268501a7403e4d9c245b5c8d96f8cda",
+      "size_bytes": 16613949728
     },
     {
-      "destination": "Cyber-Tiel-Coder-35B-A3B/Cyber-Tiel-Coder-35B-A3B-UD-Q4_K_M.gguf",
+      "destination": "Qwen4-35B-A3B-GSQ-RCO/Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf",
       "families": [
-        "cyber-tiel-coder-35b-a3b-ud-q4-k-xl"
+        "qwen4-35b-a3b-gsq-rco-q3k"
       ],
-      "repo_id": "peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF",
-      "revision": "e59f05c5bda27883c2846bd6163acba3f5e00a8e",
-      "path": "Cyber-Tiel-Coder-35B-A3B-UD-Q4_K_M.gguf",
-      "sha256": "fb4bc6c873afb6106b5eacc670a06fcd45052228c858de812d0426c8cea536dc",
-      "size_bytes": 22134551552
+      "repo_id": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+      "revision": "5b8788d17dd22efd7ba0b78c05ac2d02ce35a121",
+      "path": "Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf",
+      "sha256": "9dfb9b4696d471f16497e8053fd209550858f3dd64ebee7e2572a6e76cfc54f5",
+      "size_bytes": 16614736160
     },
     {
-      "destination": "Cyber-Tiel-Coder-35B-A3B/Cyber-Tiel-Coder-35B-A3B-UD-Q4_K_S.gguf",
+      "destination": "Qwen4-35B-A3B-GSQ-RCO/mmproj-Qwen4-35B-A3B-BF16.gguf",
       "families": [
-        "cyber-tiel-coder-35b-a3b-ud-q5-k-xl"
+        "qwen4-35b-a3b-gsq-rco-q3k"
       ],
-      "repo_id": "peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF",
-      "revision": "e59f05c5bda27883c2846bd6163acba3f5e00a8e",
-      "path": "Cyber-Tiel-Coder-35B-A3B-UD-Q4_K_S.gguf",
-      "sha256": "8ff5f1de2150957002608df69fb617459779fdfeab97f9c2e98a288edbebef1a",
-      "size_bytes": 20893037568
-    },
-    {
-      "destination": "Cyber-Tiel-Coder-35B-A3B/Cyber-Tiel-Coder-35B-A3B-UD-Q3_K_XL.gguf",
-      "families": [
-        "cyber-tiel-coder-35b-a3b-ud-q6-k-xl"
-      ],
-      "repo_id": "peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF",
-      "revision": "e59f05c5bda27883c2846bd6163acba3f5e00a8e",
-      "path": "Cyber-Tiel-Coder-35B-A3B-UD-Q3_K_XL.gguf",
-      "sha256": "1016769b07e0a0032a133158ed449c549c3e31194be9e0bd9843a904a1c4d792",
-      "size_bytes": 16845534208
-    },
-    {
-      "destination": "Cyber-Tiel-Coder-35B-A3B/Cyber-Tiel-Coder-35B-A3B-UD-IQ4_XS.gguf",
-      "families": [
-        "cyber-tiel-coder-35b-a3b-ud-q8-k-xl"
-      ],
-      "repo_id": "peculiar-ragdoll/Cyber-Tiel-Coder-35B-A3B-GGUF",
-      "revision": "e59f05c5bda27883c2846bd6163acba3f5e00a8e",
-      "path": "Cyber-Tiel-Coder-35B-A3B-UD-IQ4_XS.gguf",
-      "sha256": "7a064f83186ebb058014e5bf7e60a4af96ebb27bdf156080de450d106817153b",
-      "size_bytes": 17730532352
-    },
-    {
-      "destination": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF/Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf",
-      "families": [
-        "qwen3-8-27b-gsq-rco-iq3s"
-      ],
-      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
-      "revision": "d562806dbafae37109975e970aae91b43e73b440",
-      "path": "Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf",
-      "sha256": "58fd826723939933dc86f45b7fe04545cbc2de1c70f6fe2cdd3858c87a98c12f",
-      "size_bytes": 12120016960
-    },
-    {
-      "destination": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF/Qwen3.8-27B-GSQ-RCO-IQ3_XXS-mtp.gguf",
-      "families": [
-        "qwen3-8-27b-gsq-rco-iq3xxs"
-      ],
-      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
-      "revision": "d562806dbafae37109975e970aae91b43e73b440",
-      "path": "Qwen3.8-27B-GSQ-RCO-IQ3_XXS-mtp.gguf",
-      "sha256": "63f29a2189a6b4cc31f81e093d3856ad293a5583114439f41ae1ed7af4093262",
-      "size_bytes": 10442827840
-    },
-    {
-      "destination": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF/Qwen3.8-27B-GSQ-RCO-IQ2_S-mtp.gguf",
-      "families": [
-        "qwen3-8-27b-gsq-rco-iq2s"
-      ],
-      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
-      "revision": "d562806dbafae37109975e970aae91b43e73b440",
-      "path": "Qwen3.8-27B-GSQ-RCO-IQ2_S-mtp.gguf",
-      "sha256": "e6406238a5cc0043775cd1963b6f9e5b8707400276e38d9fde742304906b1330",
-      "size_bytes": 9607981120
-    },
-    {
-      "destination": "ISTA-DASLab_Qwen3.8-27B-GSQ-RCO-GGUF/Qwen3.8-27B-GSQ-RCO-IQ2_XS-mtp.gguf",
-      "families": [
-        "qwen3-8-27b-gsq-rco-iq2xs"
-      ],
-      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
-      "revision": "d562806dbafae37109975e970aae91b43e73b440",
-      "path": "Qwen3.8-27B-GSQ-RCO-IQ2_XS-mtp.gguf",
-      "sha256": "f3369f8d36968ab7dd12f5ff11452680aef9371aa19c9922d22ccd5e58c2d9c8",
-      "size_bytes": 8771311680
-    },
-    {
-      "destination": "Qwen3.8-27B-GSQ-RCO/Qwen3.8-27B-GSQ-RCO-IQ3_S.gguf",
-      "families": [
-        "qwen3-8-27b-gsq-rco-iq3s"
-      ],
-      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
-      "revision": "d562806dbafae37109975e970aae91b43e73b440",
-      "path": "Qwen3.8-27B-GSQ-RCO-IQ3_S.gguf",
-      "sha256": "64b53b64c7aa39f20a7e54bd80582fe595b1d745624ee8a72e92508c0326d810",
-      "size_bytes": 11771546784
-    },
-    {
-      "destination": "Qwen3.8-27B-GSQ-RCO/Qwen3.8-27B-GSQ-RCO-IQ3_XXS.gguf",
-      "families": [
-        "qwen3-8-27b-gsq-rco-iq3xxs"
-      ],
-      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
-      "revision": "d562806dbafae37109975e970aae91b43e73b440",
-      "path": "Qwen3.8-27B-GSQ-RCO-IQ3_XXS.gguf",
-      "sha256": "fdfcb6a29b11188956dfbfd904223588a6c1b77eb250c3e8a36e1bd269df91f7",
-      "size_bytes": 10094357632
-    },
-    {
-      "destination": "Qwen3.8-27B-GSQ-RCO/Qwen3.8-27B-GSQ-RCO-IQ2_S.gguf",
-      "families": [
-        "qwen3-8-27b-gsq-rco-iq2s"
-      ],
-      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
-      "revision": "d562806dbafae37109975e970aae91b43e73b440",
-      "path": "Qwen3.8-27B-GSQ-RCO-IQ2_S.gguf",
-      "sha256": "16c9802111aa9ef3acde465188d6d601f8db128ee3d828ad983a5caca4135ecb",
-      "size_bytes": 9259510912
-    },
-    {
-      "destination": "Qwen3.8-27B-GSQ-RCO/Qwen3.8-27B-GSQ-RCO-IQ2_XS.gguf",
-      "families": [
-        "qwen3-8-27b-gsq-rco-iq2xs"
-      ],
-      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
-      "revision": "d562806dbafae37109975e970aae91b43e73b440",
-      "path": "Qwen3.8-27B-GSQ-RCO-IQ2_XS.gguf",
-      "sha256": "f0ae5006da0ce6225935339e4e989369f94de95d2263cf969519f8420c9ae02c",
-      "size_bytes": 8422841472
-    },
-    {
-      "destination": "Underdog-27B/Underdog-PQ2_0.gguf",
-      "families": [
-        "underdog-27b-pq2"
-      ],
-      "repo_id": "ConwayResearch/Underdog-Ternary-1.1",
-      "revision": "8383719435ce568d77a96495a8fc008190463e93",
-      "path": "Underdog-PQ2_0.gguf",
-      "sha256": "479210e3a663be9044c4255d50b040a88a40763005399b33f9d178ce9556f855",
-      "size_bytes": 7206168928
-    },
-    {
-      "destination": "Ternary-Bonsai-2-27B/Ternary-Bonsai-2-27B-PTQ1_0.gguf",
-      "families": [
-        "ternary-bonsai-2-27b-ptq1"
-      ],
-      "repo_id": "prism-ml/Ternary-Bonsai-2-27B-gguf",
-      "revision": "839bd57023c1558945afea70a74fa83c054f35f9",
-      "path": "Ternary-Bonsai-2-27B-PTQ1_0.gguf",
-      "sha256": "53107f530aa52eb00912263ab1ee29bd199261c87cd7b4ad4ca1318c1fe33ee3",
-      "size_bytes": 5946648928
-    },
-    {
-      "destination": "Ternary-Bonsai-2-27B/Ternary-Bonsai-2-27B-PQ2_0.gguf",
-      "families": [
-        "ternary-bonsai-2-27b-pq2"
-      ],
-      "repo_id": "prism-ml/Ternary-Bonsai-2-27B-gguf",
-      "revision": "839bd57023c1558945afea70a74fa83c054f35f9",
-      "path": "Ternary-Bonsai-2-27B-PQ2_0.gguf",
-      "sha256": "3907dc1658db1f78a9826bf8d5bcb8dc65db0d466388937af57f2294fae62ec1",
-      "size_bytes": 7206168928
-    },
-    {
-      "destination": "flash-next-gsq/IQ2_XS/Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf",
-      "families": [
-        "qwen3-8-flash-next-strata"
-      ],
-      "repo_id": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
-      "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
-      "path": "IQ2_XS/Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf",
-      "sha256": "92cee27ae5bbadcd732416a0f7a7f0acc092399dbbe8f5a5efa707c2ec0a49d7",
-      "size_bytes": 39225954592
-    },
-    {
-      "destination": "Qwen3.8-27B-GSQ-RCO/mmproj-Qwen3.8-27B-BF16.gguf",
-      "families": [
-        "qwen3-8-27b-gsq-rco-iq3s",
-        "qwen3-8-27b-gsq-rco-iq3xxs"
-      ],
-      "repo_id": "ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
-      "revision": "d562806dbafae37109975e970aae91b43e73b440",
-      "path": "mmproj-Qwen3.8-27B-BF16.gguf",
-      "sha256": "13cb7bebccbd04afc8f4090cb949ecf8937cdf7377c5799b1a0c594e7c0d3e16",
-      "size_bytes": 931146528
-    },
-    {
-      "destination": "Ternary-Bonsai-2-27B/Ternary-Bonsai-2-27B-F16.gguf",
-      "families": [
-        "ternary-bonsai-2-27b-f16"
-      ],
-      "repo_id": "prism-ml/Ternary-Bonsai-2-27B-gguf",
-      "revision": "839bd57023c1558945afea70a74fa83c054f35f9",
-      "path": "Ternary-Bonsai-2-27B-F16.gguf",
-      "sha256": "f6f3b2c9b41956c34b379ec7c301dc936bc38d79b3c24c83388dd7d76000c180",
-      "size_bytes": 53808408928
-    },
-    {
-      "destination": "Ternary-Bonsai-2-27B/Ternary-Bonsai-2-27B-mmproj-Q8_0.gguf",
-      "families": [
-        "ternary-bonsai-2-27b-ptq1",
-        "ternary-bonsai-2-27b-pq2"
-      ],
-      "repo_id": "prism-ml/Ternary-Bonsai-2-27B-gguf",
-      "revision": "839bd57023c1558945afea70a74fa83c054f35f9",
-      "path": "Ternary-Bonsai-2-27B-mmproj-Q8_0.gguf",
-      "sha256": "6807ede61d570bb86ba34b756a0fa109edc33668604de867c6ea6d8f1d631903",
-      "size_bytes": 629246976
-    },
-    {
-      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
-      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
-      "destination": "Darwin-180B-RSI/MQ-Q5-SSD-PLE-BF16/Darwin-180B-RSI-MQ-Q5-SSD-PLE-BF16-00001-of-00003.gguf",
-      "families": [
-        "darwin-180b-rsi-strata"
-      ],
-      "path": "MQ-Q5-SSD-PLE-BF16/Darwin-180B-RSI-MQ-Q5-SSD-PLE-BF16-00001-of-00003.gguf",
-      "size_bytes": 32066883744,
-      "sha256": "a2e760539586f3c366e8d28843f7237095b0498059b8229b59704a14e4e30479"
-    },
-    {
-      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
-      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
-      "destination": "Darwin-180B-RSI/MQ-Q5-SSD-PLE-BF16/Darwin-180B-RSI-MQ-Q5-SSD-PLE-BF16-00002-of-00003.gguf",
-      "families": [
-        "darwin-180b-rsi-strata"
-      ],
-      "path": "MQ-Q5-SSD-PLE-BF16/Darwin-180B-RSI-MQ-Q5-SSD-PLE-BF16-00002-of-00003.gguf",
-      "size_bytes": 31811595296,
-      "sha256": "9776c2f7e64c33d6621888467e258d3355b6a009622e22e4118a93b49129c4d2"
-    },
-    {
-      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
-      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
-      "destination": "Darwin-180B-RSI/MQ-Q5-SSD-PLE-BF16/Darwin-180B-RSI-MQ-Q5-SSD-PLE-BF16-00003-of-00003.gguf",
-      "families": [
-        "darwin-180b-rsi-strata"
-      ],
-      "path": "MQ-Q5-SSD-PLE-BF16/Darwin-180B-RSI-MQ-Q5-SSD-PLE-BF16-00003-of-00003.gguf",
-      "size_bytes": 19396505568,
-      "sha256": "f4e07c0897781d3c9c191e0e03840c9336397d54a93b0600d8a87e634639b45e"
-    },
-    {
-      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
-      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
-      "destination": "Darwin-180B-RSI/PLE-FP8/ple-fp8-00001-of-00004.bin",
-      "families": [
-        "darwin-180b-rsi-strata"
-      ],
-      "path": "PLE-FP8/ple-fp8-00001-of-00004.bin",
-      "size_bytes": 12800098304,
-      "sha256": "c142a2b9a48e2722b48254755862b40d7a5f353c86f9b171b57c53f253281987"
-    },
-    {
-      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
-      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
-      "destination": "Darwin-180B-RSI/PLE-FP8/ple-fp8-00002-of-00004.bin",
-      "families": [
-        "darwin-180b-rsi-strata"
-      ],
-      "path": "PLE-FP8/ple-fp8-00002-of-00004.bin",
-      "size_bytes": 12800098304,
-      "sha256": "4e939f267346750081964f62d4870482c53b0a14d2b94357a372506338e48794"
-    },
-    {
-      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
-      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
-      "destination": "Darwin-180B-RSI/PLE-FP8/ple-fp8-00003-of-00004.bin",
-      "families": [
-        "darwin-180b-rsi-strata"
-      ],
-      "path": "PLE-FP8/ple-fp8-00003-of-00004.bin",
-      "size_bytes": 12800098304,
-      "sha256": "3970d23f4267e554a42e28c942b829244a9a2478a13d1b07553c82889b567670"
-    },
-    {
-      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
-      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
-      "destination": "Darwin-180B-RSI/PLE-FP8/ple-fp8-00004-of-00004.bin",
-      "families": [
-        "darwin-180b-rsi-strata"
-      ],
-      "path": "PLE-FP8/ple-fp8-00004-of-00004.bin",
-      "size_bytes": 12800098304,
-      "sha256": "e6e7b80b5833e2f5273682720603237a117756f8911e9a8695566290e4615a4f"
-    },
-    {
-      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
-      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
-      "destination": "Darwin-180B-RSI/PLE-FP8/ple-fp8-weight-scale.bf16.bin",
-      "families": [
-        "darwin-180b-rsi-strata"
-      ],
-      "path": "PLE-FP8/ple-fp8-weight-scale.bf16.bin",
-      "size_bytes": 2,
-      "sha256": "04777a33e7b513e33f2d1232226f575f290746c992717c6e79233a6903790521"
-    },
-    {
-      "repo_id": "Baekpica/Darwin-180B-RSI-Mixed-Quant-GGUF",
-      "revision": "0caa1f4961fc9d1ef9de400df7f11dd7ac6a6cd1",
-      "destination": "Darwin-180B-RSI/PLE-FP8/ple-manifest.json",
-      "families": [
-        "darwin-180b-rsi-strata"
-      ],
-      "path": "PLE-FP8/ple-manifest.json",
-      "size_bytes": 83031,
-      "sha256": "2d8691368642a43a39d4008007b323e980194989a49428176d01645e54c2b0e6"
-    },
-    {
-      "destination": "Arete-27B/NousResearch_Arete-27B-Q3_K_S.gguf",
-      "families": [
-        "arete-27b-q3"
-      ],
-      "repo_id": "bartowski/NousResearch_Arete-27B-GGUF",
-      "revision": "9762c8502a79bd2b8634735d75f426b9febe092c",
-      "path": "NousResearch_Arete-27B-Q3_K_S.gguf",
-      "sha256": "d8d70f021c5bbbe0fa550434058798574d41beeaf79a80a5bead73b65716cd00",
-      "size_bytes": 12500900864
-    },
-    {
-      "destination": "Arete-27B/NousResearch_Arete-27B-Q4_K_M.gguf",
-      "families": [
-        "arete-27b-q4"
-      ],
-      "repo_id": "bartowski/NousResearch_Arete-27B-GGUF",
-      "revision": "9762c8502a79bd2b8634735d75f426b9febe092c",
-      "path": "NousResearch_Arete-27B-Q4_K_M.gguf",
-      "sha256": "6f186a1fe0c4f741acb3a35b5df96bc2fc7279651f48500246e56079418f091b",
-      "size_bytes": 17203416064
-    },
-    {
-      "destination": "Arete-27B/NousResearch_Arete-27B-Q5_K_M.gguf",
-      "families": [
-        "arete-27b-q5"
-      ],
-      "repo_id": "bartowski/NousResearch_Arete-27B-GGUF",
-      "revision": "9762c8502a79bd2b8634735d75f426b9febe092c",
-      "path": "NousResearch_Arete-27B-Q5_K_M.gguf",
-      "sha256": "c55830a7b604295bef54703760daacef18f5bda4902383bf9099e69c5a376c0c",
-      "size_bytes": 20684893184
-    },
-    {
-      "destination": "Arete-27B/NousResearch_Arete-27B-Q8_0.gguf",
-      "families": [
-        "arete-27b-q8"
-      ],
-      "repo_id": "bartowski/NousResearch_Arete-27B-GGUF",
-      "revision": "9762c8502a79bd2b8634735d75f426b9febe092c",
-      "path": "NousResearch_Arete-27B-Q8_0.gguf",
-      "sha256": "0eda873a5b19cddb40e598117b6d31f98a0c0bfdc26a4e7b518064a35a03021b",
-      "size_bytes": 28665068544
-    },
-    {
-      "destination": "Arete-27B/mmproj-NousResearch_Arete-27B-f16.gguf",
-      "families": [
-        "arete-27b-q3",
-        "arete-27b-q4",
-        "arete-27b-q5",
-        "arete-27b-q8"
-      ],
-      "repo_id": "bartowski/NousResearch_Arete-27B-GGUF",
-      "revision": "9762c8502a79bd2b8634735d75f426b9febe092c",
-      "path": "mmproj-NousResearch_Arete-27B-f16.gguf",
-      "sha256": "0c9844f4193e2d25642dc62c5921aef23fd71855b8283cb2b2543a77934966f8",
-      "size_bytes": 927607104
-    },
-    {
-      "destination": "Flint-40A2.5B/Flint-40B-A2.5B-abliterated-Q4_K_M.gguf",
-      "families": [
-        "flint-40a2-5b-mix12g"
-      ],
-      "repo_id": "dima6312/Flint-40B-A2.5B-abliterated-GGUF",
-      "revision": "1be756925ce786f5d7eb10725195764a46d596fc",
-      "path": "Flint-40B-A2.5B-abliterated-Q4_K_M.gguf",
-      "sha256": "5ac7c931803a9fff117c5cde1cda6b7bd840f5678b28a31cfe77870e9c201cf7",
-      "size_bytes": 24166842272
-    },
-    {
-      "destination": "Flint-40A2.5B/Flint-40B-A2.5B-abliterated-Q5_K_M.gguf",
-      "families": [
-        "flint-40a2-5b-mix24g"
-      ],
-      "repo_id": "dima6312/Flint-40B-A2.5B-abliterated-GGUF",
-      "revision": "1be756925ce786f5d7eb10725195764a46d596fc",
-      "path": "Flint-40B-A2.5B-abliterated-Q5_K_M.gguf",
-      "sha256": "ebfb6ca6c90d31566476679ddb9507614fdef1da94797d9a707034f5d71615be",
-      "size_bytes": 28314255264
-    },
-    {
-      "destination": "Nanbeige4.3-33B/Nanbeige4.3-33B-GSQ-RCO-IQ3_XS.gguf",
-      "families": [
-        "nanbeige-33b-iq3xs"
-      ],
-      "repo_id": "abenzerps/Nanbeige4.3-33B-GSQ-RCO-GGUF",
-      "revision": "76c254c0f736c65acdf9444ce9e15d8d654ad9c0",
-      "path": "Nanbeige4.3-33B-GSQ-RCO-IQ3_XS.gguf",
-      "sha256": "5f21cd1215500c39cf403de7892c773fb8dbd252d272ccab5eb0377132160179",
-      "size_bytes": 14809050208
-    },
-    {
-      "destination": "Nanbeige4.3-33B/Nanbeige4.3-33B-GSQ-RCO-IQ4_XS.gguf",
-      "families": [
-        "nanbeige-33b-iq4xs"
-      ],
-      "repo_id": "abenzerps/Nanbeige4.3-33B-GSQ-RCO-GGUF",
-      "revision": "76c254c0f736c65acdf9444ce9e15d8d654ad9c0",
-      "path": "Nanbeige4.3-33B-GSQ-RCO-IQ4_XS.gguf",
-      "sha256": "70398568d04d414360cb6c6d6808deb74c54594b7f405497f350e8ad9f025701",
-      "size_bytes": 18691697760
-    },
-    {
-      "destination": "flash-next-gsq/IQ3_XXS/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
-      "families": [
-        "qwen3-8-flash-next-iq3xxs"
-      ],
-      "repo_id": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
-      "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
-      "path": "IQ3_XXS/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
-      "sha256": "219ea929900dfa9ef091f3aa473fdba6874b65fcb36526d7d851ac9e95856d15",
-      "size_bytes": 47039860096
-    },
-    {
-      "destination": "deepseek-v4.1-flash-1017-gsq/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-00001-of-00006.gguf",
-      "families": [
-        "deepseek-v4-1-flash-1017-iq1m"
-      ],
-      "repo_id": "ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF",
-      "revision": "65d53bc8be65123e255ff02f3ded958b6dbf54fd",
-      "path": "DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-00001-of-00006.gguf",
-      "sha256": "3e8ddd11441edd4bc19bacaef5dbe38818af2cbdf0820fb70f1d2d851fcc192a",
-      "size_bytes": 5780704
-    },
-    {
-      "destination": "glm-5.3-flash-maya/Maya-L/GLM-5.3-Flash-Maya-L-IQ3_S-00001-of-00004.gguf",
-      "families": [
-        "glm-5-3-flash-maya-l"
-      ],
-      "repo_id": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
-      "revision": "a1c2a554ea72a7e8e66cc28b3eaf5036c9313860",
-      "path": "Maya-L/GLM-5.3-Flash-Maya-L-IQ3_S-00001-of-00004.gguf",
-      "sha256": "c41aeaf3a3e0022150b7c355e7f4df6c92ba68c4794e3e827e02e56b54886b9e",
-      "size_bytes": 47718550176
-    },
-    {
-      "destination": "glm-5.3-flash-maya/Maya-M/GLM-5.3-Flash-Maya-M-IQ2_S-00001-of-00003.gguf",
-      "families": [
-        "glm-5-3-flash-maya-m"
-      ],
-      "repo_id": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
-      "revision": "a1c2a554ea72a7e8e66cc28b3eaf5036c9313860",
-      "path": "Maya-M/GLM-5.3-Flash-Maya-M-IQ2_S-00001-of-00003.gguf",
-      "sha256": "3f740d1b1022b4a0ddad50cd861bb071dd415bde94afa1292d0476641186c638",
-      "size_bytes": 47678327584
-    },
-    {
-      "destination": "glm-5.3-flash-maya/Maya-S24/GLM-5.3-Flash-Maya-S24-IQ2_XXS_S-00001-of-00003.gguf",
-      "families": [
-        "glm-5-3-flash-maya-s24"
-      ],
-      "repo_id": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
-      "revision": "a1c2a554ea72a7e8e66cc28b3eaf5036c9313860",
-      "path": "Maya-S24/GLM-5.3-Flash-Maya-S24-IQ2_XXS_S-00001-of-00003.gguf",
-      "sha256": "8ebd5c74bcf65ece2a8699b7b6fd2b8d177f350ed252cee252fdd99b86a0138c",
-      "size_bytes": 46886573024
-    },
-    {
-      "destination": "glm-5.3-flash-maya/Maya-XS/GLM-5.3-Flash-Maya-XS-IQ1_S-00001-of-00002.gguf",
-      "families": [
-        "glm-5-3-flash-maya-xs"
-      ],
-      "repo_id": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
-      "revision": "a1c2a554ea72a7e8e66cc28b3eaf5036c9313860",
-      "path": "Maya-XS/GLM-5.3-Flash-Maya-XS-IQ1_S-00001-of-00002.gguf",
-      "sha256": "711b427e55fa6da1cbe28933eb00174424f6201f0210b5e4a216d5e33b6222c7",
-      "size_bytes": 47584640960
-    },
-    {
-      "destination": "glm-5.3-flash-maya/vision/mmproj-GLM-5.3-Flash-F16.gguf",
-      "families": [
-        "glm-5-3-flash-maya-l",
-        "glm-5-3-flash-maya-m",
-        "glm-5-3-flash-maya-s24",
-        "glm-5-3-flash-maya-xs"
-      ],
-      "repo_id": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
-      "revision": "a1c2a554ea72a7e8e66cc28b3eaf5036c9313860",
-      "path": "vision/mmproj-GLM-5.3-Flash-F16.gguf",
-      "sha256": "3627575df16bd152db0f3fd7e488d270b33f3a9e6c7fa3b1b8ac381faafde882",
-      "size_bytes": 1128046944
-    },
-    {
-      "destination": "Qwen3.6-35B-A3B/Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
-      "families": [
-        "qwen3-6-35b-a3b-q4"
-      ],
-      "repo_id": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
-      "revision": "5bc3e238d916f48a861bac2f8a1990a0e9b7e98d",
-      "path": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
-      "sha256": "0b21525e972670ed59e1812e170b27c26355381f0656ecc4e25617ece7dac58b",
-      "size_bytes": 22663387424
-    },
-    {
-      "destination": "Qwen3.6-35B-A3B/mmproj-F16.gguf",
-      "families": [
-        "qwen3-6-35b-a3b-q4"
-      ],
-      "repo_id": "unsloth/Qwen3.6-35B-A3B-MTP-GGUF",
-      "revision": "5bc3e238d916f48a861bac2f8a1990a0e9b7e98d",
-      "path": "mmproj-F16.gguf",
-      "sha256": "71f3cbc1f7cc0f30d09d41cfa924c0060827ebc33bf15ace7e86661e856f0160",
-      "size_bytes": 899283584
-    },
-    {
-      "destination": "Qwen 3.5 35B-A3B/Qwen3.5-35B-A3B-UD-Q4_K_M.gguf",
-      "families": [
-        "qwen3-5-35b-a3b-q4"
-      ],
-      "repo_id": "unsloth/Qwen3.5-35B-A3B-MTP-GGUF",
-      "revision": "63af8373893a7a73c6dfcb84cb63d815981da5e0",
-      "path": "Qwen3.5-35B-A3B-UD-Q4_K_M.gguf",
-      "sha256": "a20c5a9f0cee94d24af3553e7828df1337c7d24213789911c74e1f4936894936",
-      "size_bytes": 22627735712
-    },
-    {
-      "destination": "Qwen 3.5 35B-A3B/mmproj-F16.gguf",
-      "families": [
-        "qwen3-5-35b-a3b-q4"
-      ],
-      "repo_id": "unsloth/Qwen3.5-35B-A3B-MTP-GGUF",
-      "revision": "63af8373893a7a73c6dfcb84cb63d815981da5e0",
-      "path": "mmproj-F16.gguf",
-      "sha256": "a7ade071fb7bf589befc486621d12e517598c301d63664a123e5f4a4f7235704",
-      "size_bytes": 899283552
-    },
-    {
-      "destination": "LFM3 Omni 2B/LFM3-Omni-2B-Q4_K_M.gguf",
-      "families": [
-        "lfm3-omni-2b-q4"
-      ],
-      "repo_id": "LiquidAI/LFM3-Omni-2B-GGUF",
-      "revision": "d508b88f08a5b4286f2d2805a6a8d69a0ff44c72",
-      "path": "LFM3-Omni-2B-Q4_K_M.gguf",
-      "sha256": "9f8d30e9d4fd7a9349d586e077988229b3ca0a0e4ad730897563d1eccc9893e2",
-      "size_bytes": 1099630080
-    },
-    {
-      "destination": "LFM3 Omni 2B/mmproj-LFM3-Omni-2B-Q4_K_M.gguf",
-      "families": [
-        "lfm3-omni-2b-q4"
-      ],
-      "repo_id": "LiquidAI/LFM3-Omni-2B-GGUF",
-      "revision": "d508b88f08a5b4286f2d2805a6a8d69a0ff44c72",
-      "path": "mmproj-LFM3-Omni-2B-Q4_K_M.gguf",
-      "sha256": "0a746c0794782a16d4456b230c2a0b5888a2d94a6677211edbed7d7a4177a39a",
-      "size_bytes": 291586720
-    },
-    {
-      "destination": "Nemotron Bolt 74B-A9B/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB.gguf",
-      "families": [
-        "nemotron-bolt-74b-24gb"
-      ],
-      "repo_id": "nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF",
-      "revision": "e0fecb69cb3e5e4c5e8a056fa2aec98c78e91246",
-      "path": "NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB.gguf",
-      "sha256": "91d63363e782c8a3d5f4be42816eba8e0d42dd2530bd07a7d0d2dc440599af75",
-      "size_bytes": 22018326528
-    },
-    {
-      "destination": "Nemotron Bolt 74B-A9B/mmproj-NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB.gguf",
-      "families": [
-        "nemotron-bolt-74b-24gb"
-      ],
-      "repo_id": "nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-GGUF",
-      "revision": "e0fecb69cb3e5e4c5e8a056fa2aec98c78e91246",
-      "path": "mmproj-NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB.gguf",
-      "sha256": "0ee891eadc7bf0cae6289b249c74eb1ef420534351f6ef8b64d49f0ca6a926b0",
-      "size_bytes": 1733692736
-    },
-    {
-      "destination": "Arete 27B Uncensored V2/arete-v2-Q4_K_M.gguf",
-      "families": [
-        "arete-27b-uncensored-v2"
-      ],
-      "repo_id": "SargeDev/Arete-27B-Uncensored-V2-GGUF",
-      "revision": "41f719aa5be73310453c6a85e9f659ad26761656",
-      "path": "arete-v2-Q4_K_M.gguf",
-      "sha256": "ca36764097e013ed997596a6a62f7d3363431729594e453aaaf0e077f472fadb",
-      "size_bytes": 16810714496
-    },
-    {
-      "destination": "Qwen 3.8 27B Unleashed/Qwen3.8-27B-Unleashed-UD-Q4_K_M.gguf",
-      "families": [
-        "qwen3-8-27b-unleashed"
-      ],
-      "repo_id": "outsourc-e/Qwen3.8-27B-Unleashed-GGUF",
-      "revision": "67a999218fd7002f11bf82bc81d6289beea60841",
-      "path": "Qwen3.8-27B-Unleashed-UD-Q4_K_M.gguf",
-      "sha256": "996c66cdd53346c1c8a7db2c61eeb3ff4bd341120469f12a50d79bf32c4ba35d",
-      "size_bytes": 16519489376
-    },
-    {
-      "destination": "Qwen 3.6 35B-A3B Abliterated/Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf",
-      "families": [
-        "qwen3-6-35b-a3b-abliterated"
-      ],
-      "repo_id": "huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF",
-      "revision": "1fbb5305060b5365c84879612a619d0d2c0b137a",
-      "path": "Huihui-Qwen3.6-35B-A3B-abliterated-ggml-model-Q4_K.gguf",
-      "sha256": "63b75afb4b68fc61059c78115b580037074de88146e0762f4a496081e410cf81",
-      "size_bytes": 21712409824
-    },
-    {
-      "destination": "LFM2.5 24B-A2B Uncensored/LFM2.5-24B-A2B-Uncensored-AD-Q4_K_M.gguf",
-      "families": [
-        "lfm2-5-24b-a2b-uncensored"
-      ],
-      "repo_id": "AtomicChat/LFM2.5-24B-A2B-Uncensored-GGUF",
-      "revision": "b0f357bb729bcf03269e7f138cd4d30060515dee",
-      "path": "LFM2.5-24B-A2B-Uncensored-AD-Q4_K_M.gguf",
-      "sha256": "17a5de7f9718d8f6133ef08579d35845dd69bb51f329204ead0fc0ee97a75a41",
-      "size_bytes": 15359771360
-    },
-    {
-      "destination": "Flint 40B-A2.5B Abliterated/Flint-40B-A2.5B-abliterated-Q4_K_M.gguf",
-      "families": [
-        "flint-40b-abliterated"
-      ],
-      "repo_id": "dima6312/Flint-40B-A2.5B-abliterated-GGUF",
-      "revision": "1be756925ce786f5d7eb10725195764a46d596fc",
-      "path": "Flint-40B-A2.5B-abliterated-Q4_K_M.gguf",
-      "sha256": "5ac7c931803a9fff117c5cde1cda6b7bd840f5678b28a31cfe77870e9c201cf7",
-      "size_bytes": 24166842272
-    },
-    {
-      "destination": "Nemotron Bolt 74B Abliterated/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-Abliterated-24GB.gguf",
-      "families": [
-        "nemotron-bolt-74b-abliterated"
-      ],
-      "repo_id": "BoldingBuilds/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-Abliterated-24GB-GGUF",
-      "revision": "b6360e7379899484c800116f6bcf85448fc4925b",
-      "path": "NVIDIA-Nemotron-3.5-Bolt-74B-A9B-Abliterated-24GB.gguf",
-      "sha256": "666250fc4f8c07bfbdde5e80785cc69fd1c208f12ccdf8d988d472e3ee24ddcc",
-      "size_bytes": 22018326528
-    },
-    {
-      "destination": "Qwen 3.8 Flash Next Abliterated/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-IQ3_S-00001-of-00002.gguf",
-      "families": [
-        "qwen3-8-flash-next-abliterated"
-      ],
-      "repo_id": "SC117/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF",
-      "revision": "90a3350cd800ec1fe0d1660a38414ad9e985782f",
-      "path": "IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-IQ3_S-00001-of-00002.gguf",
-      "sha256": "40f369eca301ec6ea318dbb671b3132c26a2f0b89aa5458a7051b33215ee296c",
-      "size_bytes": 55063448064
-    },
-    {
-      "destination": "Inkling-2-Small",
-      "families": [
-        "inkling-2-small"
-      ],
-      "repo_id": "thinkingmachines/Inkling-2-Small",
-      "revision": "ef5bf64c1b8e7d0e57b284e10c6891f8db6304c4",
-      "path": "",
-      "sha256": "snapshot:ef5bf64c1b8e7d0e57b284e10c6891f8db6304c4",
-      "size_bytes": 393489000000
-    },
-    {
-      "destination": "inkling-2-mini/Inkling-2-Mini-SQ-10.strata",
-      "families": [
-        "inkling-2-mini-sq10"
-      ],
-      "repo_id": "strata-engine/Inkling-2-Mini-Strata",
-      "revision": "04996a1e2c45009b6a04f2af126cb6bdb2ba3587",
-      "path": "Inkling-2-Mini-SQ-10.strata",
-      "sha256": "ac4d452ad03e4930abd9d46f9c5eec22b2f75a1da45a1e49bd24ccd58b065934",
-      "size_bytes": 10471526400
-    },
-    {
-      "destination": "inkling-2-mini/Inkling-2-Mini-SQ-15.strata",
-      "families": [
-        "inkling-2-mini-sq15"
-      ],
-      "repo_id": "strata-engine/Inkling-2-Mini-Strata",
-      "revision": "04996a1e2c45009b6a04f2af126cb6bdb2ba3587",
-      "path": "Inkling-2-Mini-SQ-15.strata",
-      "sha256": "2ea32eed533afba257e2cbee7b073dc2c3da80fe55d1d2d794779b5498e30737",
-      "size_bytes": 14348316672
-    },
-    {
-      "destination": "inkling-2-mini/Inkling-2-Mini-SQ-20.strata",
-      "families": [
-        "inkling-2-mini-sq20"
-      ],
-      "repo_id": "strata-engine/Inkling-2-Mini-Strata",
-      "revision": "04996a1e2c45009b6a04f2af126cb6bdb2ba3587",
-      "path": "Inkling-2-Mini-SQ-20.strata",
-      "sha256": "0bbfd52344f0dd4779a7807b5f73554a812f24c035e6877b63cd0d499f7e1b97",
-      "size_bytes": 19346685952
-    },
-    {
-      "destination": "inkling-2-mini/Inkling-2-Mini-Vision.strata",
-      "families": [
-        "inkling-2-mini-sq10",
-        "inkling-2-mini-sq15",
-        "inkling-2-mini-sq20"
-      ],
-      "repo_id": "strata-engine/Inkling-2-Mini-Strata",
-      "revision": "04996a1e2c45009b6a04f2af126cb6bdb2ba3587",
-      "path": "Inkling-2-Mini-Vision.strata",
-      "sha256": "6589eff47f9c20bc3a032faa3d449f10bf4f04a84cc6b2ee8a44d51d2b6fc677",
-      "size_bytes": 636526592
-    },
-    {
-      "destination": "POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00001-of-00004.gguf",
-      "families": [
-        "darwin-180b-pocket-q4-xl-strata"
-      ],
-      "repo_id": "FINAL-Bench/POCKET-Darwin-180B-GGUF",
-      "revision": "0a6fbf3e420801c827095c665996850137f9497e",
-      "path": "POCKET-Darwin-180B-UD-Q4_K_XL-00001-of-00004.gguf",
-      "sha256": "8dd7789f02ff62e07f3a4dbd546d21fa6dc45cdbaac367631571d80cac8206a5",
-      "size_bytes": 10946609
-    },
-    {
-      "destination": "POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00002-of-00004.gguf",
-      "families": [
-        "darwin-180b-pocket-q4-xl-strata"
-      ],
-      "repo_id": "FINAL-Bench/POCKET-Darwin-180B-GGUF",
-      "revision": "0a6fbf3e420801c827095c665996850137f9497e",
-      "path": "POCKET-Darwin-180B-UD-Q4_K_XL-00002-of-00004.gguf",
-      "sha256": "8d2a48cace8791b2655173f8b507eb985471834511908006da6b4166b2155794",
-      "size_bytes": 49859583136
-    },
-    {
-      "destination": "POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00003-of-00004.gguf",
-      "families": [
-        "darwin-180b-pocket-q4-xl-strata"
-      ],
-      "repo_id": "FINAL-Bench/POCKET-Darwin-180B-GGUF",
-      "revision": "0a6fbf3e420801c827095c665996850137f9497e",
-      "path": "POCKET-Darwin-180B-UD-Q4_K_XL-00003-of-00004.gguf",
-      "sha256": "0adc56c67b89cbfcaa67780e78fc0a15666ef2a1ebf5cdc51611fc1198ae256f",
-      "size_bytes": 49376141504
-    },
-    {
-      "destination": "POCKET-Darwin-180B-GGUF/POCKET-Darwin-180B-UD-Q4_K_XL-00004-of-00004.gguf",
-      "families": [
-        "darwin-180b-pocket-q4-xl-strata"
-      ],
-      "repo_id": "FINAL-Bench/POCKET-Darwin-180B-GGUF",
-      "revision": "0a6fbf3e420801c827095c665996850137f9497e",
-      "path": "POCKET-Darwin-180B-UD-Q4_K_XL-00004-of-00004.gguf",
-      "sha256": "0f45b1445b2a4d032d44766936107031d2f503b6bc7eb7fcf80f35232477ab5b",
-      "size_bytes": 12087983520
+      "repo_id": "ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+      "revision": "5b8788d17dd22efd7ba0b78c05ac2d02ce35a121",
+      "path": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+      "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a",
+      "size_bytes": 902822048
     },
     {
       "destination": "Qwen4-35B-A3B/Qwen4-35B-A3B-IQ2_XS.gguf",
@@ -1365,6 +1294,377 @@
       "path": "mmproj-Qwen4-35B-A3B-bf16.gguf",
       "sha256": "fa3362663e3f003bf4b5af85b263beab3f9ca2deb1375b4237445cba3e159b2e",
       "size_bytes": 902822112
+    },
+    {
+      "destination": "Ternary-Bonsai-2-27B-Abliterated/Ternary-Bonsai-2-27B-Abliterated-v2-PQ2_0-MTP.gguf",
+      "families": [
+        "ternary-bonsai-2-27b-abliterated"
+      ],
+      "repo_id": "BoldingBuilds/Ternary-Bonsai-2-27B-Abliterated-v2-PQ2_0-MTP-GGUF",
+      "revision": "80e0c80dcd3cc5412b78bd5cd0a4dc352348c232",
+      "path": "Ternary-Bonsai-2-27B-Abliterated-v2-PQ2_0-MTP.gguf",
+      "sha256": "a4e4c7b578131595c1694354bd6c74d00920df1f5082647a6126899753ebebf8",
+      "size_bytes": 7657489696
+    },
+    {
+      "destination": "Ternary-Bonsai-2-27B-Abliterated/Ternary-Bonsai-2-27B-mmproj-Q8_0.gguf",
+      "families": [
+        "ternary-bonsai-2-27b-abliterated"
+      ],
+      "repo_id": "BoldingBuilds/Ternary-Bonsai-2-27B-Abliterated-v2-PQ2_0-MTP-GGUF",
+      "revision": "80e0c80dcd3cc5412b78bd5cd0a4dc352348c232",
+      "path": "Ternary-Bonsai-2-27B-mmproj-Q8_0.gguf",
+      "sha256": "6807ede61d570bb86ba34b756a0fa109edc33668604de867c6ea6d8f1d631903",
+      "size_bytes": 629246976
+    },
+    {
+      "destination": "Ternary-Bonsai-2-27B/Ternary-Bonsai-2-27B-F16.gguf",
+      "families": [
+        "ternary-bonsai-2-27b-f16"
+      ],
+      "repo_id": "prism-ml/Ternary-Bonsai-2-27B-gguf",
+      "revision": "839bd57023c1558945afea70a74fa83c054f35f9",
+      "path": "Ternary-Bonsai-2-27B-F16.gguf",
+      "sha256": "f6f3b2c9b41956c34b379ec7c301dc936bc38d79b3c24c83388dd7d76000c180",
+      "size_bytes": 53808408928
+    },
+    {
+      "destination": "Ternary-Bonsai-2-27B/Ternary-Bonsai-2-27B-PQ2_0.gguf",
+      "families": [
+        "ternary-bonsai-2-27b-pq2"
+      ],
+      "repo_id": "prism-ml/Ternary-Bonsai-2-27B-gguf",
+      "revision": "839bd57023c1558945afea70a74fa83c054f35f9",
+      "path": "Ternary-Bonsai-2-27B-PQ2_0.gguf",
+      "sha256": "3907dc1658db1f78a9826bf8d5bcb8dc65db0d466388937af57f2294fae62ec1",
+      "size_bytes": 7206168928
+    },
+    {
+      "destination": "Ternary-Bonsai-2-27B/Ternary-Bonsai-2-27B-PTQ1_0.gguf",
+      "families": [
+        "ternary-bonsai-2-27b-ptq1"
+      ],
+      "repo_id": "prism-ml/Ternary-Bonsai-2-27B-gguf",
+      "revision": "839bd57023c1558945afea70a74fa83c054f35f9",
+      "path": "Ternary-Bonsai-2-27B-PTQ1_0.gguf",
+      "sha256": "53107f530aa52eb00912263ab1ee29bd199261c87cd7b4ad4ca1318c1fe33ee3",
+      "size_bytes": 5946648928
+    },
+    {
+      "destination": "Ternary-Bonsai-2-27B/Ternary-Bonsai-2-27B-mmproj-Q8_0.gguf",
+      "families": [
+        "ternary-bonsai-2-27b-f16",
+        "ternary-bonsai-2-27b-pq2",
+        "ternary-bonsai-2-27b-ptq1"
+      ],
+      "repo_id": "prism-ml/Ternary-Bonsai-2-27B-gguf",
+      "revision": "839bd57023c1558945afea70a74fa83c054f35f9",
+      "path": "Ternary-Bonsai-2-27B-mmproj-Q8_0.gguf",
+      "sha256": "6807ede61d570bb86ba34b756a0fa109edc33668604de867c6ea6d8f1d631903",
+      "size_bytes": 629246976
+    },
+    {
+      "destination": "Ternary-Bonsai-27B/Ternary-Bonsai-27B-F16.gguf",
+      "families": [
+        "ternary-bonsai-27b-fp16",
+        "ternary-bonsai-27b-fp16-dspark-bf16",
+        "ternary-bonsai-27b-fp16-dspark-q4",
+        "ternary-bonsai-27b-fp16-vision-bf16",
+        "ternary-bonsai-27b-fp16-vision-bf16-dspark-q4",
+        "ternary-bonsai-27b-fp16-vision-dspark"
+      ],
+      "repo_id": "prism-ml/Ternary-Bonsai-27B-gguf",
+      "revision": "abbae723028d71be674e71e1a71201a6f43fab22",
+      "path": "Ternary-Bonsai-27B-F16.gguf",
+      "sha256": "f659ca3dd7e28ada5d8b5f3637862d0d51ef433bde032ec4c8990ed27c91a385",
+      "size_bytes": 53808280640
+    },
+    {
+      "destination": "Ternary-Bonsai-27B/Ternary-Bonsai-27B-Q2_0.gguf",
+      "families": [
+        "ternary-bonsai-27b",
+        "ternary-bonsai-27b-compact-vision-bf16",
+        "ternary-bonsai-27b-compact-vision-bf16-dspark-bf16",
+        "ternary-bonsai-27b-compact-vision-bf16-dspark-q4",
+        "ternary-bonsai-27b-dspark",
+        "ternary-bonsai-27b-dspark-bf16"
+      ],
+      "repo_id": "prism-ml/Ternary-Bonsai-27B-gguf",
+      "revision": "abbae723028d71be674e71e1a71201a6f43fab22",
+      "path": "Ternary-Bonsai-27B-Q2_0.gguf",
+      "sha256": "868c11714cf8fe47f5ec9eeb2be0ab1a337112886f92ee0ede6b855c4fa31757",
+      "size_bytes": 7165121600
+    },
+    {
+      "destination": "Ternary-Bonsai-27B/Ternary-Bonsai-27B-dspark-Q4_1.gguf",
+      "families": [
+        "ternary-bonsai-27b-compact-vision-bf16-dspark-q4",
+        "ternary-bonsai-27b-dspark",
+        "ternary-bonsai-27b-fp16-dspark-q4",
+        "ternary-bonsai-27b-fp16-vision-bf16-dspark-q4"
+      ],
+      "repo_id": "prism-ml/Ternary-Bonsai-27B-gguf",
+      "revision": "abbae723028d71be674e71e1a71201a6f43fab22",
+      "path": "Ternary-Bonsai-27B-dspark-Q4_1.gguf",
+      "sha256": "c4810091d244eddc61a0cc4966e584b0959f141e3c66c0d371a6652d9f647da9",
+      "size_bytes": 1946393568
+    },
+    {
+      "destination": "Ternary-Bonsai-27B/Ternary-Bonsai-27B-dspark-bf16.gguf",
+      "families": [
+        "ternary-bonsai-27b-compact-vision-bf16-dspark-bf16",
+        "ternary-bonsai-27b-dspark-bf16",
+        "ternary-bonsai-27b-fp16-dspark-bf16",
+        "ternary-bonsai-27b-fp16-vision-dspark"
+      ],
+      "repo_id": "prism-ml/Ternary-Bonsai-27B-gguf",
+      "revision": "abbae723028d71be674e71e1a71201a6f43fab22",
+      "path": "Ternary-Bonsai-27B-dspark-bf16.gguf",
+      "sha256": "d5ce05b0e7e23804279fb0b451e330e71c06d977657802a0e22d71433f30dbad",
+      "size_bytes": 7291885792
+    },
+    {
+      "destination": "Ternary-Bonsai-27B/Ternary-Bonsai-27B-mmproj-BF16.gguf",
+      "families": [
+        "ternary-bonsai-27b",
+        "ternary-bonsai-27b-compact-vision-bf16",
+        "ternary-bonsai-27b-compact-vision-bf16-dspark-bf16",
+        "ternary-bonsai-27b-compact-vision-bf16-dspark-q4",
+        "ternary-bonsai-27b-dspark",
+        "ternary-bonsai-27b-fp16-vision-bf16",
+        "ternary-bonsai-27b-fp16-vision-bf16-dspark-q4",
+        "ternary-bonsai-27b-fp16-vision-dspark"
+      ],
+      "repo_id": "prism-ml/Ternary-Bonsai-27B-gguf",
+      "revision": "abbae723028d71be674e71e1a71201a6f43fab22",
+      "path": "Ternary-Bonsai-27B-mmproj-BF16.gguf",
+      "sha256": "acaf5b55d24ebd38c71fa220dc58c9a36776ec543b17728a4b322fc8d92f1de4",
+      "size_bytes": 931145760
+    },
+    {
+      "destination": "Underdog-27B/Underdog-PQ2_0.gguf",
+      "families": [
+        "underdog-27b-pq2"
+      ],
+      "repo_id": "ConwayResearch/Underdog-Ternary-1.1",
+      "revision": "8383719435ce568d77a96495a8fc008190463e93",
+      "path": "Underdog-PQ2_0.gguf",
+      "sha256": "479210e3a663be9044c4255d50b040a88a40763005399b33f9d178ce9556f855",
+      "size_bytes": 7206168928
+    },
+    {
+      "destination": "deepseek-v4.1-flash-1017-abliterated/UD-IQ1_M/DeepSeek-V4.1-Flash-1017-UD-IQ1_M-00001-of-00005.gguf",
+      "families": [
+        "deepseek-v4-1-flash-1017-abliterated"
+      ],
+      "repo_id": "huihui-ai/Huihui-DeepSeek-V4.1-Flash-1017-abliterated-GGUF",
+      "revision": "73fa239749dfc09e847ea5e1149626d064224d92",
+      "path": "UD-IQ1_M/DeepSeek-V4.1-Flash-1017-UD-IQ1_M-00001-of-00005.gguf",
+      "sha256": "b4a107262df03cea051768c48580d7d2c5dd4991a1a1bf53e0bb2c4dcfdbd2d6",
+      "size_bytes": 5780896
+    },
+    {
+      "destination": "deepseek-v4.1-flash-1017-coder-gsq/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf",
+      "families": [
+        "deepseek-v4-1-flash-1017-coder-gsq"
+      ],
+      "repo_id": "ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF",
+      "revision": "dbc771c5553d03c9539037bba2fd7805ad8c4501",
+      "path": "IQ2_XXS/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf",
+      "sha256": "108e63d27240da2d99846250727a7b282e05a7fdf2448435e81904b9a98d8a4a",
+      "size_bytes": 5780704
+    },
+    {
+      "destination": "deepseek-v4.1-flash-1017-gsq/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-00001-of-00006.gguf",
+      "families": [
+        "deepseek-v4-1-flash-1017-iq1m"
+      ],
+      "repo_id": "ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-GGUF",
+      "revision": "65d53bc8be65123e255ff02f3ded958b6dbf54fd",
+      "path": "DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ1_M-00001-of-00006.gguf",
+      "sha256": "3e8ddd11441edd4bc19bacaef5dbe38818af2cbdf0820fb70f1d2d851fcc192a",
+      "size_bytes": 5780704
+    },
+    {
+      "destination": "deepseek-v4.1-flash-1017-uncensored-gsq/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00004.gguf",
+      "families": [
+        "deepseek-v4-1-flash-1017-uncensored-gsq"
+      ],
+      "repo_id": "AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF",
+      "revision": "4ec73d69f968bd8acba3737b2ff9149918b7c0c4",
+      "path": "DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00004.gguf",
+      "sha256": "d46efb67ccffd8fb5d7f18b423896381b9e06d8491e161c370ddf3b05b07e050",
+      "size_bytes": 39075714624
+    },
+    {
+      "destination": "flash-next-gsq/IQ2_XS/Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf",
+      "families": [
+        "qwen3-8-flash-next-strata"
+      ],
+      "repo_id": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
+      "path": "IQ2_XS/Qwen3.8-Flash-Next-GSQ-RCO-IQ2_XS-00001-of-00002.gguf",
+      "sha256": "92cee27ae5bbadcd732416a0f7a7f0acc092399dbbe8f5a5efa707c2ec0a49d7",
+      "size_bytes": 39225954592
+    },
+    {
+      "destination": "flash-next-gsq/IQ3_XXS/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+      "families": [
+        "qwen3-8-flash-next-iq3xxs"
+      ],
+      "repo_id": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF",
+      "revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
+      "path": "IQ3_XXS/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+      "sha256": "219ea929900dfa9ef091f3aa473fdba6874b65fcb36526d7d851ac9e95856d15",
+      "size_bytes": 47039860096
+    },
+    {
+      "destination": "glm-5.3-flash-abliterated/UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00001-of-00006.gguf",
+      "families": [
+        "glm-5-3-flash-abliterated"
+      ],
+      "repo_id": "huihui-ai/Huihui-GLM-5.3-Flash-abliterated-GGUF",
+      "revision": "c43a994637c10f5c376b7a471b3afc7663f80b9b",
+      "path": "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00001-of-00006.gguf",
+      "sha256": "b59c030090f012b38213bc8c4f78ce10767f2693d730d0dbcd3dc16a5f69e2bc",
+      "size_bytes": 9429984
+    },
+    {
+      "destination": "glm-5.3-flash-abliterated/mmproj-model-bf16.gguf",
+      "families": [
+        "glm-5-3-flash-abliterated"
+      ],
+      "repo_id": "huihui-ai/Huihui-GLM-5.3-Flash-abliterated-GGUF",
+      "revision": "c43a994637c10f5c376b7a471b3afc7663f80b9b",
+      "path": "mmproj-model-bf16.gguf",
+      "sha256": "82b7adb44411dbb298b1c689567804e5ed0790d80f308ed8b5b6b8ac0527d2ac",
+      "size_bytes": 1164010176
+    },
+    {
+      "destination": "glm-5.3-flash-gsq-rco/GLM-5.3-Flash-GSQ-RCO-3.5bit.gguf",
+      "families": [
+        "glm-5-3-flash-gsq-rco-35"
+      ],
+      "repo_id": "pfeifferj/GLM-5.3-Flash-GSQ-RCO-GGUF",
+      "revision": "892aabe2e45835f58f3f24bf03dc5427d345e230",
+      "path": "GLM-5.3-Flash-GSQ-RCO-3.5bit.gguf",
+      "sha256": "12c32d32c284337d0e9da759dbd559fb41567a4b1c57ede0259057e6f8658f1b",
+      "size_bytes": 137073274080
+    },
+    {
+      "destination": "glm-5.3-flash-gsq-rco/GLM-5.3-Flash-mmproj-BF16.gguf",
+      "families": [
+        "glm-5-3-flash-gsq-rco-35"
+      ],
+      "repo_id": "pfeifferj/GLM-5.3-Flash-GSQ-RCO-GGUF",
+      "revision": "892aabe2e45835f58f3f24bf03dc5427d345e230",
+      "path": "GLM-5.3-Flash-mmproj-BF16.gguf",
+      "sha256": "8ce80a27d6c57810894c13593c0e926377b6b73a7d89eedb4ac87e402e419d4d",
+      "size_bytes": 1164010144
+    },
+    {
+      "destination": "glm-5.3-flash-maya/Maya-L/GLM-5.3-Flash-Maya-L-IQ3_S-00001-of-00004.gguf",
+      "families": [
+        "glm-5-3-flash-maya-l"
+      ],
+      "repo_id": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+      "revision": "a1c2a554ea72a7e8e66cc28b3eaf5036c9313860",
+      "path": "Maya-L/GLM-5.3-Flash-Maya-L-IQ3_S-00001-of-00004.gguf",
+      "sha256": "c41aeaf3a3e0022150b7c355e7f4df6c92ba68c4794e3e827e02e56b54886b9e",
+      "size_bytes": 47718550176
+    },
+    {
+      "destination": "glm-5.3-flash-maya/Maya-M/GLM-5.3-Flash-Maya-M-IQ2_S-00001-of-00003.gguf",
+      "families": [
+        "glm-5-3-flash-maya-m"
+      ],
+      "repo_id": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+      "revision": "a1c2a554ea72a7e8e66cc28b3eaf5036c9313860",
+      "path": "Maya-M/GLM-5.3-Flash-Maya-M-IQ2_S-00001-of-00003.gguf",
+      "sha256": "3f740d1b1022b4a0ddad50cd861bb071dd415bde94afa1292d0476641186c638",
+      "size_bytes": 47678327584
+    },
+    {
+      "destination": "glm-5.3-flash-maya/Maya-S24/GLM-5.3-Flash-Maya-S24-IQ2_XXS_S-00001-of-00003.gguf",
+      "families": [
+        "glm-5-3-flash-maya-s24"
+      ],
+      "repo_id": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+      "revision": "a1c2a554ea72a7e8e66cc28b3eaf5036c9313860",
+      "path": "Maya-S24/GLM-5.3-Flash-Maya-S24-IQ2_XXS_S-00001-of-00003.gguf",
+      "sha256": "8ebd5c74bcf65ece2a8699b7b6fd2b8d177f350ed252cee252fdd99b86a0138c",
+      "size_bytes": 46886573024
+    },
+    {
+      "destination": "glm-5.3-flash-maya/Maya-XS/GLM-5.3-Flash-Maya-XS-IQ1_S-00001-of-00002.gguf",
+      "families": [
+        "glm-5-3-flash-maya-xs"
+      ],
+      "repo_id": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+      "revision": "a1c2a554ea72a7e8e66cc28b3eaf5036c9313860",
+      "path": "Maya-XS/GLM-5.3-Flash-Maya-XS-IQ1_S-00001-of-00002.gguf",
+      "sha256": "711b427e55fa6da1cbe28933eb00174424f6201f0210b5e4a216d5e33b6222c7",
+      "size_bytes": 47584640960
+    },
+    {
+      "destination": "glm-5.3-flash-maya/vision/mmproj-GLM-5.3-Flash-F16.gguf",
+      "families": [
+        "glm-5-3-flash-maya-l",
+        "glm-5-3-flash-maya-m",
+        "glm-5-3-flash-maya-s24",
+        "glm-5-3-flash-maya-xs"
+      ],
+      "repo_id": "peasantsmith/GLM-5.3-Flash-Maya-GGUF",
+      "revision": "a1c2a554ea72a7e8e66cc28b3eaf5036c9313860",
+      "path": "vision/mmproj-GLM-5.3-Flash-F16.gguf",
+      "sha256": "3627575df16bd152db0f3fd7e488d270b33f3a9e6c7fa3b1b8ac381faafde882",
+      "size_bytes": 1128046944
+    },
+    {
+      "destination": "inkling-2-mini/Inkling-2-Mini-SQ-10.strata",
+      "families": [
+        "inkling-2-mini-sq10"
+      ],
+      "repo_id": "strata-engine/Inkling-2-Mini-Strata",
+      "revision": "04996a1e2c45009b6a04f2af126cb6bdb2ba3587",
+      "path": "Inkling-2-Mini-SQ-10.strata",
+      "sha256": "ac4d452ad03e4930abd9d46f9c5eec22b2f75a1da45a1e49bd24ccd58b065934",
+      "size_bytes": 10471526400
+    },
+    {
+      "destination": "inkling-2-mini/Inkling-2-Mini-SQ-15.strata",
+      "families": [
+        "inkling-2-mini-sq15"
+      ],
+      "repo_id": "strata-engine/Inkling-2-Mini-Strata",
+      "revision": "04996a1e2c45009b6a04f2af126cb6bdb2ba3587",
+      "path": "Inkling-2-Mini-SQ-15.strata",
+      "sha256": "2ea32eed533afba257e2cbee7b073dc2c3da80fe55d1d2d794779b5498e30737",
+      "size_bytes": 14348316672
+    },
+    {
+      "destination": "inkling-2-mini/Inkling-2-Mini-SQ-20.strata",
+      "families": [
+        "inkling-2-mini-sq20"
+      ],
+      "repo_id": "strata-engine/Inkling-2-Mini-Strata",
+      "revision": "04996a1e2c45009b6a04f2af126cb6bdb2ba3587",
+      "path": "Inkling-2-Mini-SQ-20.strata",
+      "sha256": "0bbfd52344f0dd4779a7807b5f73554a812f24c035e6877b63cd0d499f7e1b97",
+      "size_bytes": 19346685952
+    },
+    {
+      "destination": "inkling-2-mini/Inkling-2-Mini-Vision.strata",
+      "families": [
+        "inkling-2-mini-sq10",
+        "inkling-2-mini-sq15",
+        "inkling-2-mini-sq20"
+      ],
+      "repo_id": "strata-engine/Inkling-2-Mini-Strata",
+      "revision": "04996a1e2c45009b6a04f2af126cb6bdb2ba3587",
+      "path": "Inkling-2-Mini-Vision.strata",
+      "sha256": "6589eff47f9c20bc3a032faa3d449f10bf4f04a84cc6b2ee8a44d51d2b6fc677",
+      "size_bytes": 636526592
     }
   ]
 }

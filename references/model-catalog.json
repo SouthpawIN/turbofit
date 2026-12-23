@@ -1721,6 +1721,389 @@
       "revision": "beca70cfdea28322e3ed11e224848936fb0ccfc6",
       "upstream_source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
       "upstream_revision": "e45bb9529f2e6c3f4c2c91984926a3e1619f296d"
+    },
+    {
+      "id": "qwen4-35b-a3b-gsq-rco-q3k",
+      "name": "Qwen 4 35B-A3B GSQ-RCO Q3_K",
+      "family": "Qwen 4 35B A3B GSQ-RCO",
+      "source": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+      "artifact": "Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf",
+      "quantization": "GSQ-RCO-Q3_K",
+      "vision": true,
+      "moe": true,
+      "runtime_features": [
+        "vision-projector",
+        "expert-offload"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "5b8788d17dd22efd7ba0b78c05ac2d02ce35a121",
+      "upstream_source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "upstream_revision": "e45bb9529f2e6c3f4c2c91984926a3e1619f296d"
+    },
+    {
+      "id": "qwen4-35b-a3b-abliterated",
+      "name": "Qwen 4 35B-A3B Abliterated IQ3_S",
+      "family": "Qwen 4 35B A3B Abliterated",
+      "source": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF",
+      "artifact": "Qwen4-35B-A3B-GSQ-RCO-IQ3_S-abliterated-00001-of-00002.gguf",
+      "quantization": "GSQ-RCO-IQ3_S",
+      "vision": false,
+      "moe": true,
+      "runtime_features": [
+        "expert-offload"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "6e9fe5b00021fe8b28d062e8467598b855819dc0",
+      "upstream_source": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+      "upstream_revision": "e45bb9529f2e6c3f4c2c91984926a3e1619f296d"
+    },
+    {
+      "id": "inkling-2-mini-gsq-rco-iq3s",
+      "name": "Inkling 2 Mini GSQ-RCO IQ3_S",
+      "family": "Inkling 2 Mini GSQ-RCO",
+      "source": "https://huggingface.co/ISTA-DASLab/Inkling-2-Mini-GSQ-RCO-GGUF",
+      "artifact": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+      "quantization": "GSQ-RCO-IQ3_S",
+      "vision": true,
+      "moe": true,
+      "runtime_features": [
+        "vision-projector",
+        "dspark",
+        "expert-offload"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "8b0c21abbd86a247864dfe7053506a0cd05441bb",
+      "upstream_source": "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
+    },
+    {
+      "id": "inkling-2-mini-abliterated",
+      "name": "Inkling 2 Mini Abliterated GSQ-RCO IQ3_S",
+      "family": "Inkling 2 Mini Abliterated",
+      "source": "https://huggingface.co/huihui-ai/Huihui-Inkling-2-Mini-abliterated-GGUF",
+      "artifact": "GSQ-RCO/Huihui-Inkling-2-Mini-abliterated-GSQ-RCO-IQ3_S.gguf",
+      "quantization": "GSQ-RCO-IQ3_S",
+      "vision": false,
+      "moe": true,
+      "runtime_features": [
+        "expert-offload"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "6d8e0e402357e249dca44ff401f6aac1a0bda256",
+      "upstream_source": "https://huggingface.co/thinkingmachines/Inkling-2-Mini"
+    },
+    {
+      "id": "glm-5-3-flash-gsq-rco-35",
+      "name": "GLM 5.3 Flash GSQ-RCO 3.5bit",
+      "family": "GLM 5.3 Flash GSQ-RCO",
+      "source": "https://huggingface.co/pfeifferj/GLM-5.3-Flash-GSQ-RCO-GGUF",
+      "artifact": "GLM-5.3-Flash-GSQ-RCO-3.5bit.gguf",
+      "quantization": "GSQ-RCO 3.5bit",
+      "vision": true,
+      "moe": true,
+      "runtime_features": [
+        "expert-tiering",
+        "vision-projector"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "892aabe2e45835f58f3f24bf03dc5427d345e230",
+      "upstream_source": "https://huggingface.co/zai-org/GLM-5.3-Flash",
+      "supported_contexts": [
+        65536,
+        131072
+      ]
+    },
+    {
+      "id": "glm-5-3-flash-abliterated",
+      "name": "GLM 5.3 Flash Abliterated UD-Q4_K_XL",
+      "family": "GLM 5.3 Flash Abliterated",
+      "source": "https://huggingface.co/huihui-ai/Huihui-GLM-5.3-Flash-abliterated-GGUF",
+      "artifact": "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00001-of-00006.gguf",
+      "quantization": "UD-Q4_K_XL",
+      "vision": true,
+      "moe": true,
+      "runtime_features": [
+        "expert-tiering",
+        "vision-projector"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "c43a994637c10f5c376b7a471b3afc7663f80b9b",
+      "upstream_source": "https://huggingface.co/zai-org/GLM-5.3-Flash",
+      "supported_contexts": [
+        65536,
+        131072
+      ]
+    },
+    {
+      "id": "deepseek-v4-1-flash-1017-coder-gsq",
+      "name": "DeepSeek V4.1 Flash 1017 Coder GSQ-RCO IQ2_XXS",
+      "family": "DeepSeek V4.1 Flash Coder GSQ-RCO",
+      "source": "https://huggingface.co/ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF",
+      "artifact": "IQ2_XXS/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf",
+      "quantization": "GSQ-RCO-IQ2_XXS",
+      "vision": true,
+      "moe": true,
+      "runtime_features": [
+        "expert-tiering",
+        "engram",
+        "vision-projector"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "dbc771c5553d03c9539037bba2fd7805ad8c4501",
+      "upstream_source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "supported_contexts": [
+        65536,
+        131072,
+        262144
+      ]
+    },
+    {
+      "id": "deepseek-v4-1-flash-1017-abliterated",
+      "name": "DeepSeek V4.1 Flash 1017 Abliterated UD-IQ1_M",
+      "family": "DeepSeek V4.1 Flash Abliterated",
+      "source": "https://huggingface.co/huihui-ai/Huihui-DeepSeek-V4.1-Flash-1017-abliterated-GGUF",
+      "artifact": "UD-IQ1_M/DeepSeek-V4.1-Flash-1017-UD-IQ1_M-00001-of-00005.gguf",
+      "quantization": "UD-IQ1_M",
+      "vision": true,
+      "moe": true,
+      "runtime_features": [
+        "expert-tiering",
+        "engram",
+        "vision-projector"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "73fa239749dfc09e847ea5e1149626d064224d92",
+      "upstream_source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "supported_contexts": [
+        65536,
+        131072,
+        262144
+      ]
+    },
+    {
+      "id": "deepseek-v4-1-flash-1017-uncensored-gsq",
+      "name": "DeepSeek V4.1 Flash 1017 Uncensored GSQ-RCO IQ2_XXS",
+      "family": "DeepSeek V4.1 Flash Uncensored GSQ-RCO",
+      "source": "https://huggingface.co/AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF",
+      "artifact": "DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00004.gguf",
+      "quantization": "GSQ-RCO-IQ2_XXS",
+      "vision": false,
+      "moe": true,
+      "runtime_features": [
+        "expert-tiering",
+        "engram"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "4ec73d69f968bd8acba3737b2ff9149918b7c0c4",
+      "upstream_source": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "supported_contexts": [
+        65536,
+        131072,
+        262144
+      ]
+    },
+    {
+      "id": "qwen3-8-27b-abliterated",
+      "name": "Qwen 3.8 27B Abliterated GSQ-RCO IQ3_S",
+      "family": "Qwen 3.8 27B Abliterated",
+      "source": "https://huggingface.co/huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF",
+      "artifact": "Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_S.gguf",
+      "quantization": "GSQ-RCO-IQ3_S",
+      "vision": true,
+      "moe": false,
+      "runtime_features": [
+        "vision-projector",
+        "mtp"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "c4b90228246aef7ecc6cb2be9d80575a911a0f3a",
+      "upstream_source": "https://huggingface.co/Qwen/Qwen3.8-27B"
+    },
+    {
+      "id": "arete-27b-gsq-rco",
+      "name": "Arete 27B GSQ-RCO IQ3_S",
+      "family": "Arete 27B GSQ-RCO",
+      "source": "https://huggingface.co/UraionLabs/Arete-27B-GSQ-RCO-GGUF",
+      "artifact": "Arete-27B-GSQ-RCO-IQ3_S.gguf",
+      "quantization": "GSQ-RCO-IQ3_S",
+      "vision": true,
+      "moe": false,
+      "runtime_features": [
+        "vision-projector"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "7d7978f0e5bc8a8edad0011ab34dfc4de3b73226",
+      "upstream_source": "https://huggingface.co/NousResearch/Arete-27B",
+      "supported_contexts": [
+        65536,
+        131072
+      ]
+    },
+    {
+      "id": "nanbeige-33b-heretic-gsq",
+      "name": "Nanbeige 4.3 33B Heretic GSQ-RCO IQ3_M",
+      "family": "Nanbeige 4.3 33B Heretic",
+      "source": "https://huggingface.co/Luni/Nanbeige-4.3-33B-Heretic-GSQ-RCO-GGUF",
+      "artifact": "Nanbeige-4.3-33B-Heretic-GSQ-RCO-IQ3_M.gguf",
+      "quantization": "GSQ-RCO-IQ3_M",
+      "vision": false,
+      "moe": false,
+      "runtime_features": [],
+      "roles": [
+        "main"
+      ],
+      "revision": "b4bc44411fcc6722e5d8fea1210039f14738f085",
+      "upstream_source": "https://huggingface.co/Nanbeige/Nanbeige4.3-33B",
+      "supported_contexts": [
+        65536,
+        131072
+      ]
+    },
+    {
+      "id": "lfm2-5-24b-a2b-gsq",
+      "name": "LFM2.5 24B-A2B Uncensored GSQ-RCO IQ3_XS",
+      "family": "LFM2.5 24B-A2B GSQ-RCO",
+      "source": "https://huggingface.co/abenzerps/LFM2.5-24B-A2B-Uncensored-GSQ-RCO-GGUF",
+      "artifact": "LFM2.5-24B-A2B-GSQ-RCO-IQ3_XS.gguf",
+      "quantization": "GSQ-RCO-IQ3_XS",
+      "vision": false,
+      "moe": true,
+      "runtime_features": [
+        "expert-offload"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "cd214d2dcffa7ec08b7622c9ddd246c86612c789",
+      "upstream_source": "https://huggingface.co/LiquidAI/LFM2.5-24B-A2B",
+      "supported_contexts": [
+        65536,
+        131072
+      ]
+    },
+    {
+      "id": "lfm3-omni-2b-abliterated",
+      "name": "LFM3 Omni 2B Abliterated Q4_K_M",
+      "family": "LFM3 Omni 2B Abliterated",
+      "source": "https://huggingface.co/mradermacher/LFM3-Omni-2B-abliterated-GGUF",
+      "artifact": "LFM3-Omni-2B-abliterated.Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "vision": false,
+      "moe": false,
+      "runtime_features": [],
+      "roles": [
+        "main"
+      ],
+      "revision": "2b275ea6d6fe5408fb12b7cde70ae1ed5a2cddab",
+      "upstream_source": "https://huggingface.co/LiquidAI/LFM3-Omni-2B",
+      "supported_contexts": [
+        65536
+      ]
+    },
+    {
+      "id": "qwen3-5-35b-a3b-abliterated",
+      "name": "Qwen 3.5 35B-A3B Abliterated Q4_K_M",
+      "family": "Qwen 3.5 35B-A3B Abliterated",
+      "source": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-35B-A3B-abliterated-GGUF",
+      "artifact": "Huihui-Qwen3.5-35B-A3B-abliterated.Q4_K_M.gguf",
+      "quantization": "Q4_K_M",
+      "vision": true,
+      "moe": true,
+      "runtime_features": [
+        "vision-projector",
+        "expert-offload"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "c7e3d847d132643fbde5fab97a08a48c578043ec",
+      "upstream_source": "https://huggingface.co/Qwen/Qwen3.5-35B-A3B",
+      "supported_contexts": [
+        65536,
+        131072,
+        262144
+      ]
+    },
+    {
+      "id": "laguna-s2-1-abliterated",
+      "name": "Laguna S2.1 Abliterated Q4_K",
+      "family": "Laguna S2.1 Abliterated",
+      "source": "https://huggingface.co/huihui-ai/Huihui-Laguna-S-2.1-abliterated-GGUF",
+      "artifact": "Laguna-S-2.1-abliterated-Q4_K.gguf",
+      "quantization": "Q4_K",
+      "vision": false,
+      "moe": true,
+      "runtime_features": [
+        "expert-offload"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "e7e8b1dc3df8036c2f9f20f622b4202160d004bc",
+      "upstream_source": "https://huggingface.co/poolside/Laguna-S-2.1"
+    },
+    {
+      "id": "glm-5-2-abliterated",
+      "name": "GLM 5.2 Abliterated UD-IQ1_M",
+      "family": "GLM 5.2 Abliterated",
+      "source": "https://huggingface.co/huihui-ai/Huihui-GLM-5.2-abliterated-GGUF",
+      "artifact": "UD-IQ1_M/GLM-5.2-UD-IQ1_M-00001-of-00006.gguf",
+      "quantization": "UD-IQ1_M",
+      "vision": false,
+      "moe": true,
+      "runtime_features": [
+        "expert-offload"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "87fd8afeb98985ad50dfd311bd6f250105cf397a",
+      "upstream_source": "https://huggingface.co/zai-org/GLM-5.2"
+    },
+    {
+      "id": "ternary-bonsai-2-27b-abliterated",
+      "name": "Ternary Bonsai 2 27B Abliterated v2 PQ2_0 (MTP)",
+      "family": "Ternary Bonsai 2 27B Abliterated",
+      "source": "https://huggingface.co/BoldingBuilds/Ternary-Bonsai-2-27B-Abliterated-v2-PQ2_0-MTP-GGUF",
+      "artifact": "Ternary-Bonsai-2-27B-Abliterated-v2-PQ2_0-MTP.gguf",
+      "quantization": "PQ2_0",
+      "vision": true,
+      "moe": false,
+      "runtime_features": [
+        "mtp",
+        "vision-projector"
+      ],
+      "roles": [
+        "main"
+      ],
+      "revision": "80e0c80dcd3cc5412b78bd5cd0a4dc352348c232",
+      "upstream_source": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf",
+      "supported_contexts": [
+        65536,
+        131072,
+        262144
+      ]
     }
   ]
 }

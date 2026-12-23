@@ -1038,6 +1038,193 @@
       "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/Qwen4-35B-A3B-Q8_0/Qwen4-35B-A3B-Q8_0-00001-of-00002.gguf",
       "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B/mmproj-Qwen4-35B-A3B-bf16.gguf",
       "draft": null
+    },
+    "qwen4-35b-a3b-gsq-rco-q3k": {
+      "family": "Qwen 4 35B A3B GSQ-RCO",
+      "alias": "qwen4-35b-a3b-gsq-rco-q3k",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B-GSQ-RCO/Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B-GSQ-RCO/mmproj-Qwen4-35B-A3B-BF16.gguf",
+      "draft": null
+    },
+    "qwen4-35b-a3b-abliterated": {
+      "family": "Qwen 4 35B A3B Abliterated",
+      "alias": "qwen4-35b-a3b-abliterated",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B-Abliterated/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-abliterated-00001-of-00002.gguf",
+      "projector": "",
+      "draft": null
+    },
+    "inkling-2-mini-gsq-rco-iq3s": {
+      "family": "Inkling 2 Mini GSQ-RCO",
+      "alias": "inkling-2-mini-gsq-rco-iq3s",
+      "model": "${TURBOFIT_MODEL_ROOT}/Inkling-2-Mini-GSQ-RCO/Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Inkling-2-Mini-GSQ-RCO/mmproj-Inkling-2-Mini-BF16.gguf",
+      "draft": null
+    },
+    "inkling-2-mini-abliterated": {
+      "family": "Inkling 2 Mini Abliterated",
+      "alias": "inkling-2-mini-abliterated",
+      "model": "${TURBOFIT_MODEL_ROOT}/Inkling-2-Mini-Abliterated/Huihui-Inkling-2-Mini-abliterated-GSQ-RCO-IQ3_S.gguf",
+      "projector": "",
+      "draft": null
+    },
+    "glm-5-3-flash-gsq-rco-35": {
+      "family": "GLM 5.3 Flash GSQ-RCO",
+      "alias": "glm-5-3-flash-gsq-rco-35",
+      "model": "${TURBOFIT_MODEL_ROOT}/glm-5.3-flash-gsq-rco/GLM-5.3-Flash-GSQ-RCO-3.5bit.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/glm-5.3-flash-gsq-rco/GLM-5.3-Flash-mmproj-BF16.gguf",
+      "draft": "",
+      "strata_model": "GSQ-RCO-3.5bit",
+      "methods": {
+        "65536": "baseline",
+        "131072": "baseline"
+      }
+    },
+    "glm-5-3-flash-abliterated": {
+      "family": "GLM 5.3 Flash Abliterated",
+      "alias": "glm-5-3-flash-abliterated",
+      "model": "${TURBOFIT_MODEL_ROOT}/glm-5.3-flash-abliterated/UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00001-of-00006.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/glm-5.3-flash-abliterated/mmproj-model-bf16.gguf",
+      "draft": "",
+      "strata_model": "Abliterated-UD-Q4_K_XL",
+      "methods": {
+        "65536": "baseline",
+        "131072": "baseline"
+      }
+    },
+    "deepseek-v4-1-flash-1017-coder-gsq": {
+      "family": "Qwen 3.8 Flash Next (Strata)",
+      "alias": "deepseek-v4-1-flash-1017-coder-gsq",
+      "model": "${TURBOFIT_MODEL_ROOT}/deepseek-v4.1-flash-1017-coder-gsq/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-IQ2_XXS-00001-of-00006.gguf",
+      "draft": "",
+      "methods": {
+        "65536": "baseline",
+        "131072": "baseline",
+        "262144": "baseline"
+      }
+    },
+    "deepseek-v4-1-flash-1017-abliterated": {
+      "family": "Qwen 3.8 Flash Next (Strata)",
+      "alias": "deepseek-v4-1-flash-1017-abliterated",
+      "model": "${TURBOFIT_MODEL_ROOT}/deepseek-v4.1-flash-1017-abliterated/UD-IQ1_M/DeepSeek-V4.1-Flash-1017-UD-IQ1_M-00001-of-00005.gguf",
+      "draft": "",
+      "methods": {
+        "65536": "baseline",
+        "131072": "baseline",
+        "262144": "baseline"
+      }
+    },
+    "deepseek-v4-1-flash-1017-uncensored-gsq": {
+      "family": "Qwen 3.8 Flash Next (Strata)",
+      "alias": "deepseek-v4-1-flash-1017-uncensored-gsq",
+      "model": "${TURBOFIT_MODEL_ROOT}/deepseek-v4.1-flash-1017-uncensored-gsq/DeepSeek-V4.1-Flash-1017-GSQ-RCO-IQ2_XXS-00001-of-00004.gguf",
+      "draft": "",
+      "methods": {
+        "65536": "baseline",
+        "131072": "baseline",
+        "262144": "baseline"
+      }
+    },
+    "qwen3-8-27b-abliterated": {
+      "family": "Qwen 3.8 27B GSQ-RCO IQ3_S",
+      "alias": "qwen3-8-27b-abliterated",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B-Abliterated/Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_S.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B-Abliterated/mmproj-model-bf16.gguf",
+      "draft": "${TURBOFIT_MODEL_ROOT}/Qwen3.8-27B-Abliterated/Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_S-mtp.gguf",
+      "methods": {
+        "65536": "mtp",
+        "131072": "mtp",
+        "262144": "mtp",
+        "1048576": "mtp"
+      }
+    },
+    "arete-27b-gsq-rco": {
+      "family": "Arete 27B",
+      "alias": "arete-27b-gsq-rco",
+      "model": "${TURBOFIT_MODEL_ROOT}/Arete-27B-GSQ-RCO/Arete-27B-GSQ-RCO-IQ3_S.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Arete-27B-GSQ-RCO/mmproj-Arete-27B-BF16.gguf",
+      "draft": "",
+      "methods": {
+        "65536": "baseline",
+        "131072": "baseline"
+      }
+    },
+    "nanbeige-33b-heretic-gsq": {
+      "family": "Nanbeige 4.3 33B",
+      "alias": "nanbeige-33b-heretic-gsq",
+      "model": "${TURBOFIT_MODEL_ROOT}/Nanbeige4.3-33B-Heretic/Nanbeige-4.3-33B-Heretic-GSQ-RCO-IQ3_M.gguf",
+      "draft": "",
+      "methods": {
+        "65536": "baseline",
+        "131072": "baseline"
+      }
+    },
+    "lfm2-5-24b-a2b-gsq": {
+      "family": "LFM2.5 24B-A2B Uncensored",
+      "alias": "lfm2-5-24b-a2b-gsq",
+      "model": "${TURBOFIT_MODEL_ROOT}/LFM2.5-24B-A2B-GSQ-RCO/LFM2.5-24B-A2B-GSQ-RCO-IQ3_XS.gguf",
+      "draft": "",
+      "methods": {
+        "65536": "baseline",
+        "131072": "baseline"
+      }
+    },
+    "lfm3-omni-2b-abliterated": {
+      "family": "LFM3 Omni 2B",
+      "alias": "lfm3-omni-2b-abliterated",
+      "model": "${TURBOFIT_MODEL_ROOT}/LFM3 Omni 2B Abliterated/LFM3-Omni-2B-abliterated.Q4_K_M.gguf",
+      "projector": "",
+      "draft": "",
+      "methods": {
+        "65536": "baseline"
+      }
+    },
+    "qwen3-5-35b-a3b-abliterated": {
+      "family": "Qwen 3.5 35B-A3B",
+      "alias": "qwen3-5-35b-a3b-abliterated",
+      "model": "${TURBOFIT_MODEL_ROOT}/Qwen 3.5 35B-A3B Abliterated/Huihui-Qwen3.5-35B-A3B-abliterated.Q4_K_M.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen 3.5 35B-A3B Abliterated/Huihui-Qwen3.5-35B-A3B-abliterated.mmproj-f16.gguf",
+      "draft": "",
+      "methods": {
+        "65536": "baseline",
+        "131072": "baseline",
+        "262144": "baseline"
+      }
+    },
+    "laguna-s2-1-abliterated": {
+      "family": "Laguna S2.1",
+      "alias": "laguna-s2-1-abliterated",
+      "model": "${TURBOFIT_MODEL_ROOT}/Laguna-S-2.1-Abliterated/Laguna-S-2.1-abliterated-Q4_K.gguf",
+      "draft": "",
+      "methods": {
+        "65536": "baseline",
+        "131072": "baseline",
+        "262144": "baseline",
+        "1048576": "baseline"
+      }
+    },
+    "glm-5-2-abliterated": {
+      "family": "GLM 5.2",
+      "alias": "glm-5-2-abliterated",
+      "model": "${TURBOFIT_MODEL_ROOT}/GLM-5.2-Abliterated/UD-IQ1_M/GLM-5.2-UD-IQ1_M-00001-of-00006.gguf",
+      "draft": "",
+      "methods": {
+        "65536": "baseline",
+        "131072": "baseline",
+        "262144": "baseline",
+        "1048576": "baseline"
+      }
+    },
+    "ternary-bonsai-2-27b-abliterated": {
+      "family": "Ternary Bonsai 2 27B",
+      "alias": "ternary-bonsai-2-27b-abliterated",
+      "model": "${TURBOFIT_MODEL_ROOT}/Ternary-Bonsai-2-27B-Abliterated/Ternary-Bonsai-2-27B-Abliterated-v2-PQ2_0-MTP.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Ternary-Bonsai-2-27B-Abliterated/Ternary-Bonsai-2-27B-mmproj-Q8_0.gguf",
+      "draft": "",
+      "methods": {
+        "65536": "baseline",
+        "131072": "baseline",
+        "262144": "baseline"
+      }
     }
   },
   "models": {
@@ -1938,6 +2125,160 @@
         "524288": "baseline",
         "1048576": "baseline"
       }
+    },
+    "Qwen 4 35B A3B GSQ-RCO": {
+      "alias": "qwen4-35b-a3b-gsq-rco",
+      "kind": "process",
+      "auto_cpu_moe": true,
+      "model": "Qwen4-35B-A3B-GSQ-RCO-Q3_K-00001-of-00002.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B-GSQ-RCO/mmproj-Qwen4-35B-A3B-BF16.gguf",
+      "port": 11616,
+      "large": false,
+      "native_context": 1048576,
+      "max_context": 1048576,
+      "methods": {
+        "4096": "baseline",
+        "8192": "baseline",
+        "16384": "baseline",
+        "32768": "baseline",
+        "65536": "baseline",
+        "131072": "baseline",
+        "262144": "baseline",
+        "524288": "baseline",
+        "1048576": "baseline"
+      },
+      "model_root": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B-GSQ-RCO"
+    },
+    "Qwen 4 35B A3B Abliterated": {
+      "alias": "qwen4-35b-a3b-abliterated",
+      "kind": "process",
+      "auto_cpu_moe": true,
+      "model": "Qwen4-35B-A3B-GSQ-RCO-IQ3_S-abliterated-00001-of-00002.gguf",
+      "projector": "",
+      "port": 11617,
+      "large": false,
+      "native_context": 1048576,
+      "max_context": 1048576,
+      "methods": {
+        "4096": "baseline",
+        "8192": "baseline",
+        "16384": "baseline",
+        "32768": "baseline",
+        "65536": "baseline",
+        "131072": "baseline",
+        "262144": "baseline",
+        "524288": "baseline",
+        "1048576": "baseline"
+      },
+      "model_root": "${TURBOFIT_MODEL_ROOT}/Qwen4-35B-A3B-Abliterated"
+    },
+    "Inkling 2 Mini GSQ-RCO": {
+      "alias": "inkling-2-mini-gsq-rco",
+      "kind": "process",
+      "native_binaries": {
+        "cuda": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-cuda/bin/llama-server",
+        "rocm": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-rocm/bin/llama-server",
+        "metal": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-metal/bin/llama-server",
+        "cpu": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-cpu/bin/llama-server",
+        "vulkan": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-vulkan/bin/llama-server"
+      },
+      "binary": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-cuda/bin/llama-server",
+      "model_root": "${TURBOFIT_MODEL_ROOT}/Inkling-2-Mini-GSQ-RCO",
+      "model": "Inkling-2-Mini-GSQ-RCO-IQ3_S.gguf",
+      "port": 11646,
+      "large": false,
+      "native_context": 262144,
+      "max_context": 1048576,
+      "methods": {
+        "65536": "baseline",
+        "131072": "baseline",
+        "262144": "baseline",
+        "1048576": "baseline"
+      },
+      "projector": "${TURBOFIT_MODEL_ROOT}/Inkling-2-Mini-GSQ-RCO/mmproj-Inkling-2-Mini-BF16.gguf",
+      "auto_cpu_moe": true
+    },
+    "Inkling 2 Mini Abliterated": {
+      "alias": "inkling-2-mini-abliterated",
+      "kind": "process",
+      "native_binaries": {
+        "cuda": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-cuda/bin/llama-server",
+        "rocm": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-rocm/bin/llama-server",
+        "metal": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-metal/bin/llama-server",
+        "cpu": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-cpu/bin/llama-server",
+        "vulkan": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-vulkan/bin/llama-server"
+      },
+      "binary": "~/.local/share/turbofit/runtimes/llama.cpp-1c3c9674de4d455f1e571bed808252af54932767/build-cuda/bin/llama-server",
+      "model_root": "${TURBOFIT_MODEL_ROOT}/Inkling-2-Mini-Abliterated",
+      "model": "Huihui-Inkling-2-Mini-abliterated-GSQ-RCO-IQ3_S.gguf",
+      "port": 11647,
+      "large": false,
+      "native_context": 262144,
+      "max_context": 1048576,
+      "methods": {
+        "65536": "baseline",
+        "131072": "baseline",
+        "262144": "baseline",
+        "1048576": "baseline"
+      },
+      "projector": "",
+      "auto_cpu_moe": true
+    },
+    "GLM 5.3 Flash GSQ-RCO": {
+      "alias": "glm-5-3-flash-gsq-rco",
+      "kind": "process",
+      "binary": "~/.local/share/turbofit/runtimes/strata/bin/strata",
+      "binary_args": [
+        "setup.py",
+        "serve"
+      ],
+      "model_root": "${TURBOFIT_MODEL_ROOT}/glm-5.3-flash-gsq-rco",
+      "model": "GLM-5.3-Flash-GSQ-RCO-3.5bit.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/glm-5.3-flash-gsq-rco/GLM-5.3-Flash-mmproj-BF16.gguf",
+      "port": 11648,
+      "large": true,
+      "native_context": 131072,
+      "max_context": 131072,
+      "methods": {
+        "65536": "baseline",
+        "131072": "baseline"
+      },
+      "runtime_flavor": "strata",
+      "working_dir": "~/.local/share/turbofit/runtimes/strata",
+      "data_dir": "~/.local/share/turbofit/strata-data",
+      "strata_family": "glm",
+      "strata_model": "GSQ-RCO-3.5bit",
+      "strata_pack": "${turbofit_strata_data}/packs/glm-gsq-rco-3.5bit",
+      "strata_expert_profile": "${TURBOFIT_STRATA_DATA}/expert-profile.bin",
+      "strata_mtp": "${TURBOFIT_STRATA_DATA}/mtp/rt"
+    },
+    "GLM 5.3 Flash Abliterated": {
+      "alias": "glm-5-3-flash-abliterated",
+      "kind": "process",
+      "binary": "~/.local/share/turbofit/runtimes/strata/bin/strata",
+      "binary_args": [
+        "setup.py",
+        "serve"
+      ],
+      "model_root": "${TURBOFIT_MODEL_ROOT}/glm-5.3-flash-abliterated",
+      "model": "UD-Q4_K_XL/GLM-5.3-Flash-UD-Q4_K_XL-00001-of-00006.gguf",
+      "projector": "${TURBOFIT_MODEL_ROOT}/glm-5.3-flash-abliterated/mmproj-model-bf16.gguf",
+      "port": 11649,
+      "large": true,
+      "native_context": 131072,
+      "max_context": 131072,
+      "methods": {
+        "65536": "baseline",
+        "131072": "baseline"
+      },
+      "runtime_flavor": "strata",
+      "working_dir": "~/.local/share/turbofit/runtimes/strata",
+      "data_dir": "~/.local/share/turbofit/strata-data",
+      "strata_family": "glm",
+      "strata_model": "Abliterated-UD-Q4_K_XL",
+      "strata_pack": "${turbofit_strata_data}/packs/glm-abliterated-ud-q4-k-xl",
+      "strata_expert_profile": "${TURBOFIT_STRATA_DATA}/expert-profile.bin",
+      "strata_mtp": "${TURBOFIT_STRATA_DATA}/mtp/rt"
     }
   },
   "native_binaries": {

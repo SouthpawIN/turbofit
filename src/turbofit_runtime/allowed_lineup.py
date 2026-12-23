@@ -59,6 +59,26 @@ ALLOWED_MAIN = (
     "glm-5-3-flash-maya-s24",
     "glm-5-3-flash-maya-m",
     "glm-5-3-flash-maya-l",
+    # GSQ-RCO and abliterated roster additions (offered as selectable
+    # alternatives only; no band default moves and no rung is promoted).
+    "qwen4-35b-a3b-gsq-rco-q3k",
+    "qwen4-35b-a3b-abliterated",
+    "inkling-2-mini-gsq-rco-iq3s",
+    "inkling-2-mini-abliterated",
+    "glm-5-3-flash-gsq-rco-35",
+    "glm-5-3-flash-abliterated",
+    "deepseek-v4-1-flash-1017-coder-gsq",
+    "deepseek-v4-1-flash-1017-abliterated",
+    "deepseek-v4-1-flash-1017-uncensored-gsq",
+    "qwen3-8-27b-abliterated",
+    "arete-27b-gsq-rco",
+    "nanbeige-33b-heretic-gsq",
+    "lfm2-5-24b-a2b-gsq",
+    "lfm3-omni-2b-abliterated",
+    "qwen3-5-35b-a3b-abliterated",
+    "laguna-s2-1-abliterated",
+    "glm-5-2-abliterated",
+    "ternary-bonsai-2-27b-abliterated",
 )
 
 ALLOWED_AUX = (
