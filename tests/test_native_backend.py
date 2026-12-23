@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from turbofit_runtime.gpu import GPUSample
 from turbofit_runtime.native_backend import NativeRuntimeBackend, OwnedRuntime
 from turbofit_runtime.profile_io import load_yaml_profile
 from turbofit_runtime.recipes import RecipeBook
@@ -11,6 +12,14 @@ from turbofit_runtime.reconciler import ReconcileError, ReconcilerState
 from turbofit_runtime.routes import load_runtime_resolutions
 
 ROOT = Path(__file__).parents[1]
+
+
+def ample_vram():
+    """Launch mechanics here do not depend on the host's live card state."""
+    return tuple(
+        GPUSample(gpu=index, total_mb=24576, used_mb=0, free_mb=24576, utilization_pct=0)
+        for index in (0, 1)
+    )
 
 
 def backend(tmp_path: Path) -> NativeRuntimeBackend:
@@ -24,6 +33,7 @@ def backend(tmp_path: Path) -> NativeRuntimeBackend:
         manager_port=8092,
         current_state=ReconcilerState(profile.id, 0, "local:main", "local:main"),
         verification_timeout_s=0,
+        vram_probe=ample_vram,
     )
 
 
@@ -77,6 +87,7 @@ def shared_main_backend(tmp_path: Path) -> NativeRuntimeBackend:
         manager_port=8092,
         current_state=ReconcilerState(profile.id, 0, "local:main", "local:main"),
         verification_timeout_s=0,
+        vram_probe=ample_vram,
     )
 
 
