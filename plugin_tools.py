@@ -30,6 +30,7 @@ SRC_ROOT = PLUGIN_ROOT / "src"
 if str(SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(SRC_ROOT))
 
+from turbofit_runtime.hardware import hardware_cache_status
 from turbofit_runtime.tailnet import ensure_tailnet, publish_tailnet, tailnet_status
 
 
@@ -376,11 +377,11 @@ def install_native_runtime(backend: str = "auto") -> dict[str, Any]:
     return payload
 
 
-def probe_hardware():
+def probe_hardware(*, refresh: bool = False):
     """Profile-local seam for deterministic setup tests and platform routing."""
     from turbofit_runtime.hardware import probe_hardware as probe
 
-    return probe()
+    return probe(refresh=refresh)
 
 
 def _apple_mlx_hardware(hardware) -> bool:
@@ -1134,9 +1135,9 @@ def recommendation_snapshot(
     preference: str | None = None,
     *,
     limit: int = 3,
+    refresh_hardware: bool = False,
 ) -> dict[str, Any]:
     """Run TurboFit Check: scan physical hardware and return evidence-backed choices."""
-    from turbofit_runtime.hardware import probe_hardware
 
     requested = str(preference or "").strip().lower() or None
     if requested == "quality":
@@ -1148,7 +1149,7 @@ def recommendation_snapshot(
     if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 20:
         raise ValueError("limit must be an integer from 1 to 20")
 
-    hardware = probe_hardware()
+    hardware = probe_hardware(refresh=refresh_hardware)
     script = PLUGIN_ROOT / "scripts" / "turbofit-runtime-recommend"
     if not script.is_file():
         raise FileNotFoundError(f"missing recommendation engine: {script}")
@@ -1227,12 +1228,44 @@ def recommendation_snapshot(
             "total_vram_mb": hardware.total_vram_mb,
             "total_usable_memory_mb": hardware.total_usable_memory_mb,
         },
+        "hardware_cache": hardware_cache_status(),
         "requested_preference": requested,
         "preferences": list(preferences),
         "recommendations": recommendations,
         "compatible_lanes": compatible_lanes,
         "compatible_lane_policy": "only Fit List mains for this topology; dense 27B is not offered on 8 GB VRAM",
         "errors": errors,
+    }
+
+
+def hardware_inventory_snapshot(*, refresh: bool = False) -> dict[str, Any]:
+    """Return a safe hardware summary without changing the active selection."""
+    hardware = probe_hardware(refresh=refresh)
+    return {
+        "ok": True,
+        "message": "Hardware inventory refreshed; the active selection was not changed."
+        if refresh else "Hardware inventory read; the active selection was not changed.",
+        "hardware": {
+            "os": hardware.os,
+            "architecture": hardware.architecture,
+            "system_ram_mb": hardware.system_ram_mb,
+            "devices": [
+                {
+                    "index": device.index,
+                    "name": device.name,
+                    "vendor": device.vendor,
+                    "backend": device.backend,
+                    "memory_total_mb": device.memory_total_mb,
+                    "compute_capability": device.compute_capability,
+                }
+                for device in hardware.devices
+            ],
+            "topology_key": hardware.topology_key,
+            "total_vram_mb": hardware.total_vram_mb,
+            "total_usable_memory_mb": hardware.total_usable_memory_mb,
+        },
+        "hardware_cache": hardware_cache_status(),
+        "selection_unchanged": True,
     }
 
 

@@ -15,13 +15,14 @@ from . import plugin_tools
 from .plugin_tools import (
     handle_configure,
     handle_status,
+    hardware_inventory_snapshot,
     hardware_tier_snapshot,
     launch_setup_screen,
     recommendation_snapshot,
 )
 from .product_ops import _apply, _ladder, serve_status, serve_tailnet, shift_configuration, smoke_local_runtime, update_products
 
-USAGE = "usage: /turbofit [scan|status|tiers|update|shift up|shift down|shift <model>|serve|smoke|intelligence|balanced|speed|setup|aux <model>]"
+USAGE = "usage: /turbofit [scan|rescan|status|tiers|update|shift up|shift down|shift <model>|serve|smoke|intelligence|balanced|speed|setup|aux <model>]"
 
 
 def check_available() -> bool:
@@ -33,7 +34,12 @@ def _slash_turbofit(raw_args: str) -> str:
     lowered = action.lower()
     if lowered == "status":
         return handle_status({})
-    if lowered in {"", "scan", "rescan", "recommend"}:
+    if lowered == "rescan":
+        try:
+            return json.dumps(hardware_inventory_snapshot(refresh=True))
+        except Exception as exc:
+            return json.dumps({"ok": False, "error": str(exc), "selection_unchanged": True})
+    if lowered in {"", "scan", "recommend"}:
         try:
             snapshot = recommendation_snapshot()
         except Exception as exc:
@@ -186,8 +192,8 @@ def register(ctx) -> None:
     ctx.register_command(
         "turbofit",
         _slash_turbofit,
-        description="Scan, shift, serve, smoke, or update Turbofit on this machine",
-        args_hint="[scan|status|tiers|update|shift up|shift down|shift <model>|serve|smoke|setup]",
+        description="Scan or safely rescan hardware, shift, serve, smoke, or update Turbofit",
+        args_hint="[scan|rescan|status|tiers|update|shift up|shift down|shift <model>|serve|smoke|setup]",
     )
     ctx.register_skill("turbofit", Path(__file__).parent / "SKILL.md")
     # These are independent heal paths. Importing them together meant one missing

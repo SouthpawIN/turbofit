@@ -156,9 +156,10 @@ those would falsify evidence of what actually ran on 2026-08-22/10-19.
 ## 8. Surfaces
 
 - **Plugin tools**: `turbofit_status`, `turbofit_configure`.
-- **`/turbofit`**: `scan|status|tiers|update|shift up|down|<model>|serve|smoke|intelligence|
+- **`/turbofit`**: `scan|rescan|status|tiers|update|shift up|down|<model>|serve|smoke|intelligence|
   balanced|speed|setup|aux <model>`. `scan` (no args) auto-applies the top measured lane, and
-  falls back to the best portable-fit lane when nothing is measured yet.
+  falls back to the best portable-fit lane when nothing is measured yet. `rescan` refreshes the
+  one-hour cached hardware identity and reports inventory without changing the active selection.
 - **CLI**: `scripts/turbofit-runtime list|set|status`, `scripts/turbofit-controller --once`,
   `scripts/release-check [--real]`, `scripts/turbofit-hardware-tiers`, `scripts/turbofit-list`.
 - **Dashboard**: FastAPI router (`/status`, `/profiles`, `/combinations`, `/backends`,

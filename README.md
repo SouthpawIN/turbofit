@@ -44,6 +44,7 @@ Do not report success until /v1/models answers and one completion returns tokens
 
 ```bash
 /turbofit setup                 # scan, recommend, download, configure, serve
+/turbofit rescan                 # refresh hardware identity; active selection stays unchanged
 /turbofit status                # the three dials and your fallback chain
 /turbofit shift <model>         # change gear by hand
 /turbofit intelligence          # re-rank by measured intelligence

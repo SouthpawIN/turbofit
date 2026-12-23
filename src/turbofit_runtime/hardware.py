@@ -3,13 +3,17 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 import os
 import platform
 import re
 import subprocess
+import tempfile
+import threading
+import time
 from collections import Counter
 from contextlib import suppress
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from io import StringIO
 from pathlib import Path
 from typing import Callable
@@ -29,6 +33,9 @@ ROCM_INVENTORY_QUERY = [
     "--json",
 ]
 VULKAN_INVENTORY_QUERY = ["vulkaninfo"]
+HARDWARE_CACHE_TTL_SECONDS = 60 * 60
+_HARDWARE_CACHE_SCHEMA = 1
+_HARDWARE_CACHE_LOCK = threading.RLock()
 
 
 @dataclass(frozen=True)
@@ -313,6 +320,42 @@ def probe_hardware(
     architecture: str | None = None,
     system_ram_mb: int | None = None,
     kernel_release: str | None = None,
+    refresh: bool = False,
+) -> HardwareFingerprint:
+    """Return physical hardware identity, cached locally for one hour by default.
+
+    Live pressure/usage is intentionally not part of this cache. Pass
+    ``refresh=True`` after a hardware change; injected probe arguments bypass the
+    cache so tests and explicit platform probes stay deterministic.
+    """
+    if any(value is not None for value in (
+        command_runner, os_name, architecture, system_ram_mb, kernel_release,
+    )):
+        return _probe_hardware_uncached(
+            command_runner=command_runner,
+            os_name=os_name,
+            architecture=architecture,
+            system_ram_mb=system_ram_mb,
+            kernel_release=kernel_release,
+        )
+
+    with _HARDWARE_CACHE_LOCK:
+        if not refresh:
+            cached = _read_hardware_cache(_hardware_cache_now())
+            if cached is not None:
+                return cached[0]
+        hardware = _probe_hardware_uncached()
+        _write_hardware_cache(hardware, _hardware_cache_now())
+        return hardware
+
+
+def _probe_hardware_uncached(
+    *,
+    command_runner: Callable[[list[str]], str] | None = None,
+    os_name: str | None = None,
+    architecture: str | None = None,
+    system_ram_mb: int | None = None,
+    kernel_release: str | None = None,
 ) -> HardwareFingerprint:
     runner = command_runner or _run_command
     normalized_os = (os_name or platform.system()).lower()
@@ -371,6 +414,107 @@ def probe_hardware(
         system_ram_mb=memory_mb,
         devices=devices,
     )
+
+
+def _hardware_cache_now() -> float:
+    return time.time()
+
+
+def _hardware_cache_path() -> Path:
+    """Resolve the per-user cache file; callers may override it for packaging/tests."""
+    override = os.getenv("TURBOFIT_HARDWARE_CACHE")
+    if override:
+        return Path(override).expanduser()
+    if os.name == "nt":
+        root = Path(os.getenv("LOCALAPPDATA") or Path.home() / "AppData" / "Local")
+    else:
+        root = Path(os.getenv("XDG_CACHE_HOME") or Path.home() / ".cache")
+    return root / "turbofit" / "hardware-fingerprint.json"
+
+
+def _read_hardware_cache(now: float) -> tuple[HardwareFingerprint, float] | None:
+    try:
+        payload = json.loads(_hardware_cache_path().read_text(encoding="utf-8"))
+        if not isinstance(payload, dict) or payload.get("schema") != _HARDWARE_CACHE_SCHEMA:
+            return None
+        cached_at = float(payload["cached_at"])
+        if (
+            not math.isfinite(cached_at)
+            or cached_at > now
+            or now - cached_at >= HARDWARE_CACHE_TTL_SECONDS
+        ):
+            return None
+        record = payload["fingerprint"]
+        if not isinstance(record, dict):
+            return None
+        devices = record["devices"]
+        if not isinstance(devices, list) or any(not isinstance(device, dict) for device in devices):
+            return None
+        hardware = HardwareFingerprint(
+            os=record["os"],
+            architecture=record["architecture"],
+            system_ram_mb=record["system_ram_mb"],
+            devices=tuple(AcceleratorDevice(**device) for device in devices),
+        )
+        return hardware, cached_at
+    except (OSError, ValueError, TypeError, KeyError, OverflowError):
+        return None
+
+
+def _write_hardware_cache(hardware: HardwareFingerprint, cached_at: float) -> None:
+    path = _hardware_cache_path()
+    temporary: Path | None = None
+    try:
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            dir=path.parent,
+            delete=False,
+        ) as stream:
+            temporary = Path(stream.name)
+            json.dump(
+                {
+                    "schema": _HARDWARE_CACHE_SCHEMA,
+                    "cached_at": cached_at,
+                    "fingerprint": asdict(hardware),
+                },
+                stream,
+                separators=(",", ":"),
+                sort_keys=True,
+            )
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    except OSError:
+        # Inventory is still useful when the cache directory is read-only or
+        # unavailable (for example, a portable installation on removable media).
+        if temporary is not None:
+            with suppress(OSError):
+                temporary.unlink()
+
+
+def hardware_cache_status() -> dict[str, int | bool]:
+    """Expose cache freshness without revealing the local path or device IDs."""
+    with _HARDWARE_CACHE_LOCK:
+        cached = _read_hardware_cache(_hardware_cache_now())
+    if cached is None:
+        return {"cached": False, "ttl_seconds": HARDWARE_CACHE_TTL_SECONDS}
+    age = max(0, int(_hardware_cache_now() - cached[1]))
+    return {
+        "cached": True,
+        "age_seconds": age,
+        "ttl_seconds": HARDWARE_CACHE_TTL_SECONDS,
+    }
+
+
+def clear_hardware_cache() -> None:
+    """Remove the persisted fingerprint so the next default probe scans afresh."""
+    with _HARDWARE_CACHE_LOCK:
+        with suppress(FileNotFoundError):
+            _hardware_cache_path().unlink()
 
 
 def _command_timeout(command: list[str]) -> int:
