@@ -9,6 +9,7 @@ from turbofit_runtime.gpu import (
     fit_per_card,
     parse_nvidia_memory_csv,
     parse_windows_gpu_memory,
+    probe_windows_gpus,
 )
 
 
@@ -27,15 +28,65 @@ def test_parse_nvidia_memory_csv() -> None:
     )
 
 
-def test_parse_windows_gpu_memory() -> None:
-    parsed = parse_windows_gpu_memory(
+def test_parse_windows_gpu_memory_uses_physical_capacity_when_wmi_saturates() -> None:
+    raw = (
         '{"adapters":[{"Name":"AMD Radeon RX 6600","AdapterRAM":4293918720}],'
         '"usage":[{"InstanceName":"luid_0_phys_0","CookedValue":1610051584}]}'
     )
 
-    assert parsed == (
-        GPUSample(gpu=0, total_mb=4095, used_mb=1535, free_mb=2559, utilization_pct=0),
+    parsed = parse_windows_gpu_memory(
+        raw,
+        memory_total_mb_by_name={"AMD Radeon RX 6600": 8176},
     )
+
+    assert parsed == (
+        GPUSample(gpu=0, total_mb=8176, used_mb=1535, free_mb=6640, utilization_pct=0),
+    )
+
+
+def test_parse_windows_gpu_memory_fails_closed_without_physical_capacity() -> None:
+    raw = (
+        '{"adapters":[{"Name":"AMD Radeon RX 6600","AdapterRAM":4293918720}],'
+        '"usage":[{"InstanceName":"luid_0_phys_0","CookedValue":1610051584}]}'
+    )
+
+    with pytest.raises(ValueError, match="capped near 4 GiB"):
+        parse_windows_gpu_memory(raw)
+
+
+def test_probe_windows_gpus_uses_cached_hardware_inventory_for_saturated_adapterram(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    from turbofit_runtime import hardware, gpu
+
+    raw = (
+        '{"adapters":[{"Name":"AMD Radeon RX 6600","AdapterRAM":4293918720}],'
+        '"usage":[{"InstanceName":"luid_0_phys_0","CookedValue":1610051584}]}'
+    )
+    monkeypatch.setattr(gpu.subprocess, "check_output", lambda *args, **kwargs: raw)
+    calls = 0
+
+    def hardware_probe():
+        nonlocal calls
+        calls += 1
+        return SimpleNamespace(devices=(
+            SimpleNamespace(name="AMD Radeon RX 6600", memory_total_mb=8176),
+        ))
+
+    monkeypatch.setattr(hardware, "probe_hardware", hardware_probe)
+    gpu._windows_memory_totals_by_name.cache_clear()
+    try:
+        first = probe_windows_gpus()
+        second = probe_windows_gpus()
+    finally:
+        gpu._windows_memory_totals_by_name.cache_clear()
+
+    expected = (
+        GPUSample(gpu=0, total_mb=8176, used_mb=1535, free_mb=6640, utilization_pct=0),
+    )
+    assert first == expected
+    assert second == expected
+    assert calls == 1
 
 
 def test_clear_gate_requires_three_consecutive_clear_samples() -> None:

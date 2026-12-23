@@ -8,6 +8,7 @@ import platform
 import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from functools import lru_cache
 from typing import Callable, Mapping, Sequence
 
 from .intel_xpu import INTEGRATED_BDF_PREFIX
@@ -141,8 +142,47 @@ def probe_intel_xpu_gpus() -> tuple[GPUSample, ...]:
     return samples
 
 
-def parse_windows_gpu_memory(raw: str) -> tuple[GPUSample, ...]:
-    """Parse PowerShell's adapter inventory plus dedicated usage counters."""
+_WINDOWS_ADAPTERRAM_SATURATION_BYTES = 0xFFF00000
+_WINDOWS_MIB = 1024 * 1024
+
+
+def _normalize_adapter_name(value: object) -> str:
+    return " ".join(str(value or "").casefold().split())
+
+
+@lru_cache(maxsize=1)
+def _windows_memory_totals_by_name() -> dict[str, int]:
+    """Cache immutable physical capacity; telemetry callers may poll at 150 ms."""
+    from .hardware import probe_hardware
+
+    totals: dict[str, int] = {}
+    ambiguous_names: set[str] = set()
+    for device in probe_hardware().devices:
+        name = _normalize_adapter_name(device.name)
+        if not name or name in ambiguous_names:
+            continue
+        existing = totals.get(name)
+        if existing is not None and existing != device.memory_total_mb:
+            totals.pop(name, None)
+            ambiguous_names.add(name)
+        else:
+            totals[name] = device.memory_total_mb
+    return totals
+
+
+def parse_windows_gpu_memory(
+    raw: str,
+    *,
+    memory_total_mb_by_name: Mapping[str, int] | None = None,
+) -> tuple[GPUSample, ...]:
+    """Parse Windows usage counters, correcting the uint32 AdapterRAM ceiling.
+
+    ``Win32_VideoController.AdapterRAM`` is a 32-bit field. Drivers commonly
+    report 0xFFF00000 (4 GiB minus 1 MiB) for cards with more than 4 GiB, so
+    that value must not be treated as the card's physical capacity. Supply the
+    authoritative per-adapter totals from the hardware inventory for saturated
+    adapters; without one, fail closed rather than under-report VRAM.
+    """
     payload = json.loads(raw)
     adapters = payload.get("adapters") or []
     usage = payload.get("usage") or []
@@ -150,17 +190,32 @@ def parse_windows_gpu_memory(raw: str) -> tuple[GPUSample, ...]:
         raise ValueError("Windows GPU probe returned no adapters")
     if len(usage) < len(adapters):
         raise ValueError("Windows GPU probe returned incomplete usage counters")
+    totals = {
+        _normalize_adapter_name(name): int(memory_mb)
+        for name, memory_mb in (memory_total_mb_by_name or {}).items()
+    }
     samples = []
     for index, adapter in enumerate(adapters):
-        total_bytes = int(adapter.get("AdapterRAM") or 0)
+        reported_total_bytes = int(adapter.get("AdapterRAM") or 0)
         used_bytes = int(usage[index].get("CookedValue") or 0)
-        if total_bytes <= 0:
+        name = _normalize_adapter_name(adapter.get("Name"))
+        if reported_total_bytes <= 0:
             raise ValueError("Windows GPU adapter has no usable memory size")
+        if reported_total_bytes >= _WINDOWS_ADAPTERRAM_SATURATION_BYTES:
+            total_mb = totals.get(name)
+            if total_mb is None or total_mb <= 0:
+                raise ValueError(
+                    "Windows AdapterRAM is capped near 4 GiB and no authoritative "
+                    f"GPU memory inventory is available for {name or f'adapter {index}'}"
+                )
+        else:
+            total_mb = reported_total_bytes // _WINDOWS_MIB
+        total_bytes = total_mb * _WINDOWS_MIB
         samples.append(GPUSample(
             gpu=index,
-            total_mb=total_bytes // (1024 * 1024),
-            used_mb=used_bytes // (1024 * 1024),
-            free_mb=max(0, total_bytes - used_bytes) // (1024 * 1024),
+            total_mb=total_mb,
+            used_mb=used_bytes // _WINDOWS_MIB,
+            free_mb=max(0, total_bytes - used_bytes) // _WINDOWS_MIB,
             utilization_pct=0,
         ))
     return tuple(samples)
@@ -181,7 +236,17 @@ def probe_windows_gpus() -> tuple[GPUSample, ...]:
         ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
         text=True,
     )
-    return parse_windows_gpu_memory(raw)
+    payload = json.loads(raw)
+    adapters = payload.get("adapters") or []
+    memory_totals = None
+    if any(
+        int(adapter.get("AdapterRAM") or 0) >= _WINDOWS_ADAPTERRAM_SATURATION_BYTES
+        for adapter in adapters
+    ):
+        # WMI's uint32 capacity field saturates; physical inventory is immutable
+        # and cached because this probe can run on every telemetry poll.
+        memory_totals = _windows_memory_totals_by_name()
+    return parse_windows_gpu_memory(raw, memory_total_mb_by_name=memory_totals)
 
 
 class GPUClearGate:
