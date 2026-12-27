@@ -345,7 +345,14 @@ def probe_hardware(
             if cached is not None:
                 return cached[0]
         hardware = _probe_hardware_uncached()
-        _write_hardware_cache(hardware, _hardware_cache_now())
+        # An empty device list can mean a transient inventory failure because
+        # platform probe errors are intentionally converted to no devices.
+        # Never persist that negative result as a one-hour hardware identity.
+        if hardware.devices:
+            _write_hardware_cache(hardware, _hardware_cache_now())
+        elif refresh:
+            # A forced rescan must not leave the old topology looking current.
+            clear_hardware_cache()
         return hardware
 
 
@@ -456,6 +463,10 @@ def _read_hardware_cache(now: float) -> tuple[HardwareFingerprint, float] | None
             system_ram_mb=record["system_ram_mb"],
             devices=tuple(AcceleratorDevice(**device) for device in devices),
         )
+        # Older versions persisted failed/empty probes. Treat those records as
+        # misses so an available accelerator can be discovered immediately.
+        if not hardware.devices:
+            return None
         return hardware, cached_at
     except (OSError, ValueError, TypeError, KeyError, OverflowError):
         return None

@@ -151,7 +151,7 @@ def _normalize_adapter_name(value: object) -> str:
 
 
 @lru_cache(maxsize=1)
-def _windows_memory_totals_by_name() -> dict[str, int]:
+def _cached_windows_memory_totals_by_name() -> dict[str, int]:
     """Cache immutable physical capacity; telemetry callers may poll at 150 ms."""
     from .hardware import probe_hardware
 
@@ -167,6 +167,14 @@ def _windows_memory_totals_by_name() -> dict[str, int]:
             ambiguous_names.add(name)
         else:
             totals[name] = device.memory_total_mb
+    return totals
+
+
+def _windows_memory_totals_by_name() -> dict[str, int]:
+    """Cache known capacity, but retry an empty inventory on the next poll."""
+    totals = _cached_windows_memory_totals_by_name()
+    if not totals:
+        _cached_windows_memory_totals_by_name.cache_clear()
     return totals
 
 
