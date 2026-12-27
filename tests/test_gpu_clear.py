@@ -74,12 +74,12 @@ def test_probe_windows_gpus_uses_cached_hardware_inventory_for_saturated_adapter
         ))
 
     monkeypatch.setattr(hardware, "probe_hardware", hardware_probe)
-    gpu._windows_memory_totals_by_name.cache_clear()
+    gpu._cached_windows_memory_totals_by_name.cache_clear()
     try:
         first = probe_windows_gpus()
         second = probe_windows_gpus()
     finally:
-        gpu._windows_memory_totals_by_name.cache_clear()
+        gpu._cached_windows_memory_totals_by_name.cache_clear()
 
     expected = (
         GPUSample(gpu=0, total_mb=8176, used_mb=1535, free_mb=6640, utilization_pct=0),
@@ -87,6 +87,39 @@ def test_probe_windows_gpus_uses_cached_hardware_inventory_for_saturated_adapter
     assert first == expected
     assert second == expected
     assert calls == 1
+
+
+def test_probe_windows_gpus_retries_after_empty_hardware_inventory(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    from turbofit_runtime import hardware, gpu
+
+    raw = (
+        '{"adapters":[{"Name":"AMD Radeon RX 6600","AdapterRAM":4293918720}],'
+        '"usage":[{"InstanceName":"luid_0_phys_0","CookedValue":1610051584}]}'
+    )
+    monkeypatch.setattr(gpu.subprocess, "check_output", lambda *args, **kwargs: raw)
+    calls = 0
+
+    def hardware_probe():
+        nonlocal calls
+        calls += 1
+        devices = () if calls == 1 else (
+            SimpleNamespace(name="AMD Radeon RX 6600", memory_total_mb=8176),
+        )
+        return SimpleNamespace(devices=devices)
+
+    monkeypatch.setattr(hardware, "probe_hardware", hardware_probe)
+    gpu._cached_windows_memory_totals_by_name.cache_clear()
+    try:
+        with pytest.raises(ValueError, match="capped near 4 GiB"):
+            probe_windows_gpus()
+        recovered = probe_windows_gpus()
+    finally:
+        gpu._cached_windows_memory_totals_by_name.cache_clear()
+
+    assert recovered[0].total_mb == 8176
+    assert calls == 2
 
 
 def test_clear_gate_requires_three_consecutive_clear_samples() -> None:

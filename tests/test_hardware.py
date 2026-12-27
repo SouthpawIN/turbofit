@@ -21,6 +21,19 @@ from turbofit_runtime.hardware import (
 )
 
 
+def fingerprint_with_gpu(system_ram_mb: int) -> HardwareFingerprint:
+    return HardwareFingerprint(
+        "windows",
+        "amd64",
+        system_ram_mb,
+        devices=(
+            AcceleratorDevice(
+                0, "gpu-0", "Test GPU", "nvidia", "cuda", 8192, "8.6", None
+            ),
+        ),
+    )
+
+
 def test_parse_nvidia_inventory_preserves_topology_fields() -> None:
     raw = (
         "0, GPU-aaaa, NVIDIA GeForce RTX 3090, 24576, 8.6, 00000000:01:00.0\n"
@@ -642,10 +655,7 @@ def test_default_hardware_probe_caches_fingerprint_for_one_hour(tmp_path, monkey
     now = [1_000.0]
     monkeypatch.setattr(hardware_module, "_hardware_cache_now", lambda: now[0])
     calls = []
-    fingerprints = iter((
-        HardwareFingerprint("windows", "amd64", 32_768),
-        HardwareFingerprint("windows", "amd64", 65_536),
-    ))
+    fingerprints = iter((fingerprint_with_gpu(32_768), fingerprint_with_gpu(65_536)))
 
     def scan(**_kwargs):
         calls.append(True)
@@ -676,10 +686,7 @@ def test_explicit_refresh_replaces_cached_fingerprint(tmp_path, monkeypatch) -> 
     monkeypatch.setenv("TURBOFIT_HARDWARE_CACHE", str(tmp_path / "hardware.json"))
     now = [2_000.0]
     monkeypatch.setattr(hardware_module, "_hardware_cache_now", lambda: now[0])
-    scans = iter((
-        HardwareFingerprint("windows", "amd64", 32_768),
-        HardwareFingerprint("windows", "amd64", 65_536),
-    ))
+    scans = iter((fingerprint_with_gpu(32_768), fingerprint_with_gpu(65_536)))
     monkeypatch.setattr(hardware_module, "_probe_hardware_uncached", lambda **_kwargs: next(scans))
 
     assert probe_hardware().system_ram_mb == 32_768
@@ -687,6 +694,30 @@ def test_explicit_refresh_replaces_cached_fingerprint(tmp_path, monkeypatch) -> 
     assert probe_hardware(refresh=True).system_ram_mb == 65_536
     assert probe_hardware().system_ram_mb == 65_536
     assert hardware_module.hardware_cache_status()["age_seconds"] == 0
+
+
+def test_empty_explicit_refresh_invalidates_previous_inventory(tmp_path, monkeypatch) -> None:
+    import turbofit_runtime.hardware as hardware_module
+
+    monkeypatch.setenv("TURBOFIT_HARDWARE_CACHE", str(tmp_path / "hardware.json"))
+    scans = iter((
+        fingerprint_with_gpu(32_768),
+        HardwareFingerprint("windows", "amd64", 32_768),
+        fingerprint_with_gpu(65_536),
+    ))
+    calls = []
+
+    def scan(**_kwargs):
+        calls.append(True)
+        return next(scans)
+
+    monkeypatch.setattr(hardware_module, "_probe_hardware_uncached", scan)
+
+    assert probe_hardware().devices[0].name == "Test GPU"
+    assert probe_hardware(refresh=True).devices == ()
+    assert hardware_module.hardware_cache_status()["cached"] is False
+    assert probe_hardware().system_ram_mb == 65_536
+    assert len(calls) == 3
 
 
 def test_parallel_default_probes_share_one_scan(tmp_path, monkeypatch) -> None:
@@ -698,7 +729,7 @@ def test_parallel_default_probes_share_one_scan(tmp_path, monkeypatch) -> None:
     def scan(**_kwargs):
         calls.append(True)
         time.sleep(0.02)
-        return HardwareFingerprint("windows", "amd64", 32_768)
+        return fingerprint_with_gpu(32_768)
 
     monkeypatch.setattr(hardware_module, "_probe_hardware_uncached", scan)
     with ThreadPoolExecutor(max_workers=8) as pool:
@@ -708,11 +739,55 @@ def test_parallel_default_probes_share_one_scan(tmp_path, monkeypatch) -> None:
     assert all(result == results[0] for result in results)
 
 
+def test_empty_hardware_probe_does_not_poison_the_next_attempt(tmp_path, monkeypatch) -> None:
+    import turbofit_runtime.hardware as hardware_module
+
+    monkeypatch.setenv("TURBOFIT_HARDWARE_CACHE", str(tmp_path / "hardware.json"))
+    now = [3_000.0]
+    monkeypatch.setattr(hardware_module, "_hardware_cache_now", lambda: now[0])
+    calls = []
+    scans = iter((
+        HardwareFingerprint("windows", "amd64", 32_768),
+        fingerprint_with_gpu(32_768),
+    ))
+
+    def scan(**_kwargs):
+        calls.append(True)
+        return next(scans)
+
+    monkeypatch.setattr(hardware_module, "_probe_hardware_uncached", scan)
+
+    first = probe_hardware()
+    assert first.devices == ()
+    assert hardware_module.hardware_cache_status()["cached"] is False
+
+    second = probe_hardware()
+    assert second.devices[0].name == "Test GPU"
+    assert len(calls) == 2
+
+
+def test_legacy_empty_hardware_cache_is_ignored(tmp_path, monkeypatch) -> None:
+    import turbofit_runtime.hardware as hardware_module
+
+    monkeypatch.setenv("TURBOFIT_HARDWARE_CACHE", str(tmp_path / "hardware.json"))
+    hardware_module._write_hardware_cache(
+        HardwareFingerprint("windows", "amd64", 32_768),
+        hardware_module._hardware_cache_now(),
+    )
+    monkeypatch.setattr(
+        hardware_module,
+        "_probe_hardware_uncached",
+        lambda **_kwargs: fingerprint_with_gpu(32_768),
+    )
+
+    assert probe_hardware().devices[0].name == "Test GPU"
+
+
 def test_injected_probe_bypasses_persisted_hardware_cache(tmp_path, monkeypatch) -> None:
     import turbofit_runtime.hardware as hardware_module
 
     monkeypatch.setenv("TURBOFIT_HARDWARE_CACHE", str(tmp_path / "hardware.json"))
-    cached = HardwareFingerprint("windows", "amd64", 32_768)
+    cached = fingerprint_with_gpu(32_768)
     hardware_module._write_hardware_cache(cached, hardware_module._hardware_cache_now())
 
     injected = probe_hardware(
@@ -733,7 +808,7 @@ def test_hardware_cache_is_shared_across_processes(tmp_path, monkeypatch) -> Non
     cache_path = tmp_path / "hardware.json"
     monkeypatch.setenv("TURBOFIT_HARDWARE_CACHE", str(cache_path))
     hardware_module._write_hardware_cache(
-        HardwareFingerprint("windows", "amd64", 32_768),
+        fingerprint_with_gpu(32_768),
         hardware_module._hardware_cache_now(),
     )
     root = Path(__file__).parents[1]
