@@ -77,6 +77,7 @@ def fake_stack(monkeypatch):
     ]
     upstream = ThreadingHTTPServer(("127.0.0.1", 0), FakeUpstream)
     gateway = ThreadingHTTPServer(("127.0.0.1", 0), GATEWAY.GatewayHandler)
+    captured["upstream_port"] = upstream.server_port
     monkeypatch.setattr(
         GATEWAY,
         "resolve_requested_profile",
@@ -110,10 +111,10 @@ def fake_stack(monkeypatch):
 captured: dict = {}
 
 
-def post(client, payload):
+def post(client, payload, path="/v1/chat/completions"):
     client.request(
         "POST",
-        "/v1/chat/completions",
+        path,
         body=json.dumps(payload),
         headers={"Content-Type": "application/json"},
     )
@@ -196,6 +197,45 @@ def test_explicitly_disabled_template_drops_generic_reasoning_effort(
     forwarded = captured["payload"]
     assert forwarded["chat_template_kwargs"]["enable_thinking"] is False
     assert "reasoning_effort" not in forwarded
+
+
+@pytest.mark.parametrize(
+    ("aux_enabled", "request_controls"),
+    [(True, {"think": False}), (False, {})],
+)
+def test_disabled_aux_route_drops_effort_and_keeps_thinking_off(
+    fake_stack, monkeypatch, aux_enabled, request_controls
+):
+    monkeypatch.setattr(GATEWAY, "AUX_ENABLE_THINKING", aux_enabled)
+    client, captured = fake_stack
+    monkeypatch.setattr(
+        GATEWAY,
+        "resolve_aux",
+        lambda: {
+            "base_url": f"http://127.0.0.1:{captured['upstream_port']}",
+            "alias": "aux-test",
+            "state": "ready",
+        },
+    )
+    captured["mode"] = "reject_reasoning_effort"
+
+    response = post(
+        client,
+        {
+            "model": "active:aux",
+            "messages": [{"role": "user", "content": "hi"}],
+            **request_controls,
+            "reasoning_effort": "high",
+        },
+    )
+
+    assert response.status == 200
+    response.read()
+    forwarded = captured["payload"]
+    assert "reasoning_effort" not in forwarded
+    assert forwarded["think"] is False
+    assert forwarded["chat_template_kwargs"]["enable_thinking"] is False
+    assert forwarded["chat_template_kwargs"]["thinking_mode"] == "disabled"
 
 
 def test_tf3_explicit_caller_controls_are_preserved_not_squashed(
