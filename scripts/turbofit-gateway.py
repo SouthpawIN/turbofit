@@ -96,6 +96,7 @@ from turbofit_runtime.request_normalisation import (  # noqa: E402
     apply_stream_usage_default,
     caller_controls_reasoning,
     normalise_reasoning_budget,
+    reasoning_is_disabled,
     strip_reasoning_effort_if_disabled,
 )
 RUNTIME_CLI = os.environ.get("TURBOFIT_RUNTIME_CLI", str(SCRIPT_DIR / "turbofit-runtime"))
@@ -1965,6 +1966,8 @@ class GatewayHandler(BaseHTTPRequestHandler):
                 # TF4: streaming requests without a caller preference ask the
                 # backend for a final usage frame; explicit false survives.
                 payload = apply_stream_usage_default(payload)
+                force_thinking_off = False
+                aux_controls_reasoning = False
                 if role == "main":
                     force_thinking_off = (
                         not MAIN_ENABLE_THINKING and not caller_controls_reasoning(payload)
@@ -1975,12 +1978,23 @@ class GatewayHandler(BaseHTTPRequestHandler):
                         payload["chat_template_kwargs"] = template_kwargs
                         payload["reasoning_format"] = "none"
                         payload["think"] = False
-                    # Effort metadata is not a template-level control. If this
-                    # request disables thinking, remove only that contradictory
-                    # effort metadata while preserving explicit template flags.
-                    payload = strip_reasoning_effort_if_disabled(
-                        payload, force_disabled=force_thinking_off
-                    )
+                elif role == "aux":
+                    aux_controls_reasoning = caller_controls_reasoning(payload)
+                    force_thinking_off = not AUX_ENABLE_THINKING and not aux_controls_reasoning
+                    if force_thinking_off:
+                        template_kwargs = dict(payload.get("chat_template_kwargs") or {})
+                        template_kwargs.update(enable_thinking=False, thinking_mode="disabled")
+                        payload["chat_template_kwargs"] = template_kwargs
+                        payload["reasoning_format"] = "none"
+                        payload["think"] = False
+
+                # Effort metadata is not a template-level control. Strip it
+                # whenever either route has disabled reasoning, including an
+                # explicit aux request, while preserving caller template flags.
+                payload = strip_reasoning_effort_if_disabled(
+                    payload, force_disabled=force_thinking_off
+                )
+                if role == "main":
                     # TF3: backend-aware finite reasoning budget. Only the
                     # configured affected backend is normalised: explicit
                     # budgets win after clamping, disabled maps to 0, effort
@@ -2005,8 +2019,19 @@ class GatewayHandler(BaseHTTPRequestHandler):
                         template_kwargs = {}
                     else:
                         template_kwargs = dict(template_kwargs)
-                    template_kwargs.setdefault("enable_thinking", AUX_ENABLE_THINKING)
-                    template_kwargs.setdefault("thinking_mode", "enabled" if AUX_ENABLE_THINKING else "disabled")
+                    aux_thinking_disabled = reasoning_is_disabled(
+                        payload, force_disabled=force_thinking_off
+                    )
+                    default_aux_thinking = (
+                        not aux_thinking_disabled
+                        if aux_controls_reasoning
+                        else AUX_ENABLE_THINKING and not aux_thinking_disabled
+                    )
+                    template_kwargs.setdefault("enable_thinking", default_aux_thinking)
+                    template_kwargs.setdefault(
+                        "thinking_mode",
+                        "enabled" if default_aux_thinking else "disabled",
+                    )
                     payload["chat_template_kwargs"] = template_kwargs
                     payload.setdefault("reasoning_format", "none")
                 payload["model"] = (

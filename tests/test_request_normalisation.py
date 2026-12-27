@@ -18,6 +18,7 @@ from turbofit_runtime.request_normalisation import (  # noqa: E402
     apply_stream_usage_default,
     caller_controls_reasoning,
     normalise_reasoning_budget,
+    reasoning_is_disabled,
     strip_reasoning_effort_if_disabled,
 )
 
@@ -53,6 +54,26 @@ def test_reasoning_enabled_false_maps_to_zero_budget():
         {"reasoning": {"enabled": False, "effort": "high"}}, POLICY
     )
     assert out["thinking_budget_tokens"] == 0
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"think": False},
+        {"thinking_budget_tokens": 0},
+        {"reasoning_budget": 0},
+        {"reasoning": {"enabled": False}},
+        {"chat_template_kwargs": {"enable_thinking": False}},
+        {"chat_template_kwargs": {"thinking_mode": "disabled"}},
+        {"chat_template_kwargs": {"thinking_mode": "off"}},
+    ],
+)
+def test_reasoning_disabled_detection_covers_explicit_controls(payload):
+    assert reasoning_is_disabled(payload)
+
+
+def test_reasoning_effort_metadata_alone_is_not_a_disable_control():
+    assert not reasoning_is_disabled({"reasoning_effort": "off"})
 
 
 @pytest.mark.parametrize(
